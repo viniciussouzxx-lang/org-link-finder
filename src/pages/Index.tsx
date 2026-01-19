@@ -1,11 +1,14 @@
 import { useState, useMemo } from "react";
-import { units } from "@/data/units";
-import { UnitCard } from "@/components/UnitCard";
+import { units, Unit } from "@/data/units";
+import { CityButton } from "@/components/CityButton";
+import { UnitDetailModal } from "@/components/UnitDetailModal";
 import { SearchHeader } from "@/components/SearchHeader";
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedState, setSelectedState] = useState("all");
+  const [selectedUnit, setSelectedUnit] = useState<Unit | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Get unique states sorted alphabetically
   const states = useMemo(() => {
@@ -46,6 +49,11 @@ const Index = () => {
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [filteredUnits]);
 
+  const handleUnitClick = (unit: Unit) => {
+    setSelectedUnit(unit);
+    setModalOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SearchHeader
@@ -85,19 +93,23 @@ const Index = () => {
             </p>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-8">
             {groupedUnits.map(([state, stateUnits]) => (
               <section key={state}>
-                <div className="flex items-center gap-3 mb-5">
-                  <h2 className="text-xl font-bold text-foreground">{state}</h2>
-                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-primary/10 text-primary">
+                <div className="flex items-center gap-3 mb-4">
+                  <h2 className="text-lg font-bold text-foreground">{state}</h2>
+                  <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                     {stateUnits.length}{" "}
                     {stateUnits.length === 1 ? "unidade" : "unidades"}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                   {stateUnits.map((unit) => (
-                    <UnitCard key={unit.id} unit={unit} />
+                    <CityButton
+                      key={unit.id}
+                      unit={unit}
+                      onClick={() => handleUnitClick(unit)}
+                    />
                   ))}
                 </div>
               </section>
@@ -105,6 +117,13 @@ const Index = () => {
           </div>
         )}
       </main>
+
+      {/* Unit Detail Modal */}
+      <UnitDetailModal
+        unit={selectedUnit}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+      />
 
       {/* Footer */}
       <footer className="border-t border-border bg-card mt-12">
