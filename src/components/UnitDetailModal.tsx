@@ -90,10 +90,17 @@ export const UnitDetailModal = ({
           </div>
 
           {/* Address */}
-          <div className="flex items-start gap-2 p-4 rounded-lg bg-muted/50">
-            <MapPin className="h-5 w-5 mt-0.5 text-primary shrink-0" />
-            <span className="text-foreground">{unit.endereco}</span>
-          </div>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(unit.endereco + ', ' + unit.cidade + ' - ' + unit.estado)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-start gap-2 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors group cursor-pointer"
+          >
+            <MapPin className="h-5 w-5 mt-0.5 text-primary shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="text-foreground group-hover:text-primary transition-colors underline-offset-2 group-hover:underline">
+              {unit.endereco}
+            </span>
+          </a>
 
           {/* Coordinator Section */}
           <div className="p-4 rounded-lg border border-border bg-card space-y-3">
