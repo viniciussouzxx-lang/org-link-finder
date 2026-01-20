@@ -1,57 +1,38 @@
 import { useState, useMemo } from "react";
-import { units, Unit } from "@/data/units";
+import { useNavigate } from "react-router-dom";
+import { units } from "@/data/units";
 import { CityButton } from "@/components/CityButton";
-import { UnitDetailModal } from "@/components/UnitDetailModal";
 import { SearchHeader } from "@/components/SearchHeader";
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedState, setSelectedState] = useState("all");
-  const [selectedUnit, setSelectedUnit] = useState<Unit | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const navigate = useNavigate();
 
-  // Get unique states sorted alphabetically
-  const states = useMemo(() => {
-    const uniqueStates = [...new Set(units.map((unit) => unit.estado))];
-    return uniqueStates.sort();
-  }, []);
-
-  // Filter units based on search term and selected state
+  // Filter units based on search term only
   const filteredUnits = useMemo(() => {
+    if (searchTerm === "") return units;
+    
+    const searchLower = searchTerm.toLowerCase();
     return units.filter((unit) => {
-      const searchLower = searchTerm.toLowerCase();
-      const matchesSearch =
-        searchTerm === "" ||
+      return (
         unit.cidade.toLowerCase().includes(searchLower) ||
         unit.codigo.toLowerCase().includes(searchLower) ||
         unit.estado.toLowerCase().includes(searchLower) ||
         unit.universidade.toLowerCase().includes(searchLower) ||
         unit.coordenador.nome.toLowerCase().includes(searchLower) ||
         unit.gerente.nome.toLowerCase().includes(searchLower) ||
-        unit.endereco.toLowerCase().includes(searchLower);
-
-      const matchesState =
-        selectedState === "all" || unit.estado === selectedState;
-
-      return matchesSearch && matchesState;
+        unit.endereco.toLowerCase().includes(searchLower)
+      );
     });
-  }, [searchTerm, selectedState]);
+  }, [searchTerm]);
 
-  // Group units by state for better organization
-  const groupedUnits = useMemo(() => {
-    const groups: Record<string, typeof units> = {};
-    filteredUnits.forEach((unit) => {
-      if (!groups[unit.estado]) {
-        groups[unit.estado] = [];
-      }
-      groups[unit.estado].push(unit);
-    });
-    return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+  // Sort units alphabetically by city name
+  const sortedUnits = useMemo(() => {
+    return [...filteredUnits].sort((a, b) => a.cidade.localeCompare(b.cidade));
   }, [filteredUnits]);
 
-  const handleUnitClick = (unit: Unit) => {
-    setSelectedUnit(unit);
-    setModalOpen(true);
+  const handleUnitClick = (unitId: string) => {
+    navigate(`/unidade/${unitId}`);
   };
 
   return (
@@ -59,9 +40,6 @@ const Index = () => {
       <SearchHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        selectedState={selectedState}
-        onStateChange={setSelectedState}
-        states={states}
         totalUnits={units.length}
         filteredCount={filteredUnits.length}
       />
@@ -93,37 +71,17 @@ const Index = () => {
             </p>
           </div>
         ) : (
-          <div className="space-y-8">
-            {groupedUnits.map(([state, stateUnits]) => (
-              <section key={state}>
-                <div className="flex items-center gap-3 mb-4">
-                  <h2 className="text-lg font-bold text-foreground">{state}</h2>
-                  <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-primary/10 text-primary">
-                    {stateUnits.length}{" "}
-                    {stateUnits.length === 1 ? "unidade" : "unidades"}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                  {stateUnits.map((unit) => (
-                    <CityButton
-                      key={unit.id}
-                      unit={unit}
-                      onClick={() => handleUnitClick(unit)}
-                    />
-                  ))}
-                </div>
-              </section>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+            {sortedUnits.map((unit) => (
+              <CityButton
+                key={unit.id}
+                unit={unit}
+                onClick={() => handleUnitClick(unit.id)}
+              />
             ))}
           </div>
         )}
       </main>
-
-      {/* Unit Detail Modal */}
-      <UnitDetailModal
-        unit={selectedUnit}
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-      />
 
       {/* Footer */}
       <footer className="border-t border-border bg-card mt-12">
