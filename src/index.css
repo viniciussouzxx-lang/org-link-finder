@@ -23,8 +23,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 15%;
 
-    --primary: 50 100% 50%;
-    --primary-foreground: 0 0% 15%;
+    --primary: 24 95% 53%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 15%;
@@ -32,7 +32,7 @@
     --muted: 0 0% 90%;
     --muted-foreground: 0 0% 45%;
 
-    --accent: 0 72% 50%;
+    --accent: 217 91% 50%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 50%;
@@ -40,18 +40,18 @@
 
     --border: 0 0% 85%;
     --input: 0 0% 85%;
-    --ring: 50 100% 50%;
+    --ring: 24 95% 53%;
 
     --radius: 0.5rem;
 
     /* Custom tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(0 72% 50%) 0%, hsl(0 72% 40%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(217 91% 50%) 0%, hsl(217 91% 40%) 100%);
     --gradient-hero: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 98%) 100%);
     --shadow-card: 0 2px 4px -1px hsl(0 0% 0% / 0.1);
     --shadow-card-hover: 0 8px 16px -4px hsl(0 0% 0% / 0.15);
     --whatsapp: 142 70% 45%;
-    --avp-yellow: 50 100% 50%;
-    --avp-red: 0 72% 50%;
+    --avp-orange: 24 95% 53%;
+    --avp-blue: 217 91% 50%;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 15%;
