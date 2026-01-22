@@ -28,7 +28,7 @@ const formatPhoneForWhatsApp = (phone: string): string => {
 const UnitDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  
+
   const unit = units.find((u) => u.id === id);
 
   if (!unit) {
@@ -38,7 +38,7 @@ const UnitDetail = () => {
           <h1 className="text-2xl font-bold text-foreground mb-4">
             Unidade não encontrada
           </h1>
-          <Button onClick={() => navigate("/")}>
+          <Button onClick={() => navigate("/")} className="bg-accent hover:bg-accent/90 text-accent-foreground">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Voltar para lista
           </Button>
@@ -50,38 +50,35 @@ const UnitDetail = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="gradient-primary">
+      <div className="bg-accent text-accent-foreground">
         <div className="container mx-auto px-4 py-6">
           <Button
             variant="ghost"
             onClick={() => navigate("/")}
-            className="mb-4 text-primary-foreground hover:bg-primary-foreground/20"
+            className="mb-4 text-accent-foreground hover:bg-accent-foreground/20"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Voltar para lista
           </Button>
-          
+
           <div className="flex items-start justify-between">
             <div className="space-y-2">
-              <h1 className="text-3xl font-bold text-primary-foreground">
+              <h1 className="text-3xl font-bold text-accent-foreground uppercase">
                 {unit.cidade}
               </h1>
               <div className="flex items-center gap-2">
-                <Badge
-                  variant="secondary"
-                  className="bg-primary-foreground/20 text-primary-foreground border-0"
-                >
+                <Badge className="bg-primary text-primary-foreground border-0">
                   {unit.codigo}
                 </Badge>
                 <Badge
                   variant="outline"
-                  className="bg-transparent text-primary-foreground/90 border-primary-foreground/30"
+                  className="bg-transparent text-accent-foreground/90 border-accent-foreground/30"
                 >
                   {unit.estado}
                 </Badge>
               </div>
             </div>
-            <Building2 className="h-12 w-12 text-primary-foreground/70" />
+            <Building2 className="h-12 w-12 text-accent-foreground/70" />
           </div>
         </div>
       </div>
@@ -90,9 +87,9 @@ const UnitDetail = () => {
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* University & Contract */}
-          <div className="p-6 rounded-xl bg-card border border-border shadow-card space-y-4">
+          <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-4">
             <div className="flex items-center gap-3">
-              <Building2 className="h-6 w-6 text-primary" />
+              <Building2 className="h-6 w-6 text-accent" />
               <span className="text-xl font-semibold text-foreground">
                 {unit.universidade}
               </span>
@@ -105,13 +102,13 @@ const UnitDetail = () => {
 
           {/* Address */}
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(unit.endereco + ', ' + unit.cidade + ' - ' + unit.estado)}`}
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(unit.endereco + ", " + unit.cidade + " - " + unit.estado)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-start gap-3 p-6 rounded-xl bg-card border border-border shadow-card hover:border-primary/50 transition-colors group"
+            className="flex items-start gap-3 p-6 rounded-xl bg-primary border border-primary shadow-sm hover:shadow-md transition-shadow group"
           >
-            <MapPin className="h-6 w-6 text-primary shrink-0 group-hover:scale-110 transition-transform" />
-            <span className="text-lg text-foreground group-hover:text-primary transition-colors underline-offset-2 group-hover:underline">
+            <MapPin className="h-6 w-6 text-primary-foreground shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="text-lg text-primary-foreground font-medium">
               {unit.endereco}
             </span>
           </a>
@@ -119,9 +116,9 @@ const UnitDetail = () => {
           {/* Contacts Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Coordinator Section */}
-            <div className="p-6 rounded-xl border border-border bg-card shadow-card space-y-4">
+            <div className="p-6 rounded-xl border-2 border-primary bg-card shadow-sm space-y-4">
               <div className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
+                <User className="h-5 w-5 text-accent" />
                 <span className="font-semibold text-foreground">Coordenador</span>
               </div>
               <div className="space-y-4">
@@ -132,14 +129,14 @@ const UnitDetail = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <a
                       href={`tel:${unit.coordenador.telefone}`}
-                      className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                      className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
                     >
                       <Phone className="h-4 w-4" />
                       {unit.coordenador.telefone}
                     </a>
                     <Button
                       size="sm"
-                      className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-primary-foreground"
+                      className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-white"
                       asChild
                     >
                       <a
@@ -154,7 +151,7 @@ const UnitDetail = () => {
                   </div>
                   <a
                     href={`mailto:${unit.coordenador.email}`}
-                    className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                    className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
                   >
                     <Mail className="h-4 w-4" />
                     {unit.coordenador.email}
@@ -164,9 +161,9 @@ const UnitDetail = () => {
             </div>
 
             {/* Manager Section */}
-            <div className="p-6 rounded-xl border border-border bg-card shadow-card space-y-4">
+            <div className="p-6 rounded-xl border-2 border-primary bg-card shadow-sm space-y-4">
               <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
+                <Users className="h-5 w-5 text-accent" />
                 <span className="font-semibold text-foreground">Gerente</span>
               </div>
               <div className="space-y-4">
@@ -177,14 +174,14 @@ const UnitDetail = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <a
                       href={`tel:${unit.gerente.telefone}`}
-                      className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                      className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
                     >
                       <Phone className="h-4 w-4" />
                       {unit.gerente.telefone}
                     </a>
                     <Button
                       size="sm"
-                      className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-primary-foreground"
+                      className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-white"
                       asChild
                     >
                       <a
@@ -199,7 +196,7 @@ const UnitDetail = () => {
                   </div>
                   <a
                     href={`mailto:${unit.gerente.email}`}
-                    className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                    className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
                   >
                     <Mail className="h-4 w-4" />
                     {unit.gerente.email}
@@ -213,7 +210,7 @@ const UnitDetail = () => {
           {(unit.responsavelRH ||
             unit.responsavelCalendario ||
             unit.responsavelCAP) && (
-            <div className="p-6 rounded-xl bg-muted/30 border border-border space-y-4">
+            <div className="p-6 rounded-xl bg-primary/10 border border-primary/30 space-y-4">
               <h4 className="font-semibold text-foreground text-lg">Responsáveis</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {unit.responsavelRH && (
