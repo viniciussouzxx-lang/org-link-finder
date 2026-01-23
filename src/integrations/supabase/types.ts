@@ -14,7 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      units: {
+        Row: {
+          aluguel: string | null
+          cidade: string
+          codigo: string
+          coordenador_email: string | null
+          coordenador_nome: string | null
+          coordenador_telefone: string | null
+          created_at: string
+          endereco: string | null
+          estado: string
+          gerente_email: string | null
+          gerente_nome: string | null
+          gerente_telefone: string | null
+          id: string
+          responsavel_calendario: string | null
+          responsavel_cap: string | null
+          responsavel_rh: string | null
+          universidade: string | null
+          updated_at: string
+        }
+        Insert: {
+          aluguel?: string | null
+          cidade: string
+          codigo: string
+          coordenador_email?: string | null
+          coordenador_nome?: string | null
+          coordenador_telefone?: string | null
+          created_at?: string
+          endereco?: string | null
+          estado: string
+          gerente_email?: string | null
+          gerente_nome?: string | null
+          gerente_telefone?: string | null
+          id?: string
+          responsavel_calendario?: string | null
+          responsavel_cap?: string | null
+          responsavel_rh?: string | null
+          universidade?: string | null
+          updated_at?: string
+        }
+        Update: {
+          aluguel?: string | null
+          cidade?: string
+          codigo?: string
+          coordenador_email?: string | null
+          coordenador_nome?: string | null
+          coordenador_telefone?: string | null
+          created_at?: string
+          endereco?: string | null
+          estado?: string
+          gerente_email?: string | null
+          gerente_nome?: string | null
+          gerente_telefone?: string | null
+          id?: string
+          responsavel_calendario?: string | null
+          responsavel_cap?: string | null
+          responsavel_rh?: string | null
+          universidade?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
