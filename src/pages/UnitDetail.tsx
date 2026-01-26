@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { units } from "@/data/units";
+import { useUnit } from "@/hooks/useUnits";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   MapPin,
   Phone,
@@ -10,7 +11,6 @@ import {
   User,
   Users,
   Calendar,
-  FileText,
   Wallet,
   ArrowLeft,
 } from "lucide-react";
@@ -28,10 +28,33 @@ const formatPhoneForWhatsApp = (phone: string): string => {
 const UnitDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { data: unit, isLoading, error } = useUnit(id);
 
-  const unit = units.find((u) => u.id === id);
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="bg-accent">
+          <div className="container mx-auto px-4 py-6">
+            <Skeleton className="h-10 w-32 mb-4" />
+            <Skeleton className="h-10 w-64 mb-2" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+        </div>
+        <main className="container mx-auto px-4 py-8">
+          <div className="max-w-4xl mx-auto space-y-6">
+            <Skeleton className="h-32 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Skeleton className="h-48 w-full rounded-xl" />
+              <Skeleton className="h-48 w-full rounded-xl" />
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-  if (!unit) {
+  if (error || !unit) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -94,10 +117,12 @@ const UnitDetail = () => {
                 {unit.universidade}
               </span>
             </div>
-            <div className="flex items-start gap-3 text-muted-foreground">
-              <FileText className="h-5 w-5 mt-0.5 text-muted-foreground/70" />
-              <span>{unit.contrato}</span>
-            </div>
+            {unit.aluguel && (
+              <div className="flex items-start gap-3 text-muted-foreground">
+                <Building2 className="h-5 w-5 mt-0.5 text-muted-foreground/70" />
+                <span>{unit.aluguel}</span>
+              </div>
+            )}
           </div>
 
           {/* Address */}
@@ -134,20 +159,22 @@ const UnitDetail = () => {
                       <Phone className="h-4 w-4" />
                       {unit.coordenador.telefone}
                     </a>
-                    <Button
-                      size="sm"
-                      className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-white"
-                      asChild
-                    >
-                      <a
-                        href={`https://wa.me/55${formatPhoneForWhatsApp(unit.coordenador.telefone)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {unit.coordenador.telefone && (
+                      <Button
+                        size="sm"
+                        className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-white"
+                        asChild
                       >
-                        <WhatsAppIcon />
-                        <span className="ml-1.5">WhatsApp</span>
-                      </a>
-                    </Button>
+                        <a
+                          href={`https://wa.me/55${formatPhoneForWhatsApp(unit.coordenador.telefone)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <WhatsAppIcon />
+                          <span className="ml-1.5">WhatsApp</span>
+                        </a>
+                      </Button>
+                    )}
                   </div>
                   <a
                     href={`mailto:${unit.coordenador.email}`}
@@ -179,20 +206,22 @@ const UnitDetail = () => {
                       <Phone className="h-4 w-4" />
                       {unit.gerente.telefone}
                     </a>
-                    <Button
-                      size="sm"
-                      className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-white"
-                      asChild
-                    >
-                      <a
-                        href={`https://wa.me/55${formatPhoneForWhatsApp(unit.gerente.telefone)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {unit.gerente.telefone && (
+                      <Button
+                        size="sm"
+                        className="h-8 px-3 bg-whatsapp hover:bg-whatsapp/90 text-white"
+                        asChild
                       >
-                        <WhatsAppIcon />
-                        <span className="ml-1.5">WhatsApp</span>
-                      </a>
-                    </Button>
+                        <a
+                          href={`https://wa.me/55${formatPhoneForWhatsApp(unit.gerente.telefone)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <WhatsAppIcon />
+                          <span className="ml-1.5">WhatsApp</span>
+                        </a>
+                      </Button>
+                    )}
                   </div>
                   <a
                     href={`mailto:${unit.gerente.email}`}

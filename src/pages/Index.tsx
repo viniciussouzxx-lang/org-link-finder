@@ -1,12 +1,14 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { units } from "@/data/units";
+import { useUnits } from "@/hooks/useUnits";
 import { CityButton } from "@/components/CityButton";
 import { SearchHeader } from "@/components/SearchHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
+  const { data: units = [], isLoading, error } = useUnits();
 
   // Filter units based on search term only
   const filteredUnits = useMemo(() => {
@@ -24,7 +26,7 @@ const Index = () => {
         unit.endereco.toLowerCase().includes(searchLower)
       );
     });
-  }, [searchTerm]);
+  }, [searchTerm, units]);
 
   // Sort units alphabetically by city name
   const sortedUnits = useMemo(() => {
@@ -34,6 +36,16 @@ const Index = () => {
   const handleUnitClick = (unitId: string) => {
     navigate(`/unidade/${unitId}`);
   };
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center text-destructive">
+          <p>Erro ao carregar unidades: {error.message}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -45,7 +57,13 @@ const Index = () => {
       />
 
       <main className="container mx-auto px-4 py-8">
-        {filteredUnits.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+            {Array.from({ length: 20 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full rounded" />
+            ))}
+          </div>
+        ) : filteredUnits.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center mb-4">
               <svg
