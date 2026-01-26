@@ -1,4 +1,4 @@
-import { Unit } from "@/data/units";
+import { Unit } from "@/hooks/useUnits";
 
 interface CityButtonProps {
   unit: Unit;
