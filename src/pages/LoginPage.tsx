@@ -1,57 +1,51 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Building2, Lock, Eye, EyeOff } from "lucide-react";
+import { Building2, Lock, Eye, EyeOff, Mail, Loader2 } from "lucide-react";
+import { z } from "zod";
 
-interface PasswordGateProps {
-  children: React.ReactNode;
-}
+const loginSchema = z.object({
+  email: z.string().trim().email({ message: "Email inválido" }),
+  password: z.string().min(6, { message: "A senha deve ter pelo menos 6 caracteres" }),
+});
 
-const ACCESS_PASSWORD = "GrupoAVP2026";
-const STORAGE_KEY = "avp_access_granted";
-
-export const PasswordGate = ({ children }: PasswordGateProps) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+export const LoginPage = () => {
+  const { signIn } = useAuth();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    // Check if already authenticated
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "true") {
-      setIsAuthenticated(true);
-    }
-    setIsLoading(false);
-  }, []);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (password === ACCESS_PASSWORD) {
-      localStorage.setItem(STORAGE_KEY, "true");
-      setIsAuthenticated(true);
-    } else {
-      setError("Senha incorreta. Tente novamente.");
-      setPassword("");
+    // Validate input
+    const result = loginSchema.safeParse({ email, password });
+    if (!result.success) {
+      setError(result.error.errors[0].message);
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      const { error: signInError } = await signIn(email, password);
+      if (signInError) {
+        if (signInError.message.includes("Invalid login credentials")) {
+          setError("Email ou senha incorretos.");
+        } else {
+          setError("Erro ao fazer login. Tente novamente.");
+        }
+      }
+    } catch {
+      setError("Erro de conexão. Verifique sua internet.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse">
-          <Building2 className="h-12 w-12 text-primary" />
-        </div>
-      </div>
-    );
-  }
-
-  if (isAuthenticated) {
-    return <>{children}</>;
-  }
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -80,24 +74,40 @@ export const PasswordGate = ({ children }: PasswordGateProps) => {
                 Acesso Restrito
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Digite a senha para acessar o sistema
+                Entre com suas credenciais para acessar
               </p>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-4">
               <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-12 pl-10"
+                  autoComplete="email"
+                  disabled={isSubmitting}
+                />
+              </div>
+              
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Digite a senha"
+                  placeholder="Senha"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 pr-12 text-center text-lg tracking-widest"
-                  autoFocus
+                  className="h-12 pl-10 pr-12"
+                  autoComplete="current-password"
+                  disabled={isSubmitting}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  disabled={isSubmitting}
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -106,6 +116,7 @@ export const PasswordGate = ({ children }: PasswordGateProps) => {
                   )}
                 </button>
               </div>
+
               {error && (
                 <p className="text-sm text-destructive text-center">{error}</p>
               )}
@@ -114,9 +125,16 @@ export const PasswordGate = ({ children }: PasswordGateProps) => {
             <Button
               type="submit"
               className="w-full h-12 text-base font-semibold"
-              disabled={!password}
+              disabled={!email || !password || isSubmitting}
             >
-              Entrar
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Entrando...
+                </>
+              ) : (
+                "Entrar"
+              )}
             </Button>
           </form>
         </div>

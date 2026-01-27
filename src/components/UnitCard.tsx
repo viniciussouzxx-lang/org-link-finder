@@ -1,4 +1,4 @@
-import { Unit } from "@/data/units";
+import { Unit } from "@/hooks/useUnits";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,10 +58,12 @@ export const UnitCard = ({ unit }: UnitCardProps) => {
             <Building2 className="h-4 w-4 text-primary" />
             <span className="font-medium text-foreground">{unit.universidade}</span>
           </div>
-          <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <FileText className="h-4 w-4 mt-0.5 text-muted-foreground/70" />
-            <span>{unit.contrato}</span>
-          </div>
+          {unit.aluguel && (
+            <div className="flex items-start gap-2 text-sm text-muted-foreground">
+              <FileText className="h-4 w-4 mt-0.5 text-muted-foreground/70" />
+              <span>{unit.aluguel}</span>
+            </div>
+          )}
         </div>
 
         {/* Address */}
