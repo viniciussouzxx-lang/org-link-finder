@@ -7,7 +7,7 @@ import { z } from "zod";
 
 const loginSchema = z.object({
   email: z.string().trim().email({ message: "Email inválido" }),
-  password: z.string().min(6, { message: "A senha deve ter pelo menos 6 caracteres" }),
+  password: z.string().min(1, { message: "Senha é obrigatória" }),
 });
 
 export const LoginPage = () => {
@@ -34,11 +34,7 @@ export const LoginPage = () => {
     try {
       const { error: signInError } = await signIn(email, password);
       if (signInError) {
-        if (signInError.message.includes("Invalid login credentials")) {
-          setError("Email ou senha incorretos.");
-        } else {
-          setError("Erro ao fazer login. Tente novamente.");
-        }
+        setError(signInError);
       }
     } catch {
       setError("Erro de conexão. Verifique sua internet.");
@@ -74,7 +70,7 @@ export const LoginPage = () => {
                 Acesso Restrito
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Entre com suas credenciais para acessar
+                Entre com seu email e a senha de acesso
               </p>
             </div>
 
@@ -83,7 +79,7 @@ export const LoginPage = () => {
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   type="email"
-                  placeholder="Email"
+                  placeholder="Seu email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="h-12 pl-10"
@@ -96,7 +92,7 @@ export const LoginPage = () => {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Senha"
+                  placeholder="Senha de acesso"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="h-12 pl-10 pr-12"
