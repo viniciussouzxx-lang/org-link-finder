@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_control: {
+        Row: {
+          access_count: number
+          created_at: string
+          email: string
+          id: string
+          is_blocked: boolean
+          last_access: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_count?: number
+          created_at?: string
+          email: string
+          id?: string
+          is_blocked?: boolean
+          last_access?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_count?: number
+          created_at?: string
+          email?: string
+          id?: string
+          is_blocked?: boolean
+          last_access?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

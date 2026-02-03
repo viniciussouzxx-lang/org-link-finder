@@ -16,7 +16,7 @@ export const SearchHeader = ({
   totalUnits,
   filteredCount,
 }: SearchHeaderProps) => {
-  const { signOut, user } = useAuth();
+  const { signOut, email } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 bg-background border-b border-border">
@@ -29,9 +29,9 @@ export const SearchHeader = ({
           </div>
           
           <div className="flex items-center gap-4">
-            {user && (
+            {email && (
               <span className="text-sm text-muted-foreground hidden sm:inline">
-                {user.email}
+                {email}
               </span>
             )}
             <Button

@@ -1,60 +1,75 @@
-import { useState, useEffect, createContext, useContext } from "react";
-import { User, Session } from "@supabase/supabase-js";
+import { useState, useEffect, createContext, useContext, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface AuthContextType {
-  user: User | null;
-  session: Session | null;
+  email: string | null;
+  isAuthenticated: boolean;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signOut: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signOut: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const STORAGE_KEY = "avp_auth_token";
+const EMAIL_KEY = "avp_auth_email";
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setIsLoading(false);
-      }
-    );
-
-    // Then check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
+    // Check for existing session
+    const token = localStorage.getItem(STORAGE_KEY);
+    const storedEmail = localStorage.getItem(EMAIL_KEY);
+    
+    if (token && storedEmail) {
+      setEmail(storedEmail);
+      setIsAuthenticated(true);
+    }
+    setIsLoading(false);
   }, []);
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    return { error: error ? new Error(error.message) : null };
-  };
+  const signIn = useCallback(async (inputEmail: string, password: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("validate-access", {
+        body: { email: inputEmail, password },
+      });
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setSession(null);
-  };
+      if (error) {
+        console.error("Function error:", error);
+        return { error: "Erro ao conectar. Tente novamente." };
+      }
+
+      if (data.error) {
+        return { error: data.error };
+      }
+
+      if (data.success && data.token) {
+        localStorage.setItem(STORAGE_KEY, data.token);
+        localStorage.setItem(EMAIL_KEY, data.email);
+        setEmail(data.email);
+        setIsAuthenticated(true);
+        return { error: null };
+      }
+
+      return { error: "Erro inesperado. Tente novamente." };
+    } catch (err) {
+      console.error("Sign in error:", err);
+      return { error: "Erro de conexão. Verifique sua internet." };
+    }
+  }, []);
+
+  const signOut = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(EMAIL_KEY);
+    setEmail(null);
+    setIsAuthenticated(false);
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ user, session, isLoading, signIn, signOut }}>
+    <AuthContext.Provider value={{ email, isAuthenticated, isLoading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
