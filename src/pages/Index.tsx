@@ -58,9 +58,9 @@ const Index = () => {
 
       <main className="container mx-auto px-4 py-8">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-            {Array.from({ length: 20 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full rounded" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
+            {Array.from({ length: 32 }).map((_, i) => (
+              <Skeleton key={i} className="h-8 w-full rounded" />
             ))}
           </div>
         ) : filteredUnits.length === 0 ? (
@@ -89,7 +89,7 @@ const Index = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
             {sortedUnits.map((unit) => (
               <CityButton
                 key={unit.id}
