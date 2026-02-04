@@ -2,6 +2,7 @@ import { Search, LogOut, Building2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { NavigationMenu } from "@/components/NavigationMenu";
 
 interface SearchHeaderProps {
   searchTerm: string;
@@ -24,6 +25,7 @@ export const SearchHeader = ({
         {/* Top Bar with Logo and Logout */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
+            <NavigationMenu />
             <Building2 className="h-6 w-6 text-primary" />
             <span className="font-semibold text-foreground">Grupo AVP</span>
           </div>
