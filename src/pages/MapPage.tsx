@@ -4,7 +4,7 @@ import {
   Geographies,
   Geography,
   Marker,
-  ZoomableGroup,
+  Annotation,
 } from "react-simple-maps";
 import { useUnits } from "@/hooks/useUnits";
 import { NavigationMenu } from "@/components/NavigationMenu";
@@ -12,17 +12,79 @@ import { Button } from "@/components/ui/button";
 import { LogOut, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 // Brazil TopoJSON
 const BRAZIL_GEO_URL =
   "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson";
 
-// City coordinates mapping (Brazilian cities)
+// Region colors (matching reference image)
+const regionColors: Record<string, string> = {
+  // Norte - Verde
+  AC: "#4a7c59",
+  AM: "#4a7c59",
+  AP: "#4a7c59",
+  PA: "#4a7c59",
+  RO: "#4a7c59",
+  RR: "#4a7c59",
+  TO: "#4a7c59",
+  // Nordeste - Vermelho
+  AL: "#c41e3a",
+  BA: "#c41e3a",
+  CE: "#c41e3a",
+  MA: "#c41e3a",
+  PB: "#c41e3a",
+  PE: "#c41e3a",
+  PI: "#c41e3a",
+  RN: "#c41e3a",
+  SE: "#c41e3a",
+  // Centro-Oeste - Laranja
+  DF: "#e8913a",
+  GO: "#e8913a",
+  MS: "#e8913a",
+  MT: "#e8913a",
+  // Sudeste - Amarelo
+  ES: "#d4c84a",
+  MG: "#d4c84a",
+  RJ: "#d4c84a",
+  SP: "#d4c84a",
+  // Sul - Roxo/Azul
+  PR: "#7b6b9e",
+  RS: "#7b6b9e",
+  SC: "#7b6b9e",
+};
+
+// State center coordinates for labels
+const stateLabels: Record<string, { coords: [number, number]; offset?: [number, number] }> = {
+  AC: { coords: [-70.5, -9.0], offset: [-15, -5] },
+  AL: { coords: [-36.6, -9.5], offset: [20, 0] },
+  AM: { coords: [-64.5, -4.5] },
+  AP: { coords: [-51.5, 1.5] },
+  BA: { coords: [-41.5, -12.5] },
+  CE: { coords: [-39.5, -5.2] },
+  DF: { coords: [-47.9, -15.8], offset: [15, 0] },
+  ES: { coords: [-40.3, -19.5], offset: [20, 0] },
+  GO: { coords: [-49.5, -16.0] },
+  MA: { coords: [-45.0, -5.0] },
+  MG: { coords: [-44.5, -18.5] },
+  MS: { coords: [-54.8, -20.5] },
+  MT: { coords: [-55.5, -13.0] },
+  PA: { coords: [-53.0, -4.5] },
+  PB: { coords: [-36.8, -7.1], offset: [20, 0] },
+  PE: { coords: [-37.5, -8.3], offset: [20, 0] },
+  PI: { coords: [-42.5, -7.5] },
+  PR: { coords: [-51.5, -24.8] },
+  RJ: { coords: [-43.2, -22.5], offset: [20, 5] },
+  RN: { coords: [-36.5, -5.8], offset: [20, 0] },
+  RO: { coords: [-63.0, -10.8] },
+  RR: { coords: [-61.0, 2.5] },
+  RS: { coords: [-53.5, -29.5] },
+  SC: { coords: [-50.5, -27.2] },
+  SE: { coords: [-37.4, -10.6], offset: [20, 5] },
+  SP: { coords: [-48.5, -22.5] },
+  TO: { coords: [-48.3, -10.0] },
+};
+
+// City coordinates mapping
 const cityCoordinates: Record<string, [number, number]> = {
   "São Paulo": [-46.6333, -23.5505],
   "Rio de Janeiro": [-43.1729, -22.9068],
@@ -39,74 +101,42 @@ const cityCoordinates: Record<string, [number, number]> = {
   "Guarulhos": [-46.5333, -23.4628],
   "Campinas": [-47.0608, -22.9099],
   "São Luís": [-44.2825, -2.5297],
-  "São Gonçalo": [-43.0567, -22.8269],
   "Maceió": [-35.7350, -9.6658],
-  "Duque de Caxias": [-43.3117, -22.7856],
   "Natal": [-35.2094, -5.7945],
   "Teresina": [-42.8019, -5.0920],
   "Campo Grande": [-54.6164, -20.4697],
-  "São Bernardo do Campo": [-46.5500, -23.6939],
   "João Pessoa": [-34.8631, -7.1195],
-  "Santo André": [-46.5394, -23.6639],
-  "Osasco": [-46.7917, -23.5325],
   "Ribeirão Preto": [-47.8103, -21.1767],
   "Uberlândia": [-48.2772, -18.9186],
   "Sorocaba": [-47.4581, -23.5015],
-  "Contagem": [-44.0539, -19.9319],
   "Aracaju": [-37.0714, -10.9472],
   "Feira de Santana": [-38.9667, -12.2667],
   "Cuiabá": [-56.0967, -15.5989],
   "Joinville": [-48.8456, -26.3044],
   "Juiz de Fora": [-43.3503, -21.7642],
   "Londrina": [-51.1628, -23.3045],
-  "Niterói": [-43.1033, -22.8833],
-  "Ananindeua": [-48.3722, -1.3656],
-  "Belford Roxo": [-43.3992, -22.7642],
-  "Aparecida de Goiânia": [-49.2469, -16.8228],
   "Porto Velho": [-63.9004, -8.7612],
-  "Serra": [-40.3078, -20.1286],
   "Caxias do Sul": [-51.1792, -29.1683],
   "Florianópolis": [-48.5482, -27.5954],
   "Macapá": [-51.0669, 0.0349],
-  "Vila Velha": [-40.2922, -20.3297],
-  "São João de Meriti": [-43.3725, -22.8050],
-  "Mauá": [-46.4608, -23.6678],
-  "Pelotas": [-52.3422, -31.7654],
-  "Canoas": [-51.1808, -29.9178],
-  "São José dos Campos": [-45.8869, -23.1789],
   "Vitória": [-40.3378, -20.3155],
   "Piracicaba": [-47.6492, -22.7253],
   "Bauru": [-49.0606, -22.3147],
   "Santos": [-46.3289, -23.9608],
   "Jundiaí": [-46.8842, -23.1861],
-  "Carapicuíba": [-46.8356, -23.5225],
   "Franca": [-47.4006, -20.5386],
   "Montes Claros": [-43.8617, -16.7350],
   "Anápolis": [-48.9528, -16.3281],
-  "Petrópolis": [-43.1789, -22.5050],
   "Ponta Grossa": [-50.1628, -25.0950],
   "Blumenau": [-49.0661, -26.9194],
-  "Limeira": [-47.4017, -22.5647],
   "Cascavel": [-53.4581, -24.9578],
   "Vitória da Conquista": [-40.8392, -14.8619],
-  "Paulista": [-34.8728, -7.9394],
   "Santa Maria": [-53.8069, -29.6842],
   "Maringá": [-51.9386, -23.4253],
   "Uberaba": [-47.9319, -19.7478],
-  "Gravataí": [-50.9917, -29.9444],
   "Caruaru": [-35.9761, -8.2844],
-  "Novo Hamburgo": [-51.1308, -29.6783],
-  "Caucaia": [-38.6533, -3.7361],
   "Foz do Iguaçu": [-54.5858, -25.5478],
   "Petrolina": [-40.5008, -9.3986],
-  "Praia Grande": [-46.4022, -24.0058],
-  "Várzea Grande": [-56.1322, -15.6469],
-  "São Vicente": [-46.3878, -23.9633],
-  "Cariacica": [-40.4200, -20.2639],
-  "Taubaté": [-45.5556, -23.0267],
-  "Olinda": [-34.8556, -8.0089],
-  "Americana": [-47.3331, -22.7392],
-  "Sumaré": [-47.2669, -22.8217],
   "Rio Branco": [-67.8103, -9.9753],
   "Boa Vista": [-60.6753, 2.8235],
   "Palmas": [-48.3558, -10.1689],
@@ -115,63 +145,48 @@ const cityCoordinates: Record<string, [number, number]> = {
   "Governador Valadares": [-41.9500, -18.8508],
   "Ipatinga": [-42.5367, -19.4686],
   "Itabuna": [-39.2803, -14.7856],
-  "Parnaíba": [-41.7767, -2.9036],
   "Sobral": [-40.3481, -3.6894],
   "Mossoró": [-37.3442, -5.1878],
-  "Garanhuns": [-36.4928, -8.8903],
   "Campina Grande": [-35.8811, -7.2306],
   "Juazeiro do Norte": [-39.3153, -7.2131],
-  "Crato": [-39.4097, -7.2342],
   "Ilhéus": [-39.0494, -14.7889],
-  "Itabira": [-43.2264, -19.6189],
   "Sete Lagoas": [-44.2467, -19.4656],
   "Patos de Minas": [-46.5181, -18.5789],
   "Varginha": [-45.4303, -21.5506],
   "Poços de Caldas": [-46.5617, -21.7878],
   "Teófilo Otoni": [-41.5050, -17.8575],
-  "Barbacena": [-43.7711, -21.2261],
-  "Sabará": [-43.8067, -19.8886],
-  "Conselheiro Lafaiete": [-43.7861, -20.6603],
-  "São João del-Rei": [-44.2617, -21.1350],
   "Lavras": [-45.0000, -21.2450],
-  "Muriaé": [-42.3664, -21.1306],
   "Araguari": [-48.1878, -18.6478],
   "Passos": [-46.6094, -20.7189],
-  "Patrocínio": [-46.9928, -18.9439],
-  "Ituiutaba": [-49.4636, -18.9692],
-  "Iturama": [-50.1961, -19.7281],
-  "Frutal": [-48.9403, -20.0253],
-  "Araxá": [-46.9406, -19.5933],
   "Viçosa": [-42.8822, -20.7539],
-  "Cataguases": [-42.6969, -21.3894],
   "Manhuaçu": [-42.0289, -20.2578],
   "Caratinga": [-42.1389, -19.7900],
-  "Três Corações": [-45.2556, -21.6947],
-  "São Sebastião do Paraíso": [-46.9911, -20.9167],
-  "Alfenas": [-45.9472, -21.4286],
-  "Machado": [-45.9211, -21.6756],
   "Pouso Alegre": [-45.9367, -22.2300],
   "Itajubá": [-45.4525, -22.4256],
-  "Três Pontas": [-45.5125, -21.3697],
-  "Nova Serrana": [-44.9869, -19.8744],
-  "João Monlevade": [-43.1736, -19.8128],
-  "Coronel Fabriciano": [-42.6283, -19.5183],
-  "Timóteo": [-42.6450, -19.5833],
-  "Mariana": [-43.4158, -20.3775],
-  "Ouro Preto": [-43.5036, -20.3856],
-  "Congonhas": [-43.8567, -20.5000],
   "Betim": [-44.1981, -19.9678],
-  "Ribeirão das Neves": [-44.0867, -19.7678],
-  "Ibirité": [-44.0586, -20.0217],
-  "Santa Luzia": [-43.8514, -19.7697],
-  "Vespasiano": [-43.9217, -19.6922],
-  "Pedro Leopoldo": [-44.0428, -19.6178],
-  "Lagoa Santa": [-43.8917, -19.6261],
-  "Itabirito": [-43.8017, -20.2528],
-  "Nova Lima": [-43.8467, -19.9856],
+  "Contagem": [-44.0539, -19.9319],
 };
 
-// Function to get approximate coordinates based on state if city not found
+// State to region mapping
+const stateToRegion: Record<string, string> = {
+  AC: "Norte", AM: "Norte", AP: "Norte", PA: "Norte", RO: "Norte", RR: "Norte", TO: "Norte",
+  AL: "Nordeste", BA: "Nordeste", CE: "Nordeste", MA: "Nordeste", PB: "Nordeste",
+  PE: "Nordeste", PI: "Nordeste", RN: "Nordeste", SE: "Nordeste",
+  DF: "Centro-Oeste", GO: "Centro-Oeste", MS: "Centro-Oeste", MT: "Centro-Oeste",
+  ES: "Sudeste", MG: "Sudeste", RJ: "Sudeste", SP: "Sudeste",
+  PR: "Sul", RS: "Sul", SC: "Sul",
+};
+
+// Region order for ranking display with colors
+const regionInfo: Record<string, { order: number; color: string }> = {
+  "Norte": { order: 1, color: "#4a7c59" },
+  "Nordeste": { order: 2, color: "#c41e3a" },
+  "Centro-Oeste": { order: 3, color: "#e8913a" },
+  "Sudeste": { order: 4, color: "#d4c84a" },
+  "Sul": { order: 5, color: "#7b6b9e" },
+};
+
+// Get state coordinates for cities without specific coords
 const getStateCoordinates: Record<string, [number, number]> = {
   AC: [-70.4722, -9.0238],
   AL: [-36.6167, -9.6658],
@@ -221,10 +236,7 @@ const MapPage = () => {
     });
 
     return Array.from(cityMap.values()).map((item) => {
-      // Try to find coordinates for the city
       let coords = cityCoordinates[item.city];
-      
-      // If not found, use state center
       if (!coords) {
         coords = getStateCoordinates[item.estado] || [-47.9292, -15.7801];
       }
@@ -237,6 +249,44 @@ const MapPage = () => {
       };
     });
   }, [units]);
+
+  // Calculate region ranking
+  const regionRanking = useMemo(() => {
+    const regionCounts: Record<string, number> = {
+      "Norte": 0,
+      "Nordeste": 0,
+      "Centro-Oeste": 0,
+      "Sudeste": 0,
+      "Sul": 0,
+    };
+
+    units.forEach((unit) => {
+      const region = stateToRegion[unit.estado];
+      if (region) {
+        regionCounts[region]++;
+      }
+    });
+
+    return Object.entries(regionCounts)
+      .map(([region, count]) => ({ region, count, color: regionInfo[region].color }))
+      .sort((a, b) => b.count - a.count);
+  }, [units]);
+
+  // Function to avoid label overlap - offset alternating labels
+  const getCityLabelOffset = (index: number, city: string): [number, number] => {
+    // Create different offsets based on index to avoid overlap
+    const offsets: [number, number][] = [
+      [8, -8],
+      [8, 8],
+      [-8, -8],
+      [-8, 8],
+      [12, 0],
+      [-12, 0],
+      [0, 12],
+      [0, -12],
+    ];
+    return offsets[index % offsets.length];
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -284,7 +334,7 @@ const MapPage = () => {
             <Skeleton className="w-full h-full rounded-lg" />
           </div>
         ) : (
-          <div className="bg-card rounded-lg border border-border p-4 shadow-sm">
+          <div className="relative bg-card rounded-lg border border-border p-4 shadow-sm">
             <ComposableMap
               projection="geoMercator"
               projectionConfig={{
@@ -293,49 +343,110 @@ const MapPage = () => {
               }}
               style={{ width: "100%", height: "auto" }}
             >
-              <ZoomableGroup>
-                <Geographies geography={BRAZIL_GEO_URL}>
-                  {({ geographies }) =>
-                    geographies.map((geo) => (
+              {/* States with region colors */}
+              <Geographies geography={BRAZIL_GEO_URL}>
+                {({ geographies }) =>
+                  geographies.map((geo) => {
+                    const stateCode = geo.properties.sigla || geo.properties.UF;
+                    const fillColor = regionColors[stateCode] || "#ccc";
+                    
+                    return (
                       <Geography
                         key={geo.rsmKey}
                         geography={geo}
-                        fill="hsl(var(--muted))"
-                        stroke="hsl(var(--border))"
-                        strokeWidth={0.5}
+                        fill={fillColor}
+                        stroke="#fff"
+                        strokeWidth={1}
                         style={{
                           default: { outline: "none" },
-                          hover: { fill: "hsl(var(--secondary))", outline: "none" },
+                          hover: { outline: "none", opacity: 0.8 },
                           pressed: { outline: "none" },
                         }}
                       />
-                    ))
-                  }
-                </Geographies>
-                
-                {markers.map((marker, index) => (
-                  <Tooltip key={index}>
-                    <TooltipTrigger asChild>
-                      <Marker coordinates={marker.coordinates}>
-                        <circle
-                          r={Math.min(4 + marker.count, 10)}
-                          fill="hsl(var(--primary))"
-                          stroke="hsl(var(--primary-foreground))"
-                          strokeWidth={1}
-                          style={{ cursor: "pointer" }}
-                        />
-                      </Marker>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="font-semibold">{marker.city}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {marker.estado} • {marker.count} unidade{marker.count > 1 ? "s" : ""}
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                ))}
-              </ZoomableGroup>
+                    );
+                  })
+                }
+              </Geographies>
+
+              {/* State labels */}
+              {Object.entries(stateLabels).map(([state, { coords, offset }]) => (
+                <Annotation
+                  key={state}
+                  subject={coords}
+                  dx={offset?.[0] || 0}
+                  dy={offset?.[1] || 0}
+                  connectorProps={{
+                    stroke: "none",
+                  }}
+                >
+                  <text
+                    textAnchor="middle"
+                    alignmentBaseline="middle"
+                    style={{
+                      fontSize: "10px",
+                      fontWeight: "bold",
+                      fill: "#fff",
+                      textShadow: "1px 1px 2px rgba(0,0,0,0.5)",
+                    }}
+                  >
+                    {state}
+                  </text>
+                </Annotation>
+              ))}
+
+              {/* City markers with names */}
+              {markers.map((marker, index) => {
+                const labelOffset = getCityLabelOffset(index, marker.city);
+                return (
+                  <Marker key={`${marker.city}-${marker.estado}`} coordinates={marker.coordinates}>
+                    <circle
+                      r={3}
+                      fill="#000"
+                      stroke="#fff"
+                      strokeWidth={1}
+                    />
+                    <text
+                      textAnchor={labelOffset[0] < 0 ? "end" : "start"}
+                      x={labelOffset[0]}
+                      y={labelOffset[1]}
+                      style={{
+                        fontSize: "7px",
+                        fontWeight: "500",
+                        fill: "#333",
+                        textShadow: "0.5px 0.5px 0px #fff, -0.5px -0.5px 0px #fff, 0.5px -0.5px 0px #fff, -0.5px 0.5px 0px #fff",
+                      }}
+                    >
+                      {marker.city}
+                    </text>
+                  </Marker>
+                );
+              })}
             </ComposableMap>
+
+            {/* Region Ranking - Bottom Right */}
+            <div className="absolute bottom-6 right-6 bg-background/95 backdrop-blur-sm rounded-lg border border-border p-4 shadow-lg">
+              <h3 className="text-sm font-bold text-foreground mb-3">
+                Ranking por Região
+              </h3>
+              <div className="space-y-2">
+                {regionRanking.map((item, index) => (
+                  <div
+                    key={item.region}
+                    className="flex items-center gap-3 text-sm"
+                  >
+                    <span className="w-5 h-5 flex items-center justify-center rounded-full bg-muted text-xs font-bold">
+                      {index + 1}
+                    </span>
+                    <div
+                      className="w-4 h-4 rounded"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className="flex-1 font-medium">{item.region}</span>
+                    <span className="font-bold text-primary">{item.count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </main>
