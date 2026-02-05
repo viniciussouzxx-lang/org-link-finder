@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ComposableMap,
   Geographies,
@@ -12,6 +12,12 @@ import { Button } from "@/components/ui/button";
 import { LogOut, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Brazil TopoJSON
 const BRAZIL_GEO_URL =
@@ -27,16 +33,16 @@ const regionColors: Record<string, string> = {
   RO: "#4a7c59",
   RR: "#4a7c59",
   TO: "#4a7c59",
-  // Nordeste - Vermelho
-  AL: "#c41e3a",
-  BA: "#c41e3a",
-  CE: "#c41e3a",
-  MA: "#c41e3a",
-  PB: "#c41e3a",
-  PE: "#c41e3a",
-  PI: "#c41e3a",
-  RN: "#c41e3a",
-  SE: "#c41e3a",
+  // Nordeste - Azul
+  AL: "#2563eb",
+  BA: "#2563eb",
+  CE: "#2563eb",
+  MA: "#2563eb",
+  PB: "#2563eb",
+  PE: "#2563eb",
+  PI: "#2563eb",
+  RN: "#2563eb",
+  SE: "#2563eb",
   // Centro-Oeste - Laranja
   DF: "#e8913a",
   GO: "#e8913a",
@@ -180,7 +186,7 @@ const stateToRegion: Record<string, string> = {
 // Region order for ranking display with colors
 const regionInfo: Record<string, { order: number; color: string }> = {
   "Norte": { order: 1, color: "#4a7c59" },
-  "Nordeste": { order: 2, color: "#c41e3a" },
+  "Nordeste": { order: 2, color: "#2563eb" },
   "Centro-Oeste": { order: 3, color: "#e8913a" },
   "Sudeste": { order: 4, color: "#d4c84a" },
   "Sul": { order: 5, color: "#7b6b9e" },
@@ -271,22 +277,6 @@ const MapPage = () => {
       .map(([region, count]) => ({ region, count, color: regionInfo[region].color }))
       .sort((a, b) => b.count - a.count);
   }, [units]);
-
-  // Function to avoid label overlap - offset alternating labels
-  const getCityLabelOffset = (index: number, city: string): [number, number] => {
-    // Create different offsets based on index to avoid overlap
-    const offsets: [number, number][] = [
-      [8, -8],
-      [8, 8],
-      [-8, -8],
-      [-8, 8],
-      [12, 0],
-      [-12, 0],
-      [0, 12],
-      [0, -12],
-    ];
-    return offsets[index % offsets.length];
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -394,33 +384,28 @@ const MapPage = () => {
                 </Annotation>
               ))}
 
-              {/* City markers with names */}
-              {markers.map((marker, index) => {
-                const labelOffset = getCityLabelOffset(index, marker.city);
-                return (
+              {/* City markers with tooltip on hover */}
+              <TooltipProvider>
+                {markers.map((marker) => (
                   <Marker key={`${marker.city}-${marker.estado}`} coordinates={marker.coordinates}>
-                    <circle
-                      r={3}
-                      fill="#000"
-                      stroke="#fff"
-                      strokeWidth={1}
-                    />
-                    <text
-                      textAnchor={labelOffset[0] < 0 ? "end" : "start"}
-                      x={labelOffset[0]}
-                      y={labelOffset[1]}
-                      style={{
-                        fontSize: "7px",
-                        fontWeight: "500",
-                        fill: "#333",
-                        textShadow: "0.5px 0.5px 0px #fff, -0.5px -0.5px 0px #fff, 0.5px -0.5px 0px #fff, -0.5px 0.5px 0px #fff",
-                      }}
-                    >
-                      {marker.city}
-                    </text>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <circle
+                          r={4}
+                          fill="#000"
+                          stroke="#fff"
+                          strokeWidth={1.5}
+                          style={{ cursor: "pointer" }}
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="font-medium">{marker.city}</p>
+                        <p className="text-xs text-muted-foreground">{marker.count} unidade(s)</p>
+                      </TooltipContent>
+                    </Tooltip>
                   </Marker>
-                );
-              })}
+                ))}
+              </TooltipProvider>
             </ComposableMap>
 
             {/* Region Ranking - Bottom Right */}
