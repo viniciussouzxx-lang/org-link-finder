@@ -12,12 +12,6 @@ import { Button } from "@/components/ui/button";
 import { LogOut, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 // Brazil TopoJSON
 const BRAZIL_GEO_URL =
@@ -226,6 +220,7 @@ const getStateCoordinates: Record<string, [number, number]> = {
 const MapPage = () => {
   const { data: units = [], isLoading } = useUnits();
   const { signOut, email } = useAuth();
+  const [hoveredCity, setHoveredCity] = useState<{ city: string; count: number; x: number; y: number } | null>(null);
 
   // Get unique cities with coordinates
   const markers = useMemo(() => {
@@ -384,29 +379,44 @@ const MapPage = () => {
                 </Annotation>
               ))}
 
-              {/* City markers with tooltip on hover */}
-              <TooltipProvider>
-                {markers.map((marker) => (
-                  <Marker key={`${marker.city}-${marker.estado}`} coordinates={marker.coordinates}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <circle
-                          r={4}
-                          fill="#000"
-                          stroke="#fff"
-                          strokeWidth={1.5}
-                          style={{ cursor: "pointer" }}
-                        />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="font-medium">{marker.city}</p>
-                        <p className="text-xs text-muted-foreground">{marker.count} unidade(s)</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </Marker>
-                ))}
-              </TooltipProvider>
+              {/* City markers with hover */}
+              {markers.map((marker) => (
+                <Marker key={`${marker.city}-${marker.estado}`} coordinates={marker.coordinates}>
+                  <circle
+                    r={5}
+                    fill="#000"
+                    stroke="#fff"
+                    strokeWidth={2}
+                    style={{ cursor: "pointer" }}
+                    onMouseEnter={(e) => {
+                      const rect = (e.target as SVGCircleElement).getBoundingClientRect();
+                      setHoveredCity({
+                        city: marker.city,
+                        count: marker.count,
+                        x: rect.left + rect.width / 2,
+                        y: rect.top - 10,
+                      });
+                    }}
+                    onMouseLeave={() => setHoveredCity(null)}
+                  />
+                </Marker>
+              ))}
             </ComposableMap>
+
+            {/* Hover tooltip */}
+            {hoveredCity && (
+              <div
+                className="fixed z-50 px-3 py-2 bg-popover text-popover-foreground rounded-md shadow-lg border border-border pointer-events-none"
+                style={{
+                  left: hoveredCity.x,
+                  top: hoveredCity.y,
+                  transform: "translate(-50%, -100%)",
+                }}
+              >
+                <p className="font-medium text-sm">{hoveredCity.city}</p>
+                <p className="text-xs text-muted-foreground">{hoveredCity.count} unidade(s)</p>
+              </div>
+            )}
 
             {/* Region Ranking - Bottom Right */}
             <div className="absolute bottom-6 right-6 bg-background/95 backdrop-blur-sm rounded-lg border border-border p-4 shadow-lg">
