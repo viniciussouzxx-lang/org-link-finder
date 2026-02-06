@@ -3,6 +3,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { NavigationMenu } from "@/components/NavigationMenu";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SearchHeaderProps {
   searchTerm: string;
@@ -18,6 +20,28 @@ export const SearchHeader = ({
   filteredCount,
 }: SearchHeaderProps) => {
   const { signOut, email } = useAuth();
+
+  const { data: lastUpdated } = useQuery({
+    queryKey: ["units-last-updated"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("units")
+        .select("updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(1);
+      return data?.[0]?.updated_at ?? null;
+    },
+  });
+
+  const formattedDate = lastUpdated
+    ? new Date(lastUpdated).toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
 
   return (
     <header className="sticky top-0 z-50 bg-background border-b border-border">
@@ -45,6 +69,11 @@ export const SearchHeader = ({
               <LogOut className="h-4 w-4 mr-2" />
               Sair
             </Button>
+            {formattedDate && (
+              <p className="text-xs text-muted-foreground text-right">
+                Última atualização: {formattedDate}
+              </p>
+            )}
           </div>
         </div>
 
