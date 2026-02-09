@@ -22,12 +22,11 @@ import {
   getStateCoordinates,
   BRAZIL_GEO_URL,
 } from "@/data/brazilMapData";
-import { clusterMarkers, type MarkerData } from "@/utils/clusterMarkers";
 
 const MapPage = () => {
   const { data: units = [], isLoading } = useUnits();
   const { signOut, email } = useAuth();
-  const [hoveredCluster, setHoveredCluster] = useState<{
+  const [hoveredMarker, setHoveredMarker] = useState<{
     label: string;
     count: number;
     x: number;
@@ -59,8 +58,8 @@ const MapPage = () => {
   );
 
   // Build marker data
-  const markers: MarkerData[] = useMemo(() => {
-    const cityMap = new Map<string, MarkerData>();
+  const markers = useMemo(() => {
+    const cityMap = new Map<string, { city: string; estado: string; count: number; coordinates: [number, number] }>();
 
     units.forEach((unit) => {
       const key = `${unit.cidade}-${unit.estado}`;
@@ -83,11 +82,6 @@ const MapPage = () => {
     return Array.from(cityMap.values());
   }, [units]);
 
-  // Cluster based on current zoom
-  const clusters = useMemo(
-    () => clusterMarkers(markers, zoom),
-    [markers, zoom]
-  );
 
   // Calculate region ranking
   const regionRanking = useMemo(() => {
@@ -256,65 +250,35 @@ const MapPage = () => {
                     )
                   )}
 
-                {/* Clustered markers */}
-                {clusters.map((cluster) => {
-                  const isCluster = cluster.markers.length > 1;
-                  const r = isCluster
-                    ? Math.min(6 + cluster.markers.length * 1.5, 18) / zoom
-                    : 5 / zoom;
-
-                  const label = isCluster
-                    ? `${cluster.markers.length} cidades`
-                    : cluster.markers[0].city;
-                  const countLabel = isCluster
-                    ? `${cluster.totalCount} unidade(s)`
-                    : `${cluster.markers[0].count} unidade(s)`;
+                {/* City markers */}
+                {markers.map((marker) => {
+                  const r = 3.5 / zoom;
 
                   return (
                     <Marker
-                      key={cluster.id}
-                      coordinates={cluster.coordinates}
+                      key={`${marker.city}-${marker.estado}`}
+                      coordinates={marker.coordinates}
                     >
                       <circle
                         r={r}
-                        fill={isCluster ? "hsl(var(--primary))" : "#000"}
+                        fill="#000"
                         stroke="#fff"
-                        strokeWidth={isCluster ? 2 / zoom : 1.5 / zoom}
-                        opacity={isCluster ? 0.85 : 1}
+                        strokeWidth={1 / zoom}
+                        opacity={0.9}
                         style={{ cursor: "pointer" }}
                         onMouseEnter={(e) => {
                           const rect = (
                             e.target as SVGCircleElement
                           ).getBoundingClientRect();
-                          setHoveredCluster({
-                            label,
-                            count: cluster.totalCount,
+                          setHoveredMarker({
+                            label: `${marker.city} - ${marker.estado}`,
+                            count: marker.count,
                             x: rect.left + rect.width / 2,
                             y: rect.top - 10,
                           });
                         }}
-                        onMouseLeave={() => setHoveredCluster(null)}
-                        onClick={() => {
-                          if (isCluster) {
-                            setCenter(cluster.coordinates);
-                            setZoom((z) => Math.min(z * 2.5, 16));
-                          }
-                        }}
+                        onMouseLeave={() => setHoveredMarker(null)}
                       />
-                      {isCluster && (
-                        <text
-                          textAnchor="middle"
-                          alignmentBaseline="central"
-                          style={{
-                            fontSize: `${10 / zoom}px`,
-                            fontWeight: "bold",
-                            fill: "#fff",
-                            pointerEvents: "none",
-                          }}
-                        >
-                          {cluster.markers.length}
-                        </text>
-                      )}
                     </Marker>
                   );
                 })}
@@ -322,18 +286,18 @@ const MapPage = () => {
             </ComposableMap>
 
             {/* Hover tooltip */}
-            {hoveredCluster && (
+            {hoveredMarker && (
               <div
                 className="fixed z-50 px-3 py-2 bg-popover text-popover-foreground rounded-md shadow-lg border border-border pointer-events-none"
                 style={{
-                  left: hoveredCluster.x,
-                  top: hoveredCluster.y,
+                  left: hoveredMarker.x,
+                  top: hoveredMarker.y,
                   transform: "translate(-50%, -100%)",
                 }}
               >
-                <p className="font-medium text-sm">{hoveredCluster.label}</p>
+                <p className="font-medium text-sm">{hoveredMarker.label}</p>
                 <p className="text-xs text-muted-foreground">
-                  {hoveredCluster.count} unidade(s)
+                  {hoveredMarker.count} unidade(s)
                 </p>
               </div>
             )}
