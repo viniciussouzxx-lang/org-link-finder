@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 const DOWNLOAD_PASSWORD = "@GrupoAVPUNG4891";
 
@@ -74,52 +74,59 @@ export const NavigationMenu = () => {
 
       if (fetchError) throw fetchError;
 
-      // Transform data for Excel
-      const excelData = data.map((unit) => ({
-        Código: unit.codigo,
-        Cidade: unit.cidade,
-        Estado: unit.estado,
-        Endereço: unit.endereco || "",
-        Universidade: unit.universidade || "",
-        Aluguel: unit.aluguel || "",
-        "Coordenador - Nome": unit.coordenador_nome || "",
-        "Coordenador - Telefone": unit.coordenador_telefone || "",
-        "Coordenador - Email": unit.coordenador_email || "",
-        "Gerente - Nome": unit.gerente_nome || "",
-        "Gerente - Telefone": unit.gerente_telefone || "",
-        "Gerente - Email": unit.gerente_email || "",
-        "Responsável RH": unit.responsavel_rh || "",
-        "Responsável Calendário": unit.responsavel_calendario || "",
-        "Responsável CAP": unit.responsavel_cap || "",
-      }));
+      // Create workbook and worksheet with ExcelJS
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Unidades");
 
-      // Create workbook and worksheet
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(excelData);
-
-      // Set column widths
-      ws["!cols"] = [
-        { wch: 10 }, // Código
-        { wch: 20 }, // Cidade
-        { wch: 5 },  // Estado
-        { wch: 40 }, // Endereço
-        { wch: 30 }, // Universidade
-        { wch: 15 }, // Aluguel
-        { wch: 25 }, // Coordenador Nome
-        { wch: 15 }, // Coordenador Telefone
-        { wch: 30 }, // Coordenador Email
-        { wch: 25 }, // Gerente Nome
-        { wch: 15 }, // Gerente Telefone
-        { wch: 30 }, // Gerente Email
-        { wch: 20 }, // Responsável RH
-        { wch: 20 }, // Responsável Calendário
-        { wch: 20 }, // Responsável CAP
+      // Define columns
+      ws.columns = [
+        { header: "Código", key: "codigo", width: 10 },
+        { header: "Cidade", key: "cidade", width: 20 },
+        { header: "Estado", key: "estado", width: 5 },
+        { header: "Endereço", key: "endereco", width: 40 },
+        { header: "Universidade", key: "universidade", width: 30 },
+        { header: "Aluguel", key: "aluguel", width: 15 },
+        { header: "Coordenador - Nome", key: "coordenador_nome", width: 25 },
+        { header: "Coordenador - Telefone", key: "coordenador_telefone", width: 15 },
+        { header: "Coordenador - Email", key: "coordenador_email", width: 30 },
+        { header: "Gerente - Nome", key: "gerente_nome", width: 25 },
+        { header: "Gerente - Telefone", key: "gerente_telefone", width: 15 },
+        { header: "Gerente - Email", key: "gerente_email", width: 30 },
+        { header: "Responsável RH", key: "responsavel_rh", width: 20 },
+        { header: "Responsável Calendário", key: "responsavel_calendario", width: 20 },
+        { header: "Responsável CAP", key: "responsavel_cap", width: 20 },
       ];
 
-      XLSX.utils.book_append_sheet(wb, ws, "Unidades");
+      // Add rows
+      data.forEach((unit) => {
+        ws.addRow({
+          codigo: unit.codigo,
+          cidade: unit.cidade,
+          estado: unit.estado,
+          endereco: unit.endereco || "",
+          universidade: unit.universidade || "",
+          aluguel: unit.aluguel || "",
+          coordenador_nome: unit.coordenador_nome || "",
+          coordenador_telefone: unit.coordenador_telefone || "",
+          coordenador_email: unit.coordenador_email || "",
+          gerente_nome: unit.gerente_nome || "",
+          gerente_telefone: unit.gerente_telefone || "",
+          gerente_email: unit.gerente_email || "",
+          responsavel_rh: unit.responsavel_rh || "",
+          responsavel_calendario: unit.responsavel_calendario || "",
+          responsavel_cap: unit.responsavel_cap || "",
+        });
+      });
 
-      // Download file
-      XLSX.writeFile(wb, `Unidades_GrupoAVP_${new Date().toISOString().split("T")[0]}.xlsx`);
+      // Generate and download file
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Unidades_GrupoAVP_${new Date().toISOString().split("T")[0]}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
 
       setShowPasswordDialog(false);
       setPassword("");
