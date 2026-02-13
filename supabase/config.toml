@@ -2,3 +2,6 @@ project_id = "xjqfgzfsdwdwscgvqpuv"
 
 [functions.validate-access]
 verify_jwt = false
+
+[functions.toggle-maintenance]
+verify_jwt = false
