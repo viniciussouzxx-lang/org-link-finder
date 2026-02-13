@@ -1,4 +1,4 @@
-import { Menu, Search, Map, Download, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Menu, Search, Map, Download, Eye, EyeOff, Loader2, Shield } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Sheet,
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAdmin } from "@/hooks/useAdmin";
 import ExcelJS from "exceljs";
 
 const DOWNLOAD_PASSWORD = "@GrupoAVPUNG4891";
@@ -29,6 +30,7 @@ export const NavigationMenu = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
+  const { isAdmin } = useAdmin();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -174,6 +176,21 @@ export const NavigationMenu = () => {
               <Download className="h-5 w-5" />
               <span className="font-medium">Download Excel</span>
             </button>
+
+            {/* Admin Option */}
+            {isAdmin && (
+              <button
+                onClick={() => handleNavigate("/admin")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                  location.pathname === "/admin"
+                    ? "bg-primary text-primary-foreground"
+                    : "hover:bg-muted"
+                }`}
+              >
+                <Shield className="h-5 w-5" />
+                <span className="font-medium">Administração</span>
+              </button>
+            )}
           </nav>
         </SheetContent>
       </Sheet>
