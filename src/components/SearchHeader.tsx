@@ -1,4 +1,4 @@
-import { Search, LogOut, Building2 } from "lucide-react";
+import { Search, LogOut, Building2, Bell } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -11,6 +11,8 @@ interface SearchHeaderProps {
   onSearchChange: (value: string) => void;
   totalUnits: number;
   filteredCount: number;
+  onOpenChanges?: () => void;
+  hasChanges?: boolean;
 }
 
 export const SearchHeader = ({
@@ -18,6 +20,8 @@ export const SearchHeader = ({
   onSearchChange,
   totalUnits,
   filteredCount,
+  onOpenChanges,
+  hasChanges,
 }: SearchHeaderProps) => {
   const { signOut, email } = useAuth();
 
@@ -54,7 +58,21 @@ export const SearchHeader = ({
             <span className="font-semibold text-foreground">Grupo AVP</span>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            {onOpenChanges && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onOpenChanges}
+                className="text-muted-foreground hover:text-foreground relative"
+                title="Alterações recentes"
+              >
+                <Bell className="h-4 w-4" />
+                {hasChanges && (
+                  <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-destructive" />
+                )}
+              </Button>
+            )}
             {email && (
               <span className="text-sm text-muted-foreground hidden sm:inline">
                 {email}

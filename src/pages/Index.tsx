@@ -4,12 +4,13 @@ import { useUnits } from "@/hooks/useUnits";
 import { CityButton } from "@/components/CityButton";
 import { SearchHeader } from "@/components/SearchHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChangesNotificationDialog } from "@/components/ChangesNotificationDialog";
+import { ChangesNotificationDialog, useChangesNotification } from "@/components/ChangesNotificationDialog";
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const { data: units = [], isLoading, error } = useUnits();
+  const changesNotification = useChangesNotification();
 
   // Filter units based on search term only
   const filteredUnits = useMemo(() => {
@@ -50,12 +51,18 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <ChangesNotificationDialog />
+      <ChangesNotificationDialog
+        open={changesNotification.open}
+        changes={changesNotification.changes}
+        onClose={changesNotification.handleClose}
+      />
       <SearchHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         totalUnits={units.length}
         filteredCount={filteredUnits.length}
+        onOpenChanges={changesNotification.openDialog}
+        hasChanges={changesNotification.changes.length > 0}
       />
 
       <main className="container mx-auto px-4 py-8">
