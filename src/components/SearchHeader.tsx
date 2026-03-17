@@ -1,4 +1,4 @@
-import { Search, LogOut, Building2 } from "lucide-react";
+import { Search, LogOut, Building2, Bell } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";

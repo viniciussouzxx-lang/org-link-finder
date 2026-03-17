@@ -22,17 +22,12 @@ interface UnitChange {
   created_at: string;
 }
 
-export const ChangesNotificationDialog = () => {
+export const useChangesNotification = () => {
   const [open, setOpen] = useState(false);
 
-  const today = new Date().toISOString().slice(0, 10);
-  const lastSeen = localStorage.getItem(LAST_SEEN_KEY);
-  const alreadySeenToday = lastSeen === today;
-
-  const { data: changes = [] } = useQuery({
-    queryKey: ["unit-changes-today"],
+  const { data: changes = [], refetch } = useQuery({
+    queryKey: ["unit-changes-recent"],
     queryFn: async () => {
-      // Get changes from the last 24 hours
       const since = new Date();
       since.setHours(since.getHours() - 24);
 
@@ -44,31 +39,48 @@ export const ChangesNotificationDialog = () => {
 
       return (data as UnitChange[]) ?? [];
     },
-    enabled: !alreadySeenToday,
   });
 
+  // Auto-open on first login of the day
   useEffect(() => {
-    if (!alreadySeenToday && changes.length > 0) {
+    const today = new Date().toISOString().slice(0, 10);
+    const lastSeen = localStorage.getItem(LAST_SEEN_KEY);
+    if (lastSeen !== today && changes.length > 0) {
       setOpen(true);
     }
-  }, [changes, alreadySeenToday]);
+  }, [changes]);
+
+  const openDialog = () => {
+    refetch();
+    setOpen(true);
+  };
 
   const handleClose = () => {
+    const today = new Date().toISOString().slice(0, 10);
     localStorage.setItem(LAST_SEEN_KEY, today);
     setOpen(false);
   };
 
-  // Group changes by cidade
+  return { open, changes, openDialog, handleClose };
+};
+
+export const ChangesNotificationDialog = ({
+  open,
+  changes,
+  onClose,
+}: {
+  open: boolean;
+  changes: UnitChange[];
+  onClose: () => void;
+}) => {
   const grouped = changes.reduce<Record<string, UnitChange[]>>((acc, c) => {
     if (!acc[c.cidade]) acc[c.cidade] = [];
     acc[c.cidade].push(c);
     return acc;
   }, {});
 
-  if (changes.length === 0) return null;
-
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -76,33 +88,37 @@ export const ChangesNotificationDialog = () => {
             Alterações Recentes
           </DialogTitle>
           <DialogDescription>
-            As seguintes alterações foram feitas nas unidades:
+            {changes.length === 0
+              ? "Nenhuma alteração nas últimas 24 horas."
+              : "As seguintes alterações foram feitas nas unidades:"}
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[400px] pr-4">
-          <div className="space-y-4">
-            {Object.entries(grouped)
-              .sort(([a], [b]) => a.localeCompare(b))
-              .map(([cidade, cityChanges]) => (
-                <div key={cidade} className="border border-border rounded-lg p-3">
-                  <h3 className="font-semibold text-foreground mb-2">{cidade}</h3>
-                  <ul className="space-y-1">
-                    {cityChanges.map((change) => (
-                      <li key={change.id} className="text-sm text-muted-foreground">
-                        <span className="text-accent font-medium">
-                          {change.campo_alterado}:
-                        </span>{" "}
-                        {change.valor_novo}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
-        </ScrollArea>
+        {changes.length > 0 && (
+          <ScrollArea className="max-h-[400px] pr-4">
+            <div className="space-y-4">
+              {Object.entries(grouped)
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([cidade, cityChanges]) => (
+                  <div key={cidade} className="border border-border rounded-lg p-3">
+                    <h3 className="font-semibold text-foreground mb-2">{cidade}</h3>
+                    <ul className="space-y-1">
+                      {cityChanges.map((change) => (
+                        <li key={change.id} className="text-sm text-muted-foreground">
+                          <span className="text-accent font-medium">
+                            {change.campo_alterado}:
+                          </span>{" "}
+                          {change.valor_novo}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
+          </ScrollArea>
+        )}
 
-        <Button onClick={handleClose} className="w-full mt-2">
+        <Button onClick={onClose} className="w-full mt-2">
           Entendido
         </Button>
       </DialogContent>
