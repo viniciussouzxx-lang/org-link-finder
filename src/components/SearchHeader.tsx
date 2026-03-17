@@ -20,6 +20,8 @@ export const SearchHeader = ({
   onSearchChange,
   totalUnits,
   filteredCount,
+  onOpenChanges,
+  hasChanges,
 }: SearchHeaderProps) => {
   const { signOut, email } = useAuth();
 
