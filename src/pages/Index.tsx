@@ -10,6 +10,7 @@ const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const { data: units = [], isLoading, error } = useUnits();
+  const changesNotification = useChangesNotification();
 
   // Filter units based on search term only
   const filteredUnits = useMemo(() => {
