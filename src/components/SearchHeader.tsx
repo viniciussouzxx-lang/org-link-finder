@@ -11,6 +11,8 @@ interface SearchHeaderProps {
   onSearchChange: (value: string) => void;
   totalUnits: number;
   filteredCount: number;
+  onOpenChanges?: () => void;
+  hasChanges?: boolean;
 }
 
 export const SearchHeader = ({
