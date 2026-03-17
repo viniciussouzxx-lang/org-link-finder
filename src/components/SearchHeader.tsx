@@ -58,7 +58,21 @@ export const SearchHeader = ({
             <span className="font-semibold text-foreground">Grupo AVP</span>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            {onOpenChanges && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onOpenChanges}
+                className="text-muted-foreground hover:text-foreground relative"
+                title="Alterações recentes"
+              >
+                <Bell className="h-4 w-4" />
+                {hasChanges && (
+                  <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-destructive" />
+                )}
+              </Button>
+            )}
             {email && (
               <span className="text-sm text-muted-foreground hidden sm:inline">
                 {email}
