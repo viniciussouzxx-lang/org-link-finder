@@ -5,6 +5,23 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const FIELD_LABELS: Record<string, string> = {
+  coordenador_nome: "Coordenador",
+  coordenador_telefone: "Telefone do Coordenador",
+  coordenador_email: "Email do Coordenador",
+  gerente_nome: "Gerente",
+  gerente_telefone: "Telefone do Gerente",
+  gerente_email: "Email do Gerente",
+  endereco: "Endereço",
+  aluguel: "Aluguel",
+  universidade: "Universidade",
+  responsavel_calendario: "Responsável Calendário",
+  responsavel_rh: "Responsável RH",
+  responsavel_cap: "Responsável CAP",
+  estado: "Estado",
+  codigo: "Código",
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -20,13 +37,13 @@ Deno.serve(async (req) => {
     
     // Parse CSV
     const lines = csvData.split('\n').filter((line: string) => line.trim());
-    const units = [];
+    const newUnits = [];
     
     // Skip header (line 0)
     for (let i = 1; i < lines.length; i++) {
       const values = lines[i].split(';');
       if (values.length >= 15) {
-        units.push({
+        newUnits.push({
           codigo: values[0]?.trim() || '',
           cidade: values[1]?.trim() || '',
           estado: values[2]?.trim() || '',
@@ -46,13 +63,60 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Fetch existing units to detect changes
+    const { data: existingUnits } = await supabase.from('units').select('*');
+    
+    const existingByCode = new Map<string, Record<string, string>>();
+    if (existingUnits) {
+      for (const unit of existingUnits) {
+        existingByCode.set(unit.codigo, unit);
+      }
+    }
+
+    // Detect changes
+    const fieldsToCompare = [
+      'coordenador_nome', 'coordenador_telefone', 'coordenador_email',
+      'gerente_nome', 'gerente_telefone', 'gerente_email',
+      'endereco', 'aluguel', 'universidade',
+      'responsavel_calendario', 'responsavel_rh', 'responsavel_cap',
+      'estado', 'codigo',
+    ];
+
+    const changes: { cidade: string; campo_alterado: string; valor_novo: string }[] = [];
+
+    for (const newUnit of newUnits) {
+      const existing = existingByCode.get(newUnit.codigo);
+      if (existing) {
+        for (const field of fieldsToCompare) {
+          const oldVal = (existing[field] || '').trim();
+          const newVal = (newUnit[field as keyof typeof newUnit] || '').trim();
+          if (oldVal !== newVal && newVal !== '') {
+            changes.push({
+              cidade: newUnit.cidade,
+              campo_alterado: FIELD_LABELS[field] || field,
+              valor_novo: newVal,
+            });
+          }
+        }
+      }
+    }
+
+    // Log changes if any
+    if (changes.length > 0) {
+      const batchSize = 50;
+      for (let i = 0; i < changes.length; i += batchSize) {
+        const batch = changes.slice(i, i + batchSize);
+        await supabase.from('unit_changes').insert(batch);
+      }
+    }
+
     // Clear existing data and insert new
     await supabase.from('units').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     
     // Insert in batches
     const batchSize = 50;
-    for (let i = 0; i < units.length; i += batchSize) {
-      const batch = units.slice(i, i + batchSize);
+    for (let i = 0; i < newUnits.length; i += batchSize) {
+      const batch = newUnits.slice(i, i + batchSize);
       const { error } = await supabase.from('units').insert(batch);
       if (error) {
         console.error('Insert error:', error);
@@ -61,7 +125,7 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, count: units.length }),
+      JSON.stringify({ success: true, count: newUnits.length, changesCount: changes.length }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {

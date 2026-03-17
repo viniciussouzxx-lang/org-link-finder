@@ -4,6 +4,7 @@ import { useUnits } from "@/hooks/useUnits";
 import { CityButton } from "@/components/CityButton";
 import { SearchHeader } from "@/components/SearchHeader";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChangesNotificationDialog } from "@/components/ChangesNotificationDialog";
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -49,6 +50,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <ChangesNotificationDialog />
       <SearchHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
