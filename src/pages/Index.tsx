@@ -50,6 +50,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <ChangesNotificationDialog />
       <SearchHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
