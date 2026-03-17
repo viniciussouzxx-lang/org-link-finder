@@ -4,7 +4,7 @@ import { useUnits } from "@/hooks/useUnits";
 import { CityButton } from "@/components/CityButton";
 import { SearchHeader } from "@/components/SearchHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChangesNotificationDialog } from "@/components/ChangesNotificationDialog";
+import { ChangesNotificationDialog, useChangesNotification } from "@/components/ChangesNotificationDialog";
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState("");
