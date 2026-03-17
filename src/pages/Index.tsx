@@ -51,12 +51,18 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <ChangesNotificationDialog />
+      <ChangesNotificationDialog
+        open={changesNotification.open}
+        changes={changesNotification.changes}
+        onClose={changesNotification.handleClose}
+      />
       <SearchHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         totalUnits={units.length}
         filteredCount={filteredUnits.length}
+        onOpenChanges={changesNotification.openDialog}
+        hasChanges={changesNotification.changes.length > 0}
       />
 
       <main className="container mx-auto px-4 py-8">
