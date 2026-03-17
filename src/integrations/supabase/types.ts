@@ -107,6 +107,30 @@ export type Database = {
         }
         Relationships: []
       }
+      unit_changes: {
+        Row: {
+          campo_alterado: string
+          cidade: string
+          created_at: string
+          id: string
+          valor_novo: string | null
+        }
+        Insert: {
+          campo_alterado: string
+          cidade: string
+          created_at?: string
+          id?: string
+          valor_novo?: string | null
+        }
+        Update: {
+          campo_alterado?: string
+          cidade?: string
+          created_at?: string
+          id?: string
+          valor_novo?: string | null
+        }
+        Relationships: []
+      }
       units: {
         Row: {
           aluguel: string | null
