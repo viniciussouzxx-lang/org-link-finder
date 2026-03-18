@@ -41,6 +41,24 @@ export const useChangesNotification = () => {
     },
   });
 
+  // Listen for realtime inserts on unit_changes
+  useEffect(() => {
+    const channel = supabase
+      .channel("unit-changes-realtime")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "unit_changes" },
+        () => {
+          refetch().then(() => setOpen(true));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [refetch]);
+
   // Auto-open on first login of the day
   useEffect(() => {
     const today = new Date().toISOString().slice(0, 10);
