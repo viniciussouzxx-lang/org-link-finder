@@ -9,6 +9,8 @@ import Index from "./pages/Index";
 import UnitDetail from "./pages/UnitDetail";
 import MapPage from "./pages/MapPage";
 import AdminPage from "./pages/AdminPage";
+import CoursesPage from "./pages/CoursesPage";
+import DisciplinasPage from "./pages/DisciplinasPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -50,6 +52,22 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <AdminPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/unidade/:cidade/cursos"
+              element={
+                <ProtectedRoute>
+                  <CoursesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/unidade/:cidade/cursos/:cursoSerie"
+              element={
+                <ProtectedRoute>
+                  <DisciplinasPage />
                 </ProtectedRoute>
               }
             />
