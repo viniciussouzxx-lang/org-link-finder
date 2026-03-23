@@ -13,6 +13,7 @@ import {
   Calendar,
   Wallet,
   ArrowLeft,
+  GraduationCap,
 } from "lucide-react";
 
 const WhatsAppIcon = () => (
@@ -116,6 +117,14 @@ const UnitDetail = () => {
               <span className="text-xl font-semibold text-foreground">
                 {unit.universidade}
               </span>
+              <Button
+                size="sm"
+                onClick={() => navigate(`/unidade/${encodeURIComponent(unit.cidade)}/cursos`)}
+                className="ml-auto"
+              >
+                <GraduationCap className="h-4 w-4 mr-1.5" />
+                Cursos
+              </Button>
             </div>
             {unit.aluguel && (
               <div className="flex items-start gap-3 text-muted-foreground">

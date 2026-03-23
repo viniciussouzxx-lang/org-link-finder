@@ -83,6 +83,33 @@ export type Database = {
         }
         Relationships: []
       }
+      courses: {
+        Row: {
+          cidade: string
+          created_at: string | null
+          curso_serie: string
+          id: string
+          nome_disciplina: string
+          turno: string
+        }
+        Insert: {
+          cidade: string
+          created_at?: string | null
+          curso_serie: string
+          id?: string
+          nome_disciplina: string
+          turno: string
+        }
+        Update: {
+          cidade?: string
+          created_at?: string | null
+          curso_serie?: string
+          id?: string
+          nome_disciplina?: string
+          turno?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
