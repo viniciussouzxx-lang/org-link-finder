@@ -1,9 +1,10 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useCoursesByCidade } from "@/hooks/useCourses";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, GraduationCap } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, GraduationCap, Search } from "lucide-react";
 
 const CoursesPage = () => {
   const { cidade } = useParams<{ cidade: string }>();
