@@ -11,13 +11,15 @@ const CoursesPage = () => {
   const navigate = useNavigate();
   const decodedCidade = cidade ? decodeURIComponent(cidade) : "";
   const { data: courses = [], isLoading, error } = useCoursesByCidade(decodedCidade);
+  const [search, setSearch] = useState("");
 
-  // Group by turno, then unique curso_serie (each curso only once globally)
   const grouped = useMemo(() => {
     const map = new Map<string, Set<string>>();
     const seen = new Set<string>();
+    const query = search.toLowerCase();
     for (const c of courses) {
       if (seen.has(c.curso_serie)) continue;
+      if (query && !c.curso_serie.toLowerCase().includes(query)) continue;
       seen.add(c.curso_serie);
       if (!map.has(c.turno)) map.set(c.turno, new Set());
       map.get(c.turno)!.add(c.curso_serie);
@@ -26,7 +28,7 @@ const CoursesPage = () => {
       turno,
       cursos: Array.from(cursos).sort(),
     }));
-  }, [courses]);
+  }, [courses, search]);
 
   return (
     <div className="min-h-screen bg-background">
