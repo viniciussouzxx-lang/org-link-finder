@@ -1,22 +1,25 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useCoursesByCidade } from "@/hooks/useCourses";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, GraduationCap } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, GraduationCap, Search } from "lucide-react";
 
 const CoursesPage = () => {
   const { cidade } = useParams<{ cidade: string }>();
   const navigate = useNavigate();
   const decodedCidade = cidade ? decodeURIComponent(cidade) : "";
   const { data: courses = [], isLoading, error } = useCoursesByCidade(decodedCidade);
+  const [search, setSearch] = useState("");
 
-  // Group by turno, then unique curso_serie (each curso only once globally)
   const grouped = useMemo(() => {
     const map = new Map<string, Set<string>>();
     const seen = new Set<string>();
+    const query = search.toLowerCase();
     for (const c of courses) {
       if (seen.has(c.curso_serie)) continue;
+      if (query && !c.curso_serie.toLowerCase().includes(query)) continue;
       seen.add(c.curso_serie);
       if (!map.has(c.turno)) map.set(c.turno, new Set());
       map.get(c.turno)!.add(c.curso_serie);
@@ -25,7 +28,7 @@ const CoursesPage = () => {
       turno,
       cursos: Array.from(cursos).sort(),
     }));
-  }, [courses]);
+  }, [courses, search]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -56,6 +59,15 @@ const CoursesPage = () => {
 
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-3xl mx-auto">
+          <div className="relative mb-6">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar curso..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
           {isLoading ? (
             <div className="space-y-4">
               {Array.from({ length: 6 }).map((_, i) => (
