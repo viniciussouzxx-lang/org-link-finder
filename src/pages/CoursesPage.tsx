@@ -43,7 +43,7 @@ const CoursesPage = () => {
       turno,
       cursos: Array.from(cursos).sort(),
     }));
-  }, [courses, search]);
+  }, [courses, search, turnoFilter]);
 
   return (
     <div className="min-h-screen bg-background">
