@@ -32,6 +32,11 @@ const DisciplinasPage = () => {
               </h1>
               <p className="text-accent-foreground/70 text-sm uppercase">
                 {decodedCidade}
+                {!isLoading && !error && (
+                  <span className="ml-2 text-accent-foreground/50">
+                    • {disciplinas.length} {disciplinas.length === 1 ? "disciplina" : "disciplinas"}
+                  </span>
+                )}
               </p>
             </div>
           </div>
