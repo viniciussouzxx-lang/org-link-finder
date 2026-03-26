@@ -34,6 +34,7 @@ const CoursesPage = () => {
     for (const c of courses) {
       if (seen.has(c.curso_serie)) continue;
       if (query && !c.curso_serie.toLowerCase().includes(query)) continue;
+      if (turnoFilter !== "all" && c.turno !== turnoFilter) continue;
       seen.add(c.curso_serie);
       if (!map.has(c.turno)) map.set(c.turno, new Set());
       map.get(c.turno)!.add(c.curso_serie);
