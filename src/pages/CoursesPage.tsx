@@ -4,7 +4,14 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, GraduationCap, Search } from "lucide-react";
+import { ArrowLeft, GraduationCap, Search, Filter } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const CoursesPage = () => {
   const { cidade } = useParams<{ cidade: string }>();
@@ -12,6 +19,13 @@ const CoursesPage = () => {
   const decodedCidade = cidade ? decodeURIComponent(cidade) : "";
   const { data: courses = [], isLoading, error } = useCoursesByCidade(decodedCidade);
   const [search, setSearch] = useState("");
+  const [turnoFilter, setTurnoFilter] = useState("all");
+
+  const turnos = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of courses) set.add(c.turno);
+    return Array.from(set).sort();
+  }, [courses]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, Set<string>>();
