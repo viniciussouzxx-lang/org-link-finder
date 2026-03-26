@@ -41,7 +41,14 @@ export const useDisciplinas = (cidade: string | undefined, cursoSerie: string | 
         .order("nome_disciplina");
 
       if (error) throw new Error(error.message);
-      return data as Course[];
+      // Deduplicate by nome_disciplina
+      const seen = new Set<string>();
+      return (data as Course[]).filter((c) => {
+        const key = c.nome_disciplina.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
     },
     enabled: !!cidade && !!cursoSerie,
   });
