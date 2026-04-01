@@ -30,6 +30,16 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Validate email domain
+    const allowedDomains = ["grupoavp.com.br", "unigrande.com.br"];
+    const emailLower = email.toLowerCase().trim();
+    if (!allowedDomains.some(d => emailLower.endsWith(`@${d}`))) {
+      return new Response(
+        JSON.stringify({ error: "E-mail inválido" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Validate password
     if (password !== ACCESS_PASSWORD) {
       return new Response(
