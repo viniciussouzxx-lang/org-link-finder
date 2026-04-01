@@ -22,13 +22,12 @@ Deno.serve(async (req) => {
     const courses: { cidade: string; turno: string; curso_serie: string; nome_disciplina: string }[] = [];
 
     for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(',');
+      const values = lines[i].split('|');
       if (values.length >= 4) {
-        const cidade = values[0]?.trim().replace(/^"|"$/g, '') || '';
-        const turno = values[1]?.trim().replace(/^"|"$/g, '') || '';
-        const curso_serie = values[2]?.trim().replace(/^"|"$/g, '') || '';
-        // nome_disciplina may contain commas, so join remaining
-        const nome_disciplina = values.slice(3).join(',').trim().replace(/^"|"$/g, '') || '';
+        const cidade = values[0]?.trim() || '';
+        const turno = values[1]?.trim() || '';
+        const curso_serie = values[2]?.trim() || '';
+        const nome_disciplina = values[3]?.trim() || '';
         if (cidade && turno && curso_serie && nome_disciplina) {
           courses.push({ cidade, turno, curso_serie, nome_disciplina });
         }
