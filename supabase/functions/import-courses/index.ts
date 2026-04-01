@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { csvData } = await req.json();
+    const { csvData, append } = await req.json();
 
     const lines = csvData.split('\n').filter((line: string) => line.trim());
     const courses: { cidade: string; turno: string; curso_serie: string; nome_disciplina: string }[] = [];
