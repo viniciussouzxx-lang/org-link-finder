@@ -15,13 +15,9 @@ export const useCidades = () =>
   useQuery({
     queryKey: ["dashboard-cidades"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("dashboard_data")
-        .select("cidade")
-        .order("cidade");
+      const { data, error } = await supabase.rpc("get_distinct_cidades");
       if (error) throw error;
-      const unique = [...new Set((data as { cidade: string }[]).map((d) => d.cidade))];
-      return unique;
+      return (data as { cidade: string }[]).map((d) => d.cidade);
     },
   });
 
