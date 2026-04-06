@@ -1,4 +1,4 @@
-import { Menu, Search, Map, Download, Eye, EyeOff, Loader2, Shield } from "lucide-react";
+import { Menu, Search, Map, Download, Eye, EyeOff, Loader2, Shield, BarChart3 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Sheet,
@@ -44,6 +44,11 @@ export const NavigationMenu = () => {
       title: "Mapa do Brasil",
       icon: Map,
       path: "/mapa",
+    },
+    {
+      title: "Dashboard",
+      icon: BarChart3,
+      path: "/dashboard",
     },
   ];
 
