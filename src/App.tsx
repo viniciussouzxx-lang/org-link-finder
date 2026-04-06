@@ -11,6 +11,7 @@ import MapPage from "./pages/MapPage";
 import AdminPage from "./pages/AdminPage";
 import CoursesPage from "./pages/CoursesPage";
 import DisciplinasPage from "./pages/DisciplinasPage";
+import DashboardPage from "./pages/DashboardPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
