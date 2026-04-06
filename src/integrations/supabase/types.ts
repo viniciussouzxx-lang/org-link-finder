@@ -110,6 +110,42 @@ export type Database = {
         }
         Relationships: []
       }
+      dashboard_data: {
+        Row: {
+          cidade: string
+          created_at: string
+          curso_serie: string
+          enturmado: number
+          id: string
+          sala: string
+          turma: string
+          turno: string
+          unidade: string
+        }
+        Insert: {
+          cidade: string
+          created_at?: string
+          curso_serie: string
+          enturmado?: number
+          id?: string
+          sala: string
+          turma: string
+          turno: string
+          unidade: string
+        }
+        Update: {
+          cidade?: string
+          created_at?: string
+          curso_serie?: string
+          enturmado?: number
+          id?: string
+          sala?: string
+          turma?: string
+          turno?: string
+          unidade?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
