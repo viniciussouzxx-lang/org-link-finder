@@ -45,6 +45,11 @@ export const NavigationMenu = () => {
       icon: Map,
       path: "/mapa",
     },
+    {
+      title: "Dashboard",
+      icon: BarChart3,
+      path: "/dashboard",
+    },
   ];
 
   const handleNavigate = (path: string) => {
