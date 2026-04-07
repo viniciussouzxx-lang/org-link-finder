@@ -17,6 +17,7 @@ interface Props {
 const filterLabels: Record<string, string> = {
   curso: "Curso",
   ies: "IES",
+  grupo: "Grupo",
   turno: "Turno",
   semestre: "Semestre",
 };

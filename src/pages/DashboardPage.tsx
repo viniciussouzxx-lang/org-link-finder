@@ -51,18 +51,21 @@ const DashboardPage = () => {
     const opts = {
       curso: new Set<string>(),
       ies: new Set<string>(),
+      grupo: new Set<string>(),
       turno: new Set<string>(),
       semestre: new Set<string>(),
     };
     data1.forEach((r) => {
       opts.curso.add(r.curso);
       opts.ies.add(r.ies);
+      opts.grupo.add(r.grupo);
       opts.turno.add(r.turno);
       opts.semestre.add(String(r.semestre));
     });
     return {
       curso: [...opts.curso].sort(),
       ies: [...opts.ies].sort(),
+      grupo: [...opts.grupo].sort(),
       turno: TURNO_ORDER.filter((t) => opts.turno.has(t)),
       semestre: [...opts.semestre].sort((a, b) => Number(a) - Number(b)),
     };

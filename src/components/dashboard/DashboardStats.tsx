@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Clock } from "lucide-react";
+import { Users, Clock, TrendingUp, TrendingDown } from "lucide-react";
 import { TURNO_ORDER } from "@/hooks/useDashboardData";
 
 interface Props {
@@ -13,6 +13,9 @@ export const DashboardStats = ({ cidade, total, byTurno }: Props) => {
     (a, b) => TURNO_ORDER.indexOf(a.turno) - TURNO_ORDER.indexOf(b.turno)
   );
 
+  const maiorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total >= b.total ? a : b)) : null;
+  const menorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
+
   return (
     <div className="space-y-3">
       <Card className="border-l-4 border-l-accent">
@@ -24,7 +27,19 @@ export const DashboardStats = ({ cidade, total, byTurno }: Props) => {
         </CardHeader>
         <CardContent>
           <p className="text-3xl font-bold text-accent">{total.toLocaleString("pt-BR")}</p>
-          <p className="text-xs text-muted-foreground">Total de enturmados</p>
+          <p className="text-xs text-muted-foreground mb-3">Total de enturmados</p>
+          {maiorTurno && menorTurno && (
+            <div className="flex gap-4 text-sm">
+              <span className="flex items-center gap-1 text-green-600">
+                <TrendingUp className="h-3.5 w-3.5" />
+                <strong>{maiorTurno.turno}</strong> ({maiorTurno.total.toLocaleString("pt-BR")})
+              </span>
+              <span className="flex items-center gap-1 text-red-500">
+                <TrendingDown className="h-3.5 w-3.5" />
+                <strong>{menorTurno.turno}</strong> ({menorTurno.total.toLocaleString("pt-BR")})
+              </span>
+            </div>
+          )}
         </CardContent>
       </Card>
 
