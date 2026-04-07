@@ -11,6 +11,7 @@ function applyFilters(data: DashboardRecord[], filters: Record<string, string>) 
   return data.filter((r) => {
     if (filters.curso && r.curso !== filters.curso) return false;
     if (filters.ies && r.ies !== filters.ies) return false;
+    if (filters.grupo && r.grupo !== filters.grupo) return false;
     if (filters.turno && r.turno !== filters.turno) return false;
     if (filters.semestre && String(r.semestre) !== filters.semestre) return false;
     return true;
@@ -50,18 +51,21 @@ const DashboardPage = () => {
     const opts = {
       curso: new Set<string>(),
       ies: new Set<string>(),
+      grupo: new Set<string>(),
       turno: new Set<string>(),
       semestre: new Set<string>(),
     };
     data1.forEach((r) => {
       opts.curso.add(r.curso);
       opts.ies.add(r.ies);
+      opts.grupo.add(r.grupo);
       opts.turno.add(r.turno);
       opts.semestre.add(String(r.semestre));
     });
     return {
       curso: [...opts.curso].sort(),
       ies: [...opts.ies].sort(),
+      grupo: [...opts.grupo].sort(),
       turno: TURNO_ORDER.filter((t) => opts.turno.has(t)),
       semestre: [...opts.semestre].sort((a, b) => Number(a) - Number(b)),
     };
