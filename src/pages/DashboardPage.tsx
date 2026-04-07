@@ -71,11 +71,11 @@ const DashboardPage = () => {
     };
   }, [data1]);
 
-  const handleFilterChange = (key: string, value: string) => {
+  const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
       const next = { ...prev };
-      if (value === "") delete next[key];
-      else next[key] = value;
+      if (values.length === 0) delete next[key];
+      else next[key] = values;
       return next;
     });
   };
