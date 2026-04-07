@@ -7,13 +7,13 @@ import { DashboardStats } from "@/components/dashboard/DashboardStats";
 import { DashboardChart } from "@/components/dashboard/DashboardChart";
 import { BarChart3 } from "lucide-react";
 
-function applyFilters(data: DashboardRecord[], filters: Record<string, string>) {
+function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>) {
   return data.filter((r) => {
-    if (filters.curso && r.curso !== filters.curso) return false;
-    if (filters.ies && r.ies !== filters.ies) return false;
-    if (filters.grupo && r.grupo !== filters.grupo) return false;
-    if (filters.turno && r.turno !== filters.turno) return false;
-    if (filters.semestre && String(r.semestre) !== filters.semestre) return false;
+    if (filters.curso?.length && !filters.curso.includes(r.curso)) return false;
+    if (filters.ies?.length && !filters.ies.includes(r.ies)) return false;
+    if (filters.grupo?.length && !filters.grupo.includes(r.grupo)) return false;
+    if (filters.turno?.length && !filters.turno.includes(r.turno)) return false;
+    if (filters.semestre?.length && !filters.semestre.includes(String(r.semestre))) return false;
     return true;
   });
 }
