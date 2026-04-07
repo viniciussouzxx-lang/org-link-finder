@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
-import { useCidades, useDashboardData, DashboardRecord } from "@/hooks/useDashboardData";
+import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
 import { CitySelector } from "@/components/dashboard/CitySelector";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { DashboardStats } from "@/components/dashboard/DashboardStats";
@@ -9,10 +9,10 @@ import { BarChart3 } from "lucide-react";
 
 function applyFilters(data: DashboardRecord[], filters: Record<string, string>) {
   return data.filter((r) => {
-    if (filters.curso_serie && r.curso_serie !== filters.curso_serie) return false;
-    if (filters.turma && r.turma !== filters.turma) return false;
+    if (filters.curso && r.curso !== filters.curso) return false;
+    if (filters.ies && r.ies !== filters.ies) return false;
     if (filters.turno && r.turno !== filters.turno) return false;
-    if (filters.sala && r.sala !== filters.sala) return false;
+    if (filters.semestre && String(r.semestre) !== filters.semestre) return false;
     return true;
   });
 }
@@ -24,7 +24,7 @@ function aggregateByTurno(data: DashboardRecord[]) {
   });
   return Object.entries(map)
     .map(([turno, total]) => ({ turno, total }))
-    .sort((a, b) => b.total - a.total);
+    .sort((a, b) => TURNO_ORDER.indexOf(a.turno) - TURNO_ORDER.indexOf(b.turno));
 }
 
 const DashboardPage = () => {
@@ -42,23 +42,28 @@ const DashboardPage = () => {
   const byTurno1 = useMemo(() => aggregateByTurno(filtered1), [filtered1]);
   const byTurno2 = useMemo(() => aggregateByTurno(filtered2), [filtered2]);
 
-  const total1 = useMemo(() => filtered1.reduce((s, r) => s + r.enturmado, 0), [filtered1]);
-  const total2 = useMemo(() => filtered2.reduce((s, r) => s + r.enturmado, 0), [filtered2]);
+  // Total = sum of turno subtotals
+  const total1 = useMemo(() => byTurno1.reduce((s, r) => s + r.total, 0), [byTurno1]);
+  const total2 = useMemo(() => byTurno2.reduce((s, r) => s + r.total, 0), [byTurno2]);
 
-  // Collect filter options from city 1 data
   const filterOptions = useMemo(() => {
-    const opts = { curso_serie: new Set<string>(), turma: new Set<string>(), turno: new Set<string>(), sala: new Set<string>() };
+    const opts = {
+      curso: new Set<string>(),
+      ies: new Set<string>(),
+      turno: new Set<string>(),
+      semestre: new Set<string>(),
+    };
     data1.forEach((r) => {
-      opts.curso_serie.add(r.curso_serie);
-      opts.turma.add(r.turma);
+      opts.curso.add(r.curso);
+      opts.ies.add(r.ies);
       opts.turno.add(r.turno);
-      opts.sala.add(r.sala);
+      opts.semestre.add(String(r.semestre));
     });
     return {
-      curso_serie: [...opts.curso_serie].sort(),
-      turma: [...opts.turma].sort(),
-      turno: [...opts.turno].sort(),
-      sala: [...opts.sala].sort(),
+      curso: [...opts.curso].sort(),
+      ies: [...opts.ies].sort(),
+      turno: TURNO_ORDER.filter((t) => opts.turno.has(t)),
+      semestre: [...opts.semestre].sort((a, b) => Number(a) - Number(b)),
     };
   }, [data1]);
 
@@ -76,7 +81,6 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <NavigationMenu />
@@ -86,7 +90,6 @@ const DashboardPage = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        {/* City selectors */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <CitySelector
             label="Cidade Principal"
@@ -112,7 +115,6 @@ const DashboardPage = () => {
           </div>
         ) : (
           <>
-            {/* Filters */}
             <DashboardFilters
               options={filterOptions}
               filters={filters}
@@ -127,13 +129,11 @@ const DashboardPage = () => {
               </div>
             ) : (
               <div className={`grid gap-6 ${isComparing ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"}`}>
-                {/* City 1 */}
                 <div className="space-y-4">
                   <DashboardStats cidade={cidade1} total={total1} byTurno={byTurno1} />
                   <DashboardChart cidade={cidade1} byTurno={byTurno1} color="hsl(217, 91%, 50%)" />
                 </div>
 
-                {/* City 2 */}
                 {isComparing && cidade2 && (
                   <div className="space-y-4">
                     <DashboardStats cidade={cidade2} total={total2} byTurno={byTurno2} />
