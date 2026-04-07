@@ -32,7 +32,7 @@ const DashboardPage = () => {
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
   const [cidade2, setCidade2] = useState<string | null>(null);
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [filters, setFilters] = useState<Record<string, string[]>>({});
 
   const { data: data1 = [], isLoading: loading1 } = useDashboardData(cidade1);
   const { data: data2 = [], isLoading: loading2 } = useDashboardData(cidade2);
