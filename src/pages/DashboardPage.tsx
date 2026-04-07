@@ -11,6 +11,7 @@ function applyFilters(data: DashboardRecord[], filters: Record<string, string>) 
   return data.filter((r) => {
     if (filters.curso && r.curso !== filters.curso) return false;
     if (filters.ies && r.ies !== filters.ies) return false;
+    if (filters.grupo && r.grupo !== filters.grupo) return false;
     if (filters.turno && r.turno !== filters.turno) return false;
     if (filters.semestre && String(r.semestre) !== filters.semestre) return false;
     return true;
