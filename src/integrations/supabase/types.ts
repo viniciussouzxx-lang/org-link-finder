@@ -114,33 +114,36 @@ export type Database = {
         Row: {
           cidade: string
           created_at: string
-          curso_serie: string
+          curso: string
           enturmado: number
+          grupo: string
           id: string
-          sala: string
-          turma: string
+          ies: string
+          semestre: number
           turno: string
           unidade: string
         }
         Insert: {
           cidade: string
           created_at?: string
-          curso_serie: string
+          curso?: string
           enturmado?: number
+          grupo?: string
           id?: string
-          sala: string
-          turma: string
+          ies?: string
+          semestre?: number
           turno: string
           unidade: string
         }
         Update: {
           cidade?: string
           created_at?: string
-          curso_serie?: string
+          curso?: string
           enturmado?: number
+          grupo?: string
           id?: string
-          sala?: string
-          turma?: string
+          ies?: string
+          semestre?: number
           turno?: string
           unidade?: string
         }

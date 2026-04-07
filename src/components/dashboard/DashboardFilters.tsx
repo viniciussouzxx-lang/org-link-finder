@@ -15,10 +15,10 @@ interface Props {
 }
 
 const filterLabels: Record<string, string> = {
-  curso_serie: "Curso/Série",
-  turma: "Turma",
+  curso: "Curso",
+  ies: "IES",
   turno: "Turno",
-  sala: "Sala",
+  semestre: "Semestre",
 };
 
 export const DashboardFilters = ({ options, filters, onChange }: Props) => {
