@@ -213,9 +213,9 @@ const MapPage = () => {
                           stroke="#fff"
                           strokeWidth={0.5 / zoom}
                           style={{
-                            default: { outline: "none" },
-                            hover: { outline: "none", opacity: 0.8 },
-                            pressed: { outline: "none" },
+                            default: { fill: fillColor, outline: "none" },
+                            hover: { fill: fillColor, outline: "none", opacity: 0.8 },
+                            pressed: { fill: fillColor, outline: "none" },
                           }}
                         />
                       );
