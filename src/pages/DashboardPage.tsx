@@ -48,28 +48,31 @@ const DashboardPage = () => {
   const total2 = useMemo(() => byTurno2.reduce((s, r) => s + r.total, 0), [byTurno2]);
 
   const filterOptions = useMemo(() => {
-    const opts = {
-      curso: new Set<string>(),
-      ies: new Set<string>(),
-      grupo: new Set<string>(),
-      turno: new Set<string>(),
-      semestre: new Set<string>(),
-    };
-    data1.forEach((r) => {
-      opts.curso.add(r.curso);
-      opts.ies.add(r.ies);
-      opts.grupo.add(r.grupo);
-      opts.turno.add(r.turno);
-      opts.semestre.add(String(r.semestre));
-    });
-    return {
-      curso: [...opts.curso].sort(),
-      ies: [...opts.ies].sort(),
-      grupo: [...opts.grupo].sort(),
-      turno: TURNO_ORDER.filter((t) => opts.turno.has(t)),
-      semestre: [...opts.semestre].sort((a, b) => Number(a) - Number(b)),
-    };
-  }, [data1]);
+    const filterKeys = ["curso", "ies", "grupo", "turno", "semestre"] as const;
+    const result: Record<string, string[]> = {};
+
+    for (const key of filterKeys) {
+      // Apply all filters EXCEPT the current key
+      const otherFilters = { ...filters };
+      delete otherFilters[key];
+      const subset = applyFilters(data1, otherFilters);
+
+      const vals = new Set<string>();
+      subset.forEach((r) => {
+        const v = key === "semestre" ? String(r[key]) : (r as any)[key];
+        if (v) vals.add(v);
+      });
+
+      if (key === "turno") {
+        result[key] = TURNO_ORDER.filter((t) => vals.has(t));
+      } else if (key === "semestre") {
+        result[key] = [...vals].sort((a, b) => Number(a) - Number(b));
+      } else {
+        result[key] = [...vals].sort();
+      }
+    }
+    return result;
+  }, [data1, filters]);
 
   const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
