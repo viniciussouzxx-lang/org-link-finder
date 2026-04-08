@@ -23,6 +23,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <DashboardWelcomeDialog />
       <AuthProvider>
         <BrowserRouter>
           <Routes>
