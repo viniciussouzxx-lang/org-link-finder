@@ -16,6 +16,8 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+import { DashboardWelcomeDialog } from "@/components/dashboard/DashboardWelcomeDialog";
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
