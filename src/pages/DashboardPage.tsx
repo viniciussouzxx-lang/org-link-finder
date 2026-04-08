@@ -5,6 +5,7 @@ import { CitySelector } from "@/components/dashboard/CitySelector";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { DashboardStats } from "@/components/dashboard/DashboardStats";
 import { DashboardChart } from "@/components/dashboard/DashboardChart";
+import { DashboardWelcomeDialog } from "@/components/dashboard/DashboardWelcomeDialog";
 import { BarChart3 } from "lucide-react";
 
 function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>) {
@@ -88,6 +89,7 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <DashboardWelcomeDialog />
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <NavigationMenu />
