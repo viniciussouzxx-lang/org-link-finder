@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
-import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
+import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER, MODALIDADES } from "@/hooks/useDashboardData";
 import { CitySelector } from "@/components/dashboard/CitySelector";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { DashboardStats } from "@/components/dashboard/DashboardStats";
@@ -23,26 +23,38 @@ function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>
   });
 }
 
+function filterByModalidades(data: DashboardRecord[], active: string[]): DashboardRecord[] {
+  return data.filter((r) => {
+    const mod = r.modalidade ?? "Sem modalidade";
+    return active.includes(mod);
+  });
+}
+
 const DashboardPage = () => {
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
   const [cidade2, setCidade2] = useState<string | null>(null);
   const [filters, setFilters] = useState<Record<string, string[]>>({});
+  const [modalidades1, setModalidades1] = useState<string[]>([...MODALIDADES]);
+  const [modalidades2, setModalidades2] = useState<string[]>([...MODALIDADES]);
 
   const { data: data1 = [], isLoading: loading1 } = useDashboardData(cidade1);
   const { data: data2 = [], isLoading: loading2 } = useDashboardData(cidade2);
 
-  const filtered1 = useMemo(() => applyFilters(data1, filters), [data1, filters]);
-  const filtered2 = useMemo(() => applyFilters(data2, filters), [data2, filters]);
+  // Apply global filters first, then modalidade toggles
+  const filtered1 = useMemo(() => filterByModalidades(applyFilters(data1, filters), modalidades1), [data1, filters, modalidades1]);
+  const filtered2 = useMemo(() => filterByModalidades(applyFilters(data2, filters), modalidades2), [data2, filters, modalidades2]);
 
   const filterOptions = useMemo(() => {
     const filterKeys = ["curso", "modo", "grupo", "turno", "serie", "modalidade", "area"] as const;
     const result: Record<string, string[]> = {};
 
-    const extractVals = (data: DashboardRecord[], key: typeof filterKeys[number]) => {
+    const extractVals = (data: DashboardRecord[], modalidades: string[], key: typeof filterKeys[number]) => {
       const otherFilters = { ...filters };
       delete otherFilters[key];
-      const subset = applyFilters(data, otherFilters);
+      let subset = applyFilters(data, otherFilters);
+      // Also apply the modalidade toggle filter
+      subset = filterByModalidades(subset, modalidades);
       const vals = new Set<string>();
       subset.forEach((r) => {
         let v: string;
@@ -56,10 +68,10 @@ const DashboardPage = () => {
     };
 
     for (const key of filterKeys) {
-      const vals1 = extractVals(data1, key);
+      const vals1 = extractVals(data1, modalidades1, key);
       let finalVals: Set<string>;
       if (cidade2 && data2.length > 0) {
-        const vals2 = extractVals(data2, key);
+        const vals2 = extractVals(data2, modalidades2, key);
         finalVals = new Set([...vals1].filter((v) => vals2.has(v)));
       } else {
         finalVals = vals1;
@@ -67,7 +79,6 @@ const DashboardPage = () => {
 
       if (key === "turno") {
         result[key] = TURNO_ORDER.filter((t) => finalVals.has(t));
-        // Add any turno not in TURNO_ORDER
         const extra = [...finalVals].filter((t) => !TURNO_ORDER.includes(t)).sort();
         result[key] = [...result[key], ...extra];
       } else if (key === "serie") {
@@ -77,7 +88,7 @@ const DashboardPage = () => {
       }
     }
     return result;
-  }, [data1, data2, cidade2, filters]);
+  }, [data1, data2, cidade2, filters, modalidades1, modalidades2]);
 
   const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
@@ -142,14 +153,14 @@ const DashboardPage = () => {
             ) : (
               <div className={`grid gap-6 ${isComparing ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"}`}>
                 <div className="space-y-4">
-                  <DashboardStats cidade={cidade1} data={filtered1} />
-                  <DashboardChart cidade={cidade1} data={filtered1} color="hsl(217, 91%, 50%)" />
+                  <DashboardStats cidade={cidade1} data={filtered1} modalidadesAtivas={modalidades1} onModalidadesChange={setModalidades1} allData={applyFilters(data1, filters)} />
+                   <DashboardChart cidade={cidade1} data={filtered1} color="hsl(217, 91%, 50%)" />
                 </div>
 
                 {isComparing && cidade2 && (
-                  <div className="space-y-4">
-                    <DashboardStats cidade={cidade2} data={filtered2} />
-                    <DashboardChart cidade={cidade2} data={filtered2} color="hsl(24, 95%, 53%)" />
+                   <div className="space-y-4">
+                     <DashboardStats cidade={cidade2} data={filtered2} modalidadesAtivas={modalidades2} onModalidadesChange={setModalidades2} allData={applyFilters(data2, filters)} />
+                     <DashboardChart cidade={cidade2} data={filtered2} color="hsl(24, 95%, 53%)" />
                   </div>
                 )}
               </div>

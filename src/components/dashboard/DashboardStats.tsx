@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Clock, TrendingUp, TrendingDown } from "lucide-react";
 import { TURNO_ORDER, MODALIDADES, DashboardRecord } from "@/hooks/useDashboardData";
@@ -13,6 +12,9 @@ interface TurnoData {
 interface Props {
   cidade: string;
   data: DashboardRecord[];
+  allData: DashboardRecord[];
+  modalidadesAtivas: string[];
+  onModalidadesChange: (vals: string[]) => void;
   color?: string;
 }
 
@@ -49,22 +51,19 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
     .filter((t) => t.total > 0);
 }
 
-export const DashboardStats = ({ cidade, data }: Props) => {
-  const [modalidadesAtivas, setModalidadesAtivas] = useState<string[]>([...MODALIDADES]);
+export const DashboardStats = ({ cidade, data, allData, modalidadesAtivas, onModalidadesChange }: Props) => {
+  // data is already filtered by modalidade from parent
+  const byTurno = aggregateByTurno(data);
 
-  // Filter by active modalidades
-  const filtered = filterByModalidade(data, modalidadesAtivas);
-  const byTurno = aggregateByTurno(filtered);
-
-  const total = filtered.reduce((s, r) => s + r.enturmado, 0);
-  const totalConfirmado = filtered.reduce((s, r) => s + r.confirmado, 0);
-  const totalPendente = filtered.reduce((s, r) => s + r.pendente, 0);
+  const total = data.reduce((s, r) => s + r.enturmado, 0);
+  const totalConfirmado = data.reduce((s, r) => s + r.confirmado, 0);
+  const totalPendente = data.reduce((s, r) => s + r.pendente, 0);
 
   const maiorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total >= b.total ? a : b)) : null;
   const menorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
 
-  // Only show modalidades that exist in city data
-  const cityModalidades = new Set(data.map((r) => r.modalidade ?? "Sem modalidade"));
+  // Only show modalidades that exist in city data (before modalidade filter)
+  const cityModalidades = new Set(allData.map((r) => r.modalidade ?? "Sem modalidade"));
   const availableModalidades = MODALIDADES.filter((m) => cityModalidades.has(m));
 
   return (
@@ -100,9 +99,9 @@ export const DashboardStats = ({ cidade, data }: Props) => {
             {availableModalidades.map((mod) => {
               const isActive = modalidadesAtivas.includes(mod);
               return (
-                <button
-                  key={mod}
-                  onClick={() => setModalidadesAtivas((prev) => toggleMod(prev, mod))}
+                 <button
+                   key={mod}
+                   onClick={() => onModalidadesChange(toggleMod(modalidadesAtivas, mod))}
                   className={`px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
                     isActive
                       ? "border-blue-600 bg-blue-600 text-white"
