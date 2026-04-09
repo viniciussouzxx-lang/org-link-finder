@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { FilterX, ChevronDown, X } from "lucide-react";
+import { FilterX, ChevronDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useState } from "react";
 
@@ -11,10 +11,12 @@ interface Props {
 
 const filterLabels: Record<string, string> = {
   curso: "Curso",
-  ies: "IES",
+  modo: "Modo",
   grupo: "Grupo",
   turno: "Turno",
-  semestre: "Semestre",
+  serie: "Série",
+  modalidade: "Modalidade",
+  area: "Área",
 };
 
 const MultiSelect = ({
