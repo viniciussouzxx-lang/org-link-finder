@@ -10,6 +10,10 @@ export interface DashboardRecord {
   curso: string;
   semestre: number;
   enturmado: number;
+  modalidade: string | null;
+  area: string;
+  confirmado: number;
+  pendente: number;
 }
 
 export const TURNO_ORDER = [
@@ -17,7 +21,14 @@ export const TURNO_ORDER = [
   "TARDE T1", "TARDE T2", "TARDE",
   "NOITE N1", "NOITE N2", "NOITE N3", "NOITE",
   "NOITE AB", "NOITE CD", "NOITE EF",
+  "EAD",
   "FLEX",
+];
+
+export const MODALIDADES = [
+  "Virtual+", "Flex+", "Presencial+",
+  "SEI-UNIP", "SEPI-UNIP", "SEI-UNIPLAN", "SEPI-UNIPLAN",
+  "Sem modalidade",
 ];
 
 export const useCidades = () =>
@@ -35,14 +46,13 @@ export const useDashboardData = (cidade: string | null) =>
     queryKey: ["dashboard-data", cidade],
     queryFn: async (): Promise<DashboardRecord[]> => {
       if (!cidade) return [];
-      // Fetch all rows for this city (may exceed 1000)
       let allData: DashboardRecord[] = [];
       let from = 0;
       const pageSize = 1000;
       while (true) {
         const { data, error } = await supabase
           .from("dashboard_data")
-          .select("cidade, unidade, ies, grupo, turno, curso, semestre, enturmado")
+          .select("cidade, unidade, ies, grupo, turno, curso, semestre, enturmado, modalidade, area, confirmado, pendente")
           .eq("cidade", cidade)
           .range(from, from + pageSize - 1);
         if (error) throw error;

@@ -1,24 +1,40 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { TURNO_ORDER } from "@/hooks/useDashboardData";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend } from "recharts";
+import { TURNO_ORDER, DashboardRecord } from "@/hooks/useDashboardData";
 
 interface Props {
   cidade: string;
-  byTurno: { turno: string; total: number }[];
+  data: DashboardRecord[];
   color: string;
 }
 
-export const DashboardChart = ({ cidade, byTurno, color }: Props) => {
-  if (byTurno.length === 0) return null;
+export const DashboardChart = ({ cidade, data, color }: Props) => {
+  if (data.length === 0) return null;
 
-  const sorted = [...byTurno].sort(
-    (a, b) => TURNO_ORDER.indexOf(a.turno) - TURNO_ORDER.indexOf(b.turno)
-  );
+  // Aggregate by turno
+  const map: Record<string, { matriculado: number; confirmado: number; pendente: number }> = {};
+  data.forEach((r) => {
+    if (!map[r.turno]) map[r.turno] = { matriculado: 0, confirmado: 0, pendente: 0 };
+    map[r.turno].matriculado += r.enturmado;
+    map[r.turno].confirmado += r.confirmado;
+    map[r.turno].pendente += r.pendente;
+  });
+
+  const sorted = Object.entries(map)
+    .map(([turno, v]) => ({ turno, ...v }))
+    .filter((t) => t.matriculado > 0)
+    .sort((a, b) => {
+      const ia = TURNO_ORDER.indexOf(a.turno);
+      const ib = TURNO_ORDER.indexOf(b.turno);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+
+  const hasConfirmadoPendente = sorted.some((t) => t.confirmado > 0 || t.pendente > 0);
 
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-semibold">Enturmados por Turno — {cidade}</CardTitle>
+        <CardTitle className="text-sm font-semibold">Matriculados por Turno — {cidade}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
@@ -34,14 +50,24 @@ export const DashboardChart = ({ cidade, byTurno, color }: Props) => {
               />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip
-                formatter={(value: number) => [value.toLocaleString("pt-BR"), "Enturmados"]}
+                formatter={(value: number, name: string) => {
+                  const label = name === "matriculado" ? "Matriculados" : name === "confirmado" ? "Confirmados" : "Pendentes";
+                  return [value.toLocaleString("pt-BR"), label];
+                }}
                 contentStyle={{ borderRadius: 8, border: "1px solid hsl(0 0% 85%)" }}
               />
-              <Bar dataKey="total" radius={[4, 4, 0, 0]}>
+              {hasConfirmadoPendente && <Legend />}
+              <Bar dataKey="matriculado" name="Matriculados" radius={[4, 4, 0, 0]}>
                 {sorted.map((_, i) => (
                   <Cell key={i} fill={color} opacity={0.7 + (i % 3) * 0.1} />
                 ))}
               </Bar>
+              {hasConfirmadoPendente && (
+                <>
+                  <Bar dataKey="confirmado" name="Confirmados" fill="#16a34a" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="pendente" name="Pendentes" fill="#ca8a04" radius={[4, 4, 0, 0]} />
+                </>
+              )}
             </BarChart>
           </ResponsiveContainer>
         </div>

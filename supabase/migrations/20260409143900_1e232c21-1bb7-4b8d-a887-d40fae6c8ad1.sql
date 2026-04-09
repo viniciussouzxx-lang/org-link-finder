@@ -1,0 +1,5 @@
+ALTER TABLE public.dashboard_data
+  ADD COLUMN IF NOT EXISTS modalidade text,
+  ADD COLUMN IF NOT EXISTS area text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS confirmado integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS pendente integer NOT NULL DEFAULT 0;
