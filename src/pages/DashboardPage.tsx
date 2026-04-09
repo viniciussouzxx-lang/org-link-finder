@@ -52,28 +52,39 @@ const DashboardPage = () => {
     const filterKeys = ["curso", "ies", "grupo", "turno", "semestre"] as const;
     const result: Record<string, string[]> = {};
 
-    for (const key of filterKeys) {
-      // Apply all filters EXCEPT the current key
+    const extractVals = (data: DashboardRecord[], key: typeof filterKeys[number]) => {
       const otherFilters = { ...filters };
       delete otherFilters[key];
-      const subset = applyFilters(data1, otherFilters);
-
+      const subset = applyFilters(data, otherFilters);
       const vals = new Set<string>();
       subset.forEach((r) => {
         const v = key === "semestre" ? String(r[key]) : (r as any)[key];
         if (v) vals.add(v);
       });
+      return vals;
+    };
+
+    for (const key of filterKeys) {
+      const vals1 = extractVals(data1, key);
+      // If comparing, intersect with city 2 values
+      let finalVals: Set<string>;
+      if (cidade2 && data2.length > 0) {
+        const vals2 = extractVals(data2, key);
+        finalVals = new Set([...vals1].filter((v) => vals2.has(v)));
+      } else {
+        finalVals = vals1;
+      }
 
       if (key === "turno") {
-        result[key] = TURNO_ORDER.filter((t) => vals.has(t));
+        result[key] = TURNO_ORDER.filter((t) => finalVals.has(t));
       } else if (key === "semestre") {
-        result[key] = [...vals].sort((a, b) => Number(a) - Number(b));
+        result[key] = [...finalVals].sort((a, b) => Number(a) - Number(b));
       } else {
-        result[key] = [...vals].sort();
+        result[key] = [...finalVals].sort();
       }
     }
     return result;
-  }, [data1, filters]);
+  }, [data1, data2, cidade2, filters]);
 
   const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
