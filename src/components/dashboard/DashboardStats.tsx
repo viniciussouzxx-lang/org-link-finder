@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Clock, TrendingUp, TrendingDown } from "lucide-react";
 import { TURNO_ORDER, MODALIDADES, DashboardRecord } from "@/hooks/useDashboardData";
