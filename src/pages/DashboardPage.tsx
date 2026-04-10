@@ -1,13 +1,11 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
-import { useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
+import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
+import { CitySelector } from "@/components/dashboard/CitySelector";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { DashboardStats } from "@/components/dashboard/DashboardStats";
 import { DashboardChart } from "@/components/dashboard/DashboardChart";
 import { BarChart3 } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-const MODOS = ["Todos", "AVP", "UNIGRANDE"];
 
 function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>) {
   return data.filter((r) => {
@@ -23,12 +21,20 @@ function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>
 }
 
 const DashboardPage = () => {
+  const { data: cidades = [], isLoading: loadingCidades } = useCidades();
+  const [cidade, setCidade] = useState<string | null>(null);
   const [modo, setModo] = useState<string>("Todos");
   const [filters, setFilters] = useState<Record<string, string[]>>({});
 
-  const { data: allData = [], isLoading } = useDashboardData(modo);
+  const { data: rawData = [], isLoading: loadingData } = useDashboardData(cidade);
 
-  const filtered = useMemo(() => applyFilters(allData, filters), [allData, filters]);
+  // Apply modo filter
+  const modoFiltered = useMemo(() => {
+    if (modo === "Todos") return rawData;
+    return rawData.filter((r) => r.ies === modo);
+  }, [rawData, modo]);
+
+  const filtered = useMemo(() => applyFilters(modoFiltered, filters), [modoFiltered, filters]);
 
   const filterOptions = useMemo(() => {
     const keys = ["turno", "serie", "modalidade", "curso"] as const;
@@ -37,7 +43,7 @@ const DashboardPage = () => {
     for (const key of keys) {
       const otherFilters = { ...filters };
       delete otherFilters[key];
-      const subset = applyFilters(allData, otherFilters);
+      const subset = applyFilters(modoFiltered, otherFilters);
       const vals = new Set<string>();
       subset.forEach((r) => {
         let v: string;
@@ -58,7 +64,7 @@ const DashboardPage = () => {
       }
     }
     return result;
-  }, [allData, filters]);
+  }, [modoFiltered, filters]);
 
   const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
@@ -69,19 +75,7 @@ const DashboardPage = () => {
     });
   };
 
-  // Aggregate by sede for display
-  const bySede = useMemo(() => {
-    const map: Record<string, DashboardRecord[]> = {};
-    filtered.forEach((r) => {
-      if (!map[r.cidade]) map[r.cidade] = [];
-      map[r.cidade].push(r);
-    });
-    return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
-  }, [filtered]);
-
-  const total = filtered.reduce((s, r) => s + r.enturmado, 0);
-  const totalConfirmado = filtered.reduce((s, r) => s + r.confirmado, 0);
-  const totalPendente = filtered.reduce((s, r) => s + r.pendente, 0);
+  const isLoading = loadingData;
 
   return (
     <div className="min-h-screen bg-background">
@@ -94,39 +88,42 @@ const DashboardPage = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        {/* MODO selector */}
-        <div className="max-w-xs">
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Modo</label>
-          <Select value={modo} onValueChange={(v) => { setModo(v); setFilters({}); }}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {MODOS.map((m) => (
-                <SelectItem key={m} value={m}>{m}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="max-w-md">
+          <CitySelector
+            label="Sede"
+            cidades={cidades}
+            value={cidade}
+            onChange={(v) => { setCidade(v); setFilters({}); setModo("Todos"); }}
+            loading={loadingCidades}
+          />
         </div>
 
-        <DashboardFilters
-          options={filterOptions}
-          filters={filters}
-          onChange={handleFilterChange}
-        />
-
-        {isLoading ? (
-          <div className="text-center py-10 text-muted-foreground">Carregando dados...</div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-10 text-muted-foreground">
-            Nenhum dado encontrado com os filtros selecionados.
+        {!cidade ? (
+          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
+            <BarChart3 className="h-16 w-16 opacity-30" />
+            <p className="text-lg font-medium">Selecione uma sede para visualizar os dados</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {/* Global summary */}
-            <DashboardStats cidade={`Total ${modo}`} data={filtered} />
-            <DashboardChart cidade={`Total ${modo}`} data={filtered} color="hsl(217, 91%, 50%)" />
-          </div>
+          <>
+            <DashboardFilters
+              options={filterOptions}
+              filters={filters}
+              onChange={handleFilterChange}
+            />
+
+            {isLoading ? (
+              <div className="text-center py-10 text-muted-foreground">Carregando dados...</div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center py-10 text-muted-foreground">
+                Nenhum dado encontrado com os filtros selecionados.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <DashboardStats cidade={cidade} data={filtered} modo={modo} onModoChange={setModo} availableModos={[...new Set(rawData.map((r) => r.ies))].sort()} />
+                <DashboardChart cidade={cidade} data={filtered} color="hsl(217, 91%, 50%)" />
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>
