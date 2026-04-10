@@ -12,6 +12,9 @@ interface TurnoData {
 interface Props {
   cidade: string;
   data: DashboardRecord[];
+  modo: string;
+  onModoChange: (modo: string) => void;
+  availableModos: string[];
 }
 
 function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
@@ -32,7 +35,7 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
     .filter((t) => t.total > 0);
 }
 
-export const DashboardStats = ({ cidade, data }: Props) => {
+export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModos }: Props) => {
   const byTurno = aggregateByTurno(data);
 
   const total = data.reduce((s, r) => s + r.enturmado, 0);
@@ -41,6 +44,8 @@ export const DashboardStats = ({ cidade, data }: Props) => {
 
   const maiorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total >= b.total ? a : b)) : null;
   const menorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
+
+  const modoButtons = ["Todos", ...availableModos];
 
   return (
     <div className="space-y-3">
@@ -52,7 +57,28 @@ export const DashboardStats = ({ cidade, data }: Props) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-bold text-accent">{total.toLocaleString("pt-BR")}</p>
+          <div className="flex items-center gap-4 mb-1">
+            <p className="text-3xl font-bold text-accent">{total.toLocaleString("pt-BR")}</p>
+            {/* Modo toggle buttons */}
+            <div className="flex gap-1.5">
+              {modoButtons.map((m) => {
+                const isActive = modo === m;
+                return (
+                  <button
+                    key={m}
+                    onClick={() => onModoChange(m)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
+                      isActive
+                        ? "border-blue-600 bg-blue-600 text-white"
+                        : "border-gray-300 bg-white text-gray-400"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <p className="text-xs text-muted-foreground mb-1">Total de matriculados</p>
 
           {(totalConfirmado > 0 || totalPendente > 0) && (

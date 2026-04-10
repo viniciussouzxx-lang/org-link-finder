@@ -25,22 +25,30 @@ export const MODALIDADES = [
   "PROUNI", "SEPI", "Associada", "Virtual+", "FLEX+", "Presencial+", "Presencial",
 ];
 
-export const useDashboardData = (modo: string | null) =>
+export const useCidades = () =>
   useQuery({
-    queryKey: ["dashboard-data", modo],
+    queryKey: ["dashboard-cidades"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_distinct_cidades");
+      if (error) throw error;
+      return (data as { cidade: string }[]).map((d) => d.cidade);
+    },
+  });
+
+export const useDashboardData = (cidade: string | null) =>
+  useQuery({
+    queryKey: ["dashboard-data", cidade],
     queryFn: async (): Promise<DashboardRecord[]> => {
+      if (!cidade) return [];
       let allData: DashboardRecord[] = [];
       let from = 0;
       const pageSize = 1000;
       while (true) {
-        let query = supabase
+        const { data, error } = await supabase
           .from("dashboard_data")
           .select("cidade, ies, turno, curso, semestre, enturmado, modalidade, confirmado, pendente")
+          .eq("cidade", cidade)
           .range(from, from + pageSize - 1);
-        if (modo && modo !== "Todos") {
-          query = query.eq("ies", modo);
-        }
-        const { data, error } = await query;
         if (error) throw error;
         const rows = data as DashboardRecord[];
         allData = allData.concat(rows);
@@ -49,4 +57,5 @@ export const useDashboardData = (modo: string | null) =>
       }
       return allData;
     },
+    enabled: !!cidade,
   });
