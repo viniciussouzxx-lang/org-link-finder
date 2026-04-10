@@ -112,13 +112,11 @@ export type Database = {
       }
       dashboard_data: {
         Row: {
-          area: string
           cidade: string
           confirmado: number
           created_at: string
           curso: string
           enturmado: number
-          grupo: string
           id: string
           ies: string
           modalidade: string | null
@@ -128,13 +126,11 @@ export type Database = {
           unidade: string
         }
         Insert: {
-          area?: string
           cidade: string
           confirmado?: number
           created_at?: string
           curso?: string
           enturmado?: number
-          grupo?: string
           id?: string
           ies?: string
           modalidade?: string | null
@@ -144,13 +140,11 @@ export type Database = {
           unidade: string
         }
         Update: {
-          area?: string
           cidade?: string
           confirmado?: number
           created_at?: string
           curso?: string
           enturmado?: number
-          grupo?: string
           id?: string
           ies?: string
           modalidade?: string | null
