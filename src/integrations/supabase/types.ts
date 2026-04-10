@@ -123,7 +123,7 @@ export type Database = {
           pendente: number
           semestre: number
           turno: string
-          unidade: string
+          unidade: string | null
         }
         Insert: {
           cidade: string
@@ -137,7 +137,7 @@ export type Database = {
           pendente?: number
           semestre?: number
           turno: string
-          unidade: string
+          unidade?: string | null
         }
         Update: {
           cidade?: string
@@ -151,7 +151,7 @@ export type Database = {
           pendente?: number
           semestre?: number
           turno?: string
-          unidade?: string
+          unidade?: string | null
         }
         Relationships: []
       }
