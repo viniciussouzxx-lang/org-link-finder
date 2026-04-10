@@ -45,7 +45,7 @@ export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModo
   const maiorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total >= b.total ? a : b)) : null;
   const menorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
 
-  const modoButtons = ["Todos", ...availableModos];
+  const modoButtons = ["Todos", "AVP", "UNIGRANDE"];
 
   return (
     <div className="space-y-3">
