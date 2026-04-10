@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Clock, TrendingUp, TrendingDown } from "lucide-react";
-import { TURNO_ORDER, MODALIDADES, DashboardRecord } from "@/hooks/useDashboardData";
+import { TURNO_ORDER, DashboardRecord } from "@/hooks/useDashboardData";
 
 interface TurnoData {
   turno: string;
@@ -12,25 +12,6 @@ interface TurnoData {
 interface Props {
   cidade: string;
   data: DashboardRecord[];
-  allData: DashboardRecord[];
-  modalidadesAtivas: string[];
-  onModalidadesChange: (vals: string[]) => void;
-  color?: string;
-}
-
-function toggleMod(prev: string[], mod: string): string[] {
-  if (prev.includes(mod)) {
-    if (prev.length === 1) return prev;
-    return prev.filter((m) => m !== mod);
-  }
-  return [...prev, mod];
-}
-
-function filterByModalidade(data: DashboardRecord[], active: string[]): DashboardRecord[] {
-  return data.filter((r) => {
-    const mod = r.modalidade ?? "Sem modalidade";
-    return active.includes(mod);
-  });
 }
 
 function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
@@ -51,8 +32,7 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
     .filter((t) => t.total > 0);
 }
 
-export const DashboardStats = ({ cidade, data, allData, modalidadesAtivas, onModalidadesChange }: Props) => {
-  // data is already filtered by modalidade from parent
+export const DashboardStats = ({ cidade, data }: Props) => {
   const byTurno = aggregateByTurno(data);
 
   const total = data.reduce((s, r) => s + r.enturmado, 0);
@@ -61,10 +41,6 @@ export const DashboardStats = ({ cidade, data, allData, modalidadesAtivas, onMod
 
   const maiorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total >= b.total ? a : b)) : null;
   const menorTurno = byTurno.length > 0 ? byTurno.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
-
-  // Only show modalidades that exist in city data (before modalidade filter)
-  const cityModalidades = new Set(allData.map((r) => r.modalidade ?? "Sem modalidade"));
-  const availableModalidades = MODALIDADES.filter((m) => cityModalidades.has(m));
 
   return (
     <div className="space-y-3">
@@ -78,7 +54,7 @@ export const DashboardStats = ({ cidade, data, allData, modalidadesAtivas, onMod
         <CardContent>
           <p className="text-3xl font-bold text-accent">{total.toLocaleString("pt-BR")}</p>
           <p className="text-xs text-muted-foreground mb-1">Total de matriculados</p>
-          
+
           {(totalConfirmado > 0 || totalPendente > 0) && (
             <div className="flex gap-3 mb-3">
               {totalConfirmado > 0 && (
@@ -93,26 +69,6 @@ export const DashboardStats = ({ cidade, data, allData, modalidadesAtivas, onMod
               )}
             </div>
           )}
-
-          {/* Modalidade toggle buttons */}
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {availableModalidades.map((mod) => {
-              const isActive = modalidadesAtivas.includes(mod);
-              return (
-                 <button
-                   key={mod}
-                   onClick={() => onModalidadesChange(toggleMod(modalidadesAtivas, mod))}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
-                    isActive
-                      ? "border-blue-600 bg-blue-600 text-white"
-                      : "border-gray-300 bg-white text-gray-400"
-                  }`}
-                >
-                  {mod}
-                </button>
-              );
-            })}
-          </div>
 
           {maiorTurno && menorTurno && (
             <div className="flex gap-4 text-sm">
