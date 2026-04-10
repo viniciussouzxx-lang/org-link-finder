@@ -28,10 +28,11 @@ const DashboardPage = () => {
 
   const { data: rawData = [], isLoading: loadingData } = useDashboardData(cidade);
 
-  // Apply modo filter
+  // Apply modo filter — only AVP and UNIGRANDE
   const modoFiltered = useMemo(() => {
-    if (modo === "Todos") return rawData;
-    return rawData.filter((r) => r.ies === modo);
+    const base = rawData.filter((r) => r.ies === "AVP" || r.ies === "UNIGRANDE");
+    if (modo === "Todos") return base;
+    return base.filter((r) => r.ies === modo);
   }, [rawData, modo]);
 
   const filtered = useMemo(() => applyFilters(modoFiltered, filters), [modoFiltered, filters]);
