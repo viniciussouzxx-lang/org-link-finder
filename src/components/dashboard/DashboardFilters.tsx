@@ -10,13 +10,10 @@ interface Props {
 }
 
 const filterLabels: Record<string, string> = {
-  curso: "Curso",
-  modo: "Modo",
-  grupo: "Grupo",
   turno: "Turno",
   serie: "Série",
   modalidade: "Modalidade",
-  area: "Área",
+  curso: "Curso",
 };
 
 const MultiSelect = ({
