@@ -1,7 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { FilterX, ChevronDown } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useState } from "react";
+import { ChevronDown, FilterX } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 interface Props {
   options: Record<string, string[]>;
@@ -10,11 +9,13 @@ interface Props {
 }
 
 const filterLabels: Record<string, string> = {
-  turno: "Turno",
-  serie: "Série",
-  modalidade: "Modalidade",
   curso: "Curso",
+  serie: "Série",
+  turno: "Turno",
+  modalidade: "Modalidade",
 };
+
+const filterOrder = ["curso", "serie", "turno", "modalidade"];
 
 const MultiSelect = ({
   label,
@@ -37,31 +38,64 @@ const MultiSelect = ({
     }
   };
 
-  const displayText = selected.length === 0
-    ? "Todos"
-    : selected.length === 1
-      ? selected[0]
-      : `${selected.length} selecionados`;
+  const displayText =
+    selected.length === 0
+      ? "Todos"
+      : selected.length === 1
+        ? selected[0]
+        : `${selected.length} selecionados`;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="w-full justify-between h-9 font-normal text-sm">
-          <span className="truncate">{displayText}</span>
-          <ChevronDown className="ml-1 h-3.5 w-3.5 opacity-50 shrink-0" />
-        </Button>
+        <button
+          type="button"
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            height: 36,
+            padding: "0 12px",
+            fontSize: 13,
+            fontWeight: 500,
+            background: "#fff",
+            border: "0.5px solid #d1d5db",
+            borderRadius: 12,
+            color: selected.length > 0 ? "#111827" : "#9ca3af",
+            cursor: "pointer",
+          }}
+        >
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {displayText}
+          </span>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: "#9ca3af" }} />
+        </button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+      <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)", borderRadius: 12 }}>
         {selected.length > 0 && (
           <button
             type="button"
             onClick={() => onChange([])}
-            className="w-full px-3 py-1.5 text-left text-xs text-destructive hover:bg-muted border-b"
+            style={{
+              width: "100%",
+              padding: "6px 12px",
+              textAlign: "left",
+              fontSize: 11,
+              color: "#ef4444",
+              borderBottom: "0.5px solid #e5e7eb",
+              background: "transparent",
+              border: "none",
+              borderBottomStyle: "solid",
+              borderBottomWidth: "0.5px",
+              borderBottomColor: "#e5e7eb",
+              cursor: "pointer",
+            }}
           >
             Limpar seleção
           </button>
         )}
-        <div className="max-h-56 overflow-y-auto py-1">
+        <div style={{ maxHeight: 224, overflowY: "auto", padding: "4px 0" }}>
           {options.map((o) => {
             const isSelected = selected.includes(o);
             return (
@@ -69,14 +103,38 @@ const MultiSelect = ({
                 key={o}
                 type="button"
                 onClick={() => toggle(o)}
-                className={`w-full px-3 py-1.5 text-left text-sm transition-colors hover:bg-muted flex items-center gap-2 ${
-                  isSelected ? "bg-accent/50 font-medium" : ""
-                }`}
+                style={{
+                  width: "100%",
+                  padding: "6px 12px",
+                  textAlign: "left",
+                  fontSize: 13,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  background: isSelected ? "rgba(37,99,235,0.06)" : "transparent",
+                  fontWeight: isSelected ? 600 : 400,
+                  border: "none",
+                  cursor: "pointer",
+                }}
+                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = "#f3f4f6"; }}
+                onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
               >
-                <span className={`h-4 w-4 rounded border flex items-center justify-center shrink-0 ${
-                  isSelected ? "bg-accent text-accent-foreground border-accent" : "border-input"
-                }`}>
-                  {isSelected && <span className="text-xs">✓</span>}
+                <span
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: 3,
+                    border: isSelected ? "none" : "1px solid #d1d5db",
+                    background: isSelected ? "#2563eb" : "#fff",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    color: "#fff",
+                    fontSize: 10,
+                  }}
+                >
+                  {isSelected && "✓"}
                 </span>
                 {o}
               </button>
@@ -92,12 +150,24 @@ export const DashboardFilters = ({ options, filters, onChange }: Props) => {
   const hasFilters = Object.values(filters).some((v) => v.length > 0);
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      {Object.entries(filterLabels).map(([key, label]) => (
-        <div key={key} className="min-w-[160px] flex-1 max-w-[220px]">
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">{label}</label>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr) auto", gap: 12, alignItems: "end" }}>
+      {filterOrder.map((key) => (
+        <div key={key}>
+          <label
+            style={{
+              fontSize: 11,
+              fontWeight: 500,
+              letterSpacing: "0.05em",
+              textTransform: "uppercase",
+              color: "#6b7280",
+              display: "block",
+              marginBottom: 4,
+            }}
+          >
+            {filterLabels[key]}
+          </label>
           <MultiSelect
-            label={label}
+            label={filterLabels[key]}
             options={options[key] || []}
             selected={filters[key] || []}
             onChange={(vals) => onChange(key, vals)}
@@ -105,14 +175,26 @@ export const DashboardFilters = ({ options, filters, onChange }: Props) => {
         </div>
       ))}
       {hasFilters && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => Object.keys(filters).forEach((k) => onChange(k, []))}
-          className="text-destructive h-9"
+        <button
+          type="button"
+          onClick={() => filterOrder.forEach((k) => onChange(k, []))}
+          style={{
+            height: 36,
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+            padding: "0 10px",
+            fontSize: 11,
+            fontWeight: 500,
+            color: "#ef4444",
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+          }}
         >
-          <FilterX className="h-4 w-4 mr-1" /> Limpar
-        </Button>
+          <FilterX style={{ width: 14, height: 14 }} /> Limpar
+        </button>
       )}
     </div>
   );
