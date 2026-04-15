@@ -10,7 +10,8 @@ import {
 import { useUnits } from "@/hooks/useUnits";
 import { NavigationMenu } from "@/components/NavigationMenu";
 import { Button } from "@/components/ui/button";
-import { LogOut, Building2, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { LogOut, Building2, ZoomIn, ZoomOut, RotateCcw, Home } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -119,7 +120,16 @@ const MapPage = () => {
               <span className="font-semibold text-foreground">Grupo AVP</span>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate("/")}
+                className="text-muted-foreground hover:text-foreground"
+                title="Voltar ao Início"
+              >
+                <Home className="h-5 w-5" />
+              </Button>
               {email && (
                 <span className="text-sm text-muted-foreground hidden sm:inline">
                   {email}
