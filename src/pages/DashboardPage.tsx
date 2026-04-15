@@ -2,12 +2,14 @@ import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
 import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, Building2, Wifi } from "lucide-react";
 import { DashboardTotalCard } from "@/components/dashboard/DashboardTotalCard";
 import { DashboardRanking } from "@/components/dashboard/DashboardRanking";
 import { DashboardMetricCards } from "@/components/dashboard/DashboardMetricCards";
 import { DashboardBarChart } from "@/components/dashboard/DashboardBarChart";
 import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
+
+const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
 function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>) {
   return data.filter((r) => {
@@ -46,6 +48,8 @@ export const COLOR_CITY1 = "#2563eb";
 export const COLOR_CITY2 = "#f97316";
 
 const MODO_OPTIONS = ["Todos", "AVP", "UNIGRANDE"] as const;
+
+type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 
 const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <div style={{ display: "flex", gap: 6 }}>
