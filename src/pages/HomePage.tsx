@@ -104,7 +104,7 @@ const HomePage = () => {
               <Icon style={{ width: 28, height: 28, color }} />
             </div>
             <div style={{ textAlign: "center" }}>
-              <span style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", display: "block" }}>
+              <span style={{ fontSize: 16, fontWeight: 700, color: "#111827", display: "block" }}>
                 {title}
               </span>
               <span style={{ fontSize: 12, color: "#64748b", marginTop: 4, display: "block", lineHeight: 1.4 }}>
