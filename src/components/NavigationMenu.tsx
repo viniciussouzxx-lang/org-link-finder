@@ -36,9 +36,14 @@ export const NavigationMenu = () => {
 
   const menuItems = [
     {
+      title: "Início",
+      icon: Menu,
+      path: "/",
+    },
+    {
       title: "Pesquisa de Unidades",
       icon: Search,
-      path: "/",
+      path: "/pesquisa",
     },
     {
       title: "Mapa do Brasil",
