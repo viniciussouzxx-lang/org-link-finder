@@ -344,6 +344,10 @@ const DashboardPage = () => {
               filtered={filtered1}
               byTurno={byTurno1}
               total={total1}
+              cidade2={cidade2 && comparing ? cidade2 : undefined}
+              filtered2={comparing ? filtered2 : undefined}
+              byTurno2={comparing ? byTurno2 : undefined}
+              total2={comparing ? total2 : undefined}
             />
           </div>
         )}
