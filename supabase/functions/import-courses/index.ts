@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyAdminToken } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,12 +12,28 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Verify admin authentication
+    const { email: adminEmail, error: authError } = await verifyAdminToken(req.headers.get("Authorization"));
+    if (authError) {
+      return new Response(
+        JSON.stringify({ error: authError }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
     const { csvData, append } = await req.json();
+
+    if (!csvData || typeof csvData !== "string") {
+      return new Response(
+        JSON.stringify({ error: "csvData é obrigatório" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     const lines = csvData.split('\n').filter((line: string) => line.trim());
     const courses: { cidade: string; turno: string; curso_serie: string; nome_disciplina: string }[] = [];
@@ -34,12 +51,10 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Clear existing courses only if not appending
     if (!append) {
       await supabase.from('courses').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     }
 
-    // Insert in batches
     const batchSize = 200;
     let inserted = 0;
     for (let i = 0; i < courses.length; i += batchSize) {
@@ -51,6 +66,8 @@ Deno.serve(async (req) => {
       }
       inserted += batch.length;
     }
+
+    console.log(`Import courses by ${adminEmail}: ${inserted} records`);
 
     return new Response(
       JSON.stringify({ success: true, count: inserted }),
