@@ -51,11 +51,14 @@ const AdminPage = () => {
   const handleSave = async () => {
     setIsSaving(true);
     try {
+      const token = localStorage.getItem("avp_auth_token");
       const { error } = await supabase.functions.invoke("toggle-maintenance", {
         body: {
-          email,
           enabled: maintenanceEnabled,
           message: maintenanceMessage,
+        },
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
       });
 
