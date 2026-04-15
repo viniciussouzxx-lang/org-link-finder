@@ -27,6 +27,7 @@ import {
 const MapPage = () => {
   const { data: units = [], isLoading } = useUnits();
   const { signOut, email } = useAuth();
+  const navigate = useNavigate();
   const [hoveredMarker, setHoveredMarker] = useState<{
     label: string;
     count: number;
