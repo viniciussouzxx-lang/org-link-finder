@@ -1,11 +1,13 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
 import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
-import { CitySelector } from "@/components/dashboard/CitySelector";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
-import { DashboardStats } from "@/components/dashboard/DashboardStats";
-import { DashboardChart } from "@/components/dashboard/DashboardChart";
 import { BarChart3 } from "lucide-react";
+import { DashboardTotalCard } from "@/components/dashboard/DashboardTotalCard";
+import { DashboardRanking } from "@/components/dashboard/DashboardRanking";
+import { DashboardMetricCards } from "@/components/dashboard/DashboardMetricCards";
+import { DashboardBarChart } from "@/components/dashboard/DashboardBarChart";
+import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
 
 function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>) {
   return data.filter((r) => {
@@ -20,31 +22,47 @@ function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>
   });
 }
 
+export interface TurnoAgg {
+  turno: string;
+  total: number;
+}
+
+function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
+  const map: Record<string, number> = {};
+  data.forEach((r) => {
+    map[r.turno] = (map[r.turno] || 0) + r.enturmado;
+  });
+  return Object.entries(map)
+    .map(([turno, total]) => ({ turno, total }))
+    .sort((a, b) => {
+      const ia = TURNO_ORDER.indexOf(a.turno);
+      const ib = TURNO_ORDER.indexOf(b.turno);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    })
+    .filter((t) => t.total > 0);
+}
+
 const DashboardPage = () => {
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
-  const [cidade, setCidade] = useState<string | null>(null);
-  const [modo, setModo] = useState<string>("Todos");
+  const [cidade1, setCidade1] = useState<string | null>(null);
+  const [cidade2, setCidade2] = useState<string | null>(null);
   const [filters, setFilters] = useState<Record<string, string[]>>({});
 
-  const { data: rawData = [], isLoading: loadingData } = useDashboardData(cidade);
+  const { data: raw1 = [], isLoading: loading1 } = useDashboardData(cidade1);
+  const { data: raw2 = [] } = useDashboardData(cidade2);
 
-  // Apply modo filter — only AVP and UNIGRANDE
-  const modoFiltered = useMemo(() => {
-    const base = rawData.filter((r) => r.ies === "AVP" || r.ies === "UNIGRANDE");
-    if (modo === "Todos") return base;
-    return base.filter((r) => r.ies === modo);
-  }, [rawData, modo]);
+  const filtered1 = useMemo(() => applyFilters(raw1, filters), [raw1, filters]);
 
-  const filtered = useMemo(() => applyFilters(modoFiltered, filters), [modoFiltered, filters]);
+  const byTurno = useMemo(() => aggregateByTurno(filtered1), [filtered1]);
+  const total = useMemo(() => filtered1.reduce((s, r) => s + r.enturmado, 0), [filtered1]);
 
   const filterOptions = useMemo(() => {
-    const keys = ["turno", "serie", "modalidade", "curso"] as const;
+    const keys = ["curso", "serie", "turno", "modalidade"] as const;
     const result: Record<string, string[]> = {};
-
     for (const key of keys) {
       const otherFilters = { ...filters };
       delete otherFilters[key];
-      const subset = applyFilters(modoFiltered, otherFilters);
+      const subset = applyFilters(raw1, otherFilters);
       const vals = new Set<string>();
       subset.forEach((r) => {
         let v: string;
@@ -53,7 +71,6 @@ const DashboardPage = () => {
         else v = (r as any)[key];
         if (v) vals.add(v);
       });
-
       if (key === "turno") {
         result[key] = TURNO_ORDER.filter((t) => vals.has(t));
         const extra = [...vals].filter((t) => !TURNO_ORDER.includes(t)).sort();
@@ -65,7 +82,7 @@ const DashboardPage = () => {
       }
     }
     return result;
-  }, [modoFiltered, filters]);
+  }, [raw1, filters]);
 
   const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
@@ -76,10 +93,8 @@ const DashboardPage = () => {
     });
   };
 
-  const isLoading = loadingData;
-
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <NavigationMenu />
@@ -88,43 +103,57 @@ const DashboardPage = () => {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        <div className="max-w-md">
-          <CitySelector
-            label="Sede"
+      <main className="max-w-7xl mx-auto px-4 py-5 space-y-4">
+        {/* Top filter bar — city selectors */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <DashboardCitySelect
+            label="Cidade Principal"
             cidades={cidades}
-            value={cidade}
-            onChange={(v) => { setCidade(v); setFilters({}); setModo("Todos"); }}
+            value={cidade1}
+            onChange={(v) => { setCidade1(v); setFilters({}); }}
             loading={loadingCidades}
+          />
+          <DashboardCitySelect
+            label="Comparar com (opcional)"
+            cidades={cidades.filter((c) => c !== cidade1)}
+            value={cidade2}
+            onChange={setCidade2}
+            loading={loadingCidades}
+            allowClear
           />
         </div>
 
-        {!cidade ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
-            <BarChart3 className="h-16 w-16 opacity-30" />
-            <p className="text-lg font-medium">Selecione uma sede para visualizar os dados</p>
-          </div>
-        ) : (
-          <>
-            <DashboardFilters
-              options={filterOptions}
-              filters={filters}
-              onChange={handleFilterChange}
-            />
+        {/* Second filter row */}
+        {cidade1 && (
+          <DashboardFilters
+            options={filterOptions}
+            filters={filters}
+            onChange={handleFilterChange}
+          />
+        )}
 
-            {isLoading ? (
-              <div className="text-center py-10 text-muted-foreground">Carregando dados...</div>
-            ) : filtered.length === 0 ? (
-              <div className="text-center py-10 text-muted-foreground">
-                Nenhum dado encontrado com os filtros selecionados.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <DashboardStats cidade={cidade} data={filtered} modo={modo} onModoChange={setModo} availableModos={[...new Set(rawData.map((r) => r.ies))].sort()} />
-                <DashboardChart cidade={cidade} data={filtered} color="hsl(217, 91%, 50%)" />
-              </div>
-            )}
-          </>
+        {!cidade1 ? (
+          <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: "#9ca3af" }}>
+            <BarChart3 className="h-16 w-16 opacity-30" />
+            <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma sede para visualizar os dados</p>
+          </div>
+        ) : loading1 ? (
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Carregando dados...</div>
+        ) : filtered1.length === 0 ? (
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Nenhum dado encontrado.</div>
+        ) : (
+          <div className="grid gap-4" style={{ gridTemplateColumns: "260px 1fr" }}>
+            {/* Left column */}
+            <div className="space-y-4">
+              <DashboardTotalCard cidade={cidade1} total={total} />
+              <DashboardRanking byTurno={byTurno} />
+            </div>
+            {/* Right column */}
+            <div className="space-y-4">
+              <DashboardMetricCards byTurno={byTurno} total={total} />
+              <DashboardBarChart byTurno={byTurno} cidade={cidade1} />
+            </div>
+          </div>
         )}
       </main>
     </div>
