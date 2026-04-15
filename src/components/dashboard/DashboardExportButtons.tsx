@@ -11,81 +11,99 @@ interface Props {
   filtered: DashboardRecord[];
   byTurno: TurnoAgg[];
   total: number;
+  cidade2?: string;
+  filtered2?: DashboardRecord[];
+  byTurno2?: TurnoAgg[];
+  total2?: number;
 }
 
-export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Props) => {
+export const DashboardExportButtons = ({
+  cidade, filtered, byTurno, total,
+  cidade2, filtered2, byTurno2, total2,
+}: Props) => {
+
+  const comparing = !!cidade2 && !!filtered2 && !!byTurno2 && total2 !== undefined;
+
+  const addCityPDF = (
+    doc: jsPDF,
+    cidadeLabel: string,
+    byTurnoData: TurnoAgg[],
+    totalVal: number,
+    filteredData: DashboardRecord[],
+    startY: number,
+  ) => {
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text(cidadeLabel, 14, startY);
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("Resumo por Turno", 14, startY + 10);
+
+    autoTable(doc, {
+      startY: startY + 14,
+      head: [["Turno", "Total Enturmados", "% do Total"]],
+      body: [
+        ...byTurnoData.map((t) => [
+          t.turno,
+          String(t.total),
+          totalVal > 0 ? `${Math.round((t.total / totalVal) * 100)}%` : "0%",
+        ]),
+        ["TOTAL", String(totalVal), "100%"],
+      ],
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [37, 99, 235] },
+      margin: { left: 14, right: 14 },
+      didParseCell: (data) => {
+        if (data.row.index === byTurnoData.length && data.section === "body") {
+          data.cell.styles.fontStyle = "bold";
+        }
+      },
+    });
+
+    const afterTurno = (doc as any).lastAutoTable?.finalY ?? startY + 60;
+    const detailY = afterTurno + 10;
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("Dados Detalhados", 14, detailY);
+
+    autoTable(doc, {
+      startY: detailY + 4,
+      head: [["Cidade", "IES", "Curso", "Turno", "Semestre", "Modalidade", "Enturmado", "Confirmado", "Pendente"]],
+      body: filteredData.map((r) => [
+        r.cidade, r.ies, r.curso, r.turno, String(r.semestre),
+        r.modalidade ?? "", String(r.enturmado), String(r.confirmado), String(r.pendente),
+      ]),
+      styles: { fontSize: 7 },
+      headStyles: { fillColor: [37, 99, 235] },
+      margin: { left: 14, right: 14 },
+    });
+
+    return (doc as any).lastAutoTable?.finalY ?? detailY + 40;
+  };
 
   const handlePDF = () => {
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const pageW = doc.internal.pageSize.getWidth();
     const now = new Date().toLocaleString("pt-BR");
 
+    const title = comparing
+      ? `Relatório Comparativo — ${cidade} × ${cidade2}`
+      : `Dashboard Acadêmico — ${cidade}`;
+
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text(`Dashboard Acadêmico — ${cidade}`, 14, 18);
+    doc.text(title, 14, 18);
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.text(`Gerado em: ${now}`, 14, 24);
 
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-    doc.text("Resumo por Turno", 14, 34);
+    addCityPDF(doc, cidade, byTurno, total, filtered, 34);
 
-    autoTable(doc, {
-      startY: 38,
-      head: [["Turno", "Total Enturmados", "% do Total"]],
-      body: [
-        ...byTurno.map((t) => [
-          t.turno,
-          String(t.total),
-          total > 0 ? `${Math.round((t.total / total) * 100)}%` : "0%",
-        ]),
-        ["TOTAL", String(total), "100%"],
-      ],
-      styles: { fontSize: 9 },
-      headStyles: { fillColor: [37, 99, 235] },
-      margin: { left: 14, right: 14 },
-      didParseCell: (data) => {
-        if (data.row.index === byTurno.length && data.section === "body") {
-          data.cell.styles.fontStyle = "bold";
-        }
-      },
-    });
-
-    const finalY = (doc as any).lastAutoTable?.finalY ?? 80;
-    const detailStartY = finalY + 12;
-
-    if (detailStartY > doc.internal.pageSize.getHeight() - 30) {
+    if (comparing) {
       doc.addPage();
-      doc.setFontSize(12);
-      doc.setFont("helvetica", "bold");
-      doc.text("Dados Detalhados", 14, 18);
-      autoTable(doc, {
-        startY: 22,
-        head: [["Cidade", "IES", "Curso", "Turno", "Semestre", "Modalidade", "Enturmado", "Confirmado", "Pendente"]],
-        body: filtered.map((r) => [
-          r.cidade, r.ies, r.curso, r.turno, String(r.semestre),
-          r.modalidade ?? "", String(r.enturmado), String(r.confirmado), String(r.pendente),
-        ]),
-        styles: { fontSize: 7 },
-        headStyles: { fillColor: [37, 99, 235] },
-        margin: { left: 14, right: 14 },
-      });
-    } else {
-      doc.setFontSize(12);
-      doc.setFont("helvetica", "bold");
-      doc.text("Dados Detalhados", 14, detailStartY);
-      autoTable(doc, {
-        startY: detailStartY + 4,
-        head: [["Cidade", "IES", "Curso", "Turno", "Semestre", "Modalidade", "Enturmado", "Confirmado", "Pendente"]],
-        body: filtered.map((r) => [
-          r.cidade, r.ies, r.curso, r.turno, String(r.semestre),
-          r.modalidade ?? "", String(r.enturmado), String(r.confirmado), String(r.pendente),
-        ]),
-        styles: { fontSize: 7 },
-        headStyles: { fillColor: [37, 99, 235] },
-        margin: { left: 14, right: 14 },
-      });
+      addCityPDF(doc, cidade2!, byTurno2!, total2!, filtered2!, 18);
     }
 
     const totalPages = doc.getNumberOfPages();
@@ -96,34 +114,42 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
       doc.text(`Página ${i} de ${totalPages}`, pageW - 14, doc.internal.pageSize.getHeight() - 8, { align: "right" });
     }
 
-    doc.save(`relatorio_${cidade.replace(/\s+/g, "_")}.pdf`);
+    const filename = comparing
+      ? `relatorio_${cidade.replace(/\s+/g, "_")}_vs_${cidade2!.replace(/\s+/g, "_")}.pdf`
+      : `relatorio_${cidade.replace(/\s+/g, "_")}.pdf`;
+    doc.save(filename);
   };
 
   const handlePrint = () => {
     window.print();
   };
 
-  const handleExcel = async () => {
-    const wb = new ExcelJS.Workbook();
-
-    const ws1 = wb.addWorksheet("Resumo por Turno");
+  const addCityExcel = (
+    wb: ExcelJS.Workbook,
+    cidadeLabel: string,
+    byTurnoData: TurnoAgg[],
+    totalVal: number,
+    filteredData: DashboardRecord[],
+    suffix: string,
+  ) => {
+    const ws1 = wb.addWorksheet(`Resumo ${suffix}`);
     ws1.columns = [
       { header: "Turno", key: "turno", width: 22 },
       { header: "Total Enturmados", key: "total", width: 18 },
       { header: "% do Total", key: "pct", width: 14 },
     ];
     ws1.getRow(1).font = { bold: true };
-    byTurno.forEach((t) => {
+    byTurnoData.forEach((t) => {
       ws1.addRow({
         turno: t.turno,
         total: t.total,
-        pct: total > 0 ? `${Math.round((t.total / total) * 100)}%` : "0%",
+        pct: totalVal > 0 ? `${Math.round((t.total / totalVal) * 100)}%` : "0%",
       });
     });
     ws1.addRow({});
-    ws1.addRow({ turno: "TOTAL", total, pct: "100%" }).font = { bold: true };
+    ws1.addRow({ turno: "TOTAL", total: totalVal, pct: "100%" }).font = { bold: true };
 
-    const ws2 = wb.addWorksheet("Dados Detalhados");
+    const ws2 = wb.addWorksheet(`Detalhado ${suffix}`);
     ws2.columns = [
       { header: "Cidade", key: "cidade", width: 18 },
       { header: "IES", key: "ies", width: 14 },
@@ -136,17 +162,31 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
       { header: "Pendente", key: "pendente", width: 14 },
     ];
     ws2.getRow(1).font = { bold: true };
-    filtered.forEach((r) => {
+    filteredData.forEach((r) => {
       ws2.addRow({
         cidade: r.cidade, ies: r.ies, curso: r.curso, turno: r.turno,
         semestre: r.semestre, modalidade: r.modalidade ?? "",
         enturmado: r.enturmado, confirmado: r.confirmado, pendente: r.pendente,
       });
     });
+  };
+
+  const handleExcel = async () => {
+    const wb = new ExcelJS.Workbook();
+
+    if (comparing) {
+      addCityExcel(wb, cidade, byTurno, total, filtered, cidade);
+      addCityExcel(wb, cidade2!, byTurno2!, total2!, filtered2!, cidade2!);
+    } else {
+      addCityExcel(wb, cidade, byTurno, total, filtered, cidade);
+    }
 
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    saveAs(blob, `dashboard_${cidade.replace(/\s+/g, "_")}.xlsx`);
+    const filename = comparing
+      ? `dashboard_${cidade.replace(/\s+/g, "_")}_vs_${cidade2!.replace(/\s+/g, "_")}.xlsx`
+      : `dashboard_${cidade.replace(/\s+/g, "_")}.xlsx`;
+    saveAs(blob, filename);
   };
 
   const btnStyle: React.CSSProperties = {
