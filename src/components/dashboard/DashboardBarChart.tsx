@@ -3,44 +3,32 @@ import type { TurnoAgg } from "@/pages/DashboardPage";
 interface Props {
   byTurno: TurnoAgg[];
   cidade: string;
+  color?: string;
 }
 
 const TURNO_ABBREV: Record<string, string> = {
-  "MANHÃ M1": "M1",
-  "MANHÃ M2": "M2",
-  "MANHÃ M3": "M3",
-  "MANHÃ": "MAH",
-  "TARDE T1": "T1",
-  "TARDE T2": "T2",
-  "TARDE": "TAR",
-  "NOITE N1": "N1",
-  "NOITE N2": "N2",
-  "NOITE N3": "N3",
-  "NOITE": "NOT",
-  "NOITE AB": "NAB",
-  "NOITE CD": "NCD",
-  "NOITE EF": "NEF",
-  "FLEX": "FLX",
-  "EAD": "EAD",
-  "SEMIPRESENCIAL": "SEM",
+  "MANHÃ M1": "M1", "MANHÃ M2": "M2", "MANHÃ M3": "M3", "MANHÃ": "MAH",
+  "TARDE T1": "T1", "TARDE T2": "T2", "TARDE": "TAR",
+  "NOITE N1": "N1", "NOITE N2": "N2", "NOITE N3": "N3", "NOITE": "NOT",
+  "NOITE AB": "NAB", "NOITE CD": "NCD", "NOITE EF": "NEF",
+  "FLEX": "FLX", "EAD": "EAD", "SEMIPRESENCIAL": "SEM",
 };
 
-export const DashboardBarChart = ({ byTurno, cidade }: Props) => {
+export const DashboardBarChart = ({ byTurno, cidade, color = "#1d4ed8" }: Props) => {
   if (byTurno.length === 0) return null;
 
   const sorted = [...byTurno].sort((a, b) => b.total - a.total);
   const max = sorted[0]?.total || 1;
-
   const chartH = 220;
   const logMax = Math.log10(max + 1);
+  const rankMap = new Map(sorted.map((t, i) => [t.turno, i]));
+
+  const lightColor = color + "66";
 
   const getBarColor = (turno: string, rank: number) => {
     if (turno === "FLEX") return "#22c55e";
-    return rank < 3 ? "#1d4ed8" : "#93c5fd";
+    return rank < 3 ? color : lightColor;
   };
-
-  // Rank map for colors
-  const rankMap = new Map(sorted.map((t, i) => [t.turno, i]));
 
   return (
     <div
@@ -51,16 +39,7 @@ export const DashboardBarChart = ({ byTurno, cidade }: Props) => {
         padding: "16px 20px 12px",
       }}
     >
-      <p
-        style={{
-          fontSize: 11,
-          fontWeight: 500,
-          letterSpacing: "0.05em",
-          textTransform: "uppercase",
-          color: "#9ca3af",
-          marginBottom: 2,
-        }}
-      >
+      <p style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 2 }}>
         Enturmados por turno — {cidade}
       </p>
       <p style={{ fontSize: 11, color: "#d1d5db", marginBottom: 16 }}>
@@ -75,57 +54,25 @@ export const DashboardBarChart = ({ byTurno, cidade }: Props) => {
           return (
             <div
               key={t.turno}
-              style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "flex-end",
-                height: chartH,
-                position: "relative",
-              }}
+              style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: chartH, position: "relative" }}
             >
-              {/* Value label */}
-              <span
-                style={{
-                  fontSize: 10,
-                  fontWeight: 500,
-                  color: "#6b7280",
-                  marginBottom: 3,
-                  whiteSpace: "nowrap",
-                }}
-              >
+              <span style={{ fontSize: 10, fontWeight: 500, color: "#6b7280", marginBottom: 3, whiteSpace: "nowrap" }}>
                 {t.total.toLocaleString("pt-BR")}
               </span>
-              {/* Bar */}
               <div
                 style={{
-                  width: "70%",
-                  maxWidth: 40,
-                  height: Math.max(logH, 2),
-                  borderRadius: "4px 4px 0 0",
-                  background: getBarColor(t.turno, rank),
+                  width: "70%", maxWidth: 40, height: Math.max(logH, 2),
+                  borderRadius: "4px 4px 0 0", background: getBarColor(t.turno, rank),
                   transition: "height 0.4s ease",
                 }}
               />
-              {/* Turno label */}
-              <span
-                style={{
-                  fontSize: 10,
-                  fontWeight: 500,
-                  color: "#9ca3af",
-                  position: "absolute",
-                  bottom: -24,
-                  whiteSpace: "nowrap",
-                }}
-              >
+              <span style={{ fontSize: 10, fontWeight: 500, color: "#9ca3af", position: "absolute", bottom: -24, whiteSpace: "nowrap" }}>
                 {abbrev}
               </span>
             </div>
           );
         })}
       </div>
-      {/* Axis line */}
       <div style={{ height: 1, background: "#e5e7eb", marginTop: -30 }} />
     </div>
   );

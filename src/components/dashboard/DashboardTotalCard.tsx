@@ -1,9 +1,10 @@
 interface Props {
   cidade: string;
   total: number;
+  color?: string;
 }
 
-export const DashboardTotalCard = ({ cidade, total }: Props) => (
+export const DashboardTotalCard = ({ cidade, total, color = "#2563eb" }: Props) => (
   <div
     style={{
       background: "#fff",
@@ -28,7 +29,7 @@ export const DashboardTotalCard = ({ cidade, total }: Props) => (
       style={{
         fontSize: 40,
         fontWeight: 500,
-        color: "#2563eb",
+        color,
         lineHeight: 1.1,
       }}
     >

@@ -42,6 +42,9 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
     .filter((t) => t.total > 0);
 }
 
+export const COLOR_CITY1 = "#2563eb";
+export const COLOR_CITY2 = "#f97316";
+
 const DashboardPage = () => {
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
@@ -49,20 +52,24 @@ const DashboardPage = () => {
   const [filters, setFilters] = useState<Record<string, string[]>>({});
 
   const { data: raw1 = [], isLoading: loading1 } = useDashboardData(cidade1);
-  const { data: raw2 = [] } = useDashboardData(cidade2);
+  const { data: raw2 = [], isLoading: loading2 } = useDashboardData(cidade2);
 
   const filtered1 = useMemo(() => applyFilters(raw1, filters), [raw1, filters]);
+  const filtered2 = useMemo(() => applyFilters(raw2, filters), [raw2, filters]);
 
-  const byTurno = useMemo(() => aggregateByTurno(filtered1), [filtered1]);
-  const total = useMemo(() => filtered1.reduce((s, r) => s + r.enturmado, 0), [filtered1]);
+  const byTurno1 = useMemo(() => aggregateByTurno(filtered1), [filtered1]);
+  const byTurno2 = useMemo(() => aggregateByTurno(filtered2), [filtered2]);
+  const total1 = useMemo(() => filtered1.reduce((s, r) => s + r.enturmado, 0), [filtered1]);
+  const total2 = useMemo(() => filtered2.reduce((s, r) => s + r.enturmado, 0), [filtered2]);
 
   const filterOptions = useMemo(() => {
     const keys = ["curso", "serie", "turno", "modalidade"] as const;
     const result: Record<string, string[]> = {};
+    const combined = [...raw1, ...raw2];
     for (const key of keys) {
       const otherFilters = { ...filters };
       delete otherFilters[key];
-      const subset = applyFilters(raw1, otherFilters);
+      const subset = applyFilters(combined, otherFilters);
       const vals = new Set<string>();
       subset.forEach((r) => {
         let v: string;
@@ -82,7 +89,7 @@ const DashboardPage = () => {
       }
     }
     return result;
-  }, [raw1, filters]);
+  }, [raw1, raw2, filters]);
 
   const handleFilterChange = (key: string, values: string[]) => {
     setFilters((prev) => {
@@ -92,6 +99,8 @@ const DashboardPage = () => {
       return next;
     });
   };
+
+  const comparing = !!cidade2 && filtered2.length > 0;
 
   return (
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
@@ -104,7 +113,6 @@ const DashboardPage = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-5 space-y-4">
-        {/* Top filter bar — city selectors */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <DashboardCitySelect
             label="Cidade Principal"
@@ -123,7 +131,6 @@ const DashboardPage = () => {
           />
         </div>
 
-        {/* Second filter row */}
         {cidade1 && (
           <DashboardFilters
             options={filterOptions}
@@ -137,21 +144,44 @@ const DashboardPage = () => {
             <BarChart3 className="h-16 w-16 opacity-30" />
             <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma sede para visualizar os dados</p>
           </div>
-        ) : loading1 ? (
+        ) : loading1 || (cidade2 && loading2) ? (
           <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Carregando dados...</div>
         ) : filtered1.length === 0 ? (
           <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Nenhum dado encontrado.</div>
-        ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: "260px 1fr" }}>
-            {/* Left column */}
-            <div className="space-y-4">
-              <DashboardTotalCard cidade={cidade1} total={total} />
-              <DashboardRanking byTurno={byTurno} />
+        ) : comparing ? (
+          /* ---- COMPARISON LAYOUT ---- */
+          <div className="space-y-4">
+            {/* Two total cards side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
+              <DashboardTotalCard cidade={cidade2!} total={total2} color={COLOR_CITY2} />
             </div>
-            {/* Right column */}
+            {/* Two metric cards side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
+              <DashboardMetricCards byTurno={byTurno2} total={total2} color={COLOR_CITY2} cidade={cidade2!} />
+            </div>
+            {/* Two rankings side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} cidade={cidade1} />
+              <DashboardRanking byTurno={byTurno2} color={COLOR_CITY2} cidade={cidade2!} />
+            </div>
+            {/* Two charts side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
+              <DashboardBarChart byTurno={byTurno2} cidade={cidade2!} color={COLOR_CITY2} />
+            </div>
+          </div>
+        ) : (
+          /* ---- SINGLE CITY LAYOUT ---- */
+          <div className="grid gap-4" style={{ gridTemplateColumns: "260px 1fr" }}>
             <div className="space-y-4">
-              <DashboardMetricCards byTurno={byTurno} total={total} />
-              <DashboardBarChart byTurno={byTurno} cidade={cidade1} />
+              <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
+              <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
+            </div>
+            <div className="space-y-4">
+              <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} />
+              <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
             </div>
           </div>
         )}
