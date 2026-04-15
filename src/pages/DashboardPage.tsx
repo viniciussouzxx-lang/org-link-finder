@@ -255,7 +255,6 @@ const DashboardPage = () => {
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
-          <NavigationMenu />
           <BarChart3 className="h-5 w-5" />
           <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
