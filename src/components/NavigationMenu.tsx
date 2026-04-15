@@ -37,7 +37,7 @@ export const NavigationMenu = () => {
   const menuItems = [
     {
       title: "Início",
-      icon: Menu,
+      icon: Home,
       path: "/",
     },
     {
