@@ -38,10 +38,7 @@ const HomePage = () => {
           style={{
             fontSize: 32,
             fontWeight: 800,
-            color: "#fff",
-            letterSpacing: "-0.02em",
-            marginBottom: 8,
-          }}
+            color: "#111827",
         >
           Grupo AVP
         </h1>
