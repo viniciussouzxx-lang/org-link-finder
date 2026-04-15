@@ -11,7 +11,6 @@ import { useUnits } from "@/hooks/useUnits";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Building2, ZoomIn, ZoomOut, RotateCcw, Home } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
