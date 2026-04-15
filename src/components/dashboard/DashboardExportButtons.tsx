@@ -1,4 +1,4 @@
-import { FileDown, Printer } from "lucide-react";
+import { FileDown, Printer, FileText } from "lucide-react";
 import { DashboardRecord } from "@/hooks/useDashboardData";
 import { TurnoAgg } from "@/pages/DashboardPage";
 import ExcelJS from "exceljs";
@@ -20,7 +20,6 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
     const pageW = doc.internal.pageSize.getWidth();
     const now = new Date().toLocaleString("pt-BR");
 
-    // Title
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
     doc.text(`Dashboard Acadêmico — ${cidade}`, 14, 18);
@@ -28,7 +27,6 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
     doc.setFont("helvetica", "normal");
     doc.text(`Gerado em: ${now}`, 14, 24);
 
-    // Resumo por turno
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
     doc.text("Resumo por Turno", 14, 34);
@@ -48,18 +46,15 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
       headStyles: { fillColor: [37, 99, 235] },
       margin: { left: 14, right: 14 },
       didParseCell: (data) => {
-        // Bold the TOTAL row
         if (data.row.index === byTurno.length && data.section === "body") {
           data.cell.styles.fontStyle = "bold";
         }
       },
     });
 
-    // Dados detalhados
     const finalY = (doc as any).lastAutoTable?.finalY ?? 80;
     const detailStartY = finalY + 12;
 
-    // Check if we need a new page
     if (detailStartY > doc.internal.pageSize.getHeight() - 30) {
       doc.addPage();
       doc.setFontSize(12);
@@ -93,7 +88,6 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
       });
     }
 
-    // Footer on all pages
     const totalPages = doc.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
@@ -102,7 +96,11 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
       doc.text(`Página ${i} de ${totalPages}`, pageW - 14, doc.internal.pageSize.getHeight() - 8, { align: "right" });
     }
 
-    doc.save(`dashboard_${cidade.replace(/\s+/g, "_")}.pdf`);
+    doc.save(`relatorio_${cidade.replace(/\s+/g, "_")}.pdf`);
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const handleExcel = async () => {
@@ -140,15 +138,9 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
     ws2.getRow(1).font = { bold: true };
     filtered.forEach((r) => {
       ws2.addRow({
-        cidade: r.cidade,
-        ies: r.ies,
-        curso: r.curso,
-        turno: r.turno,
-        semestre: r.semestre,
-        modalidade: r.modalidade ?? "",
-        enturmado: r.enturmado,
-        confirmado: r.confirmado,
-        pendente: r.pendente,
+        cidade: r.cidade, ies: r.ies, curso: r.curso, turno: r.turno,
+        semestre: r.semestre, modalidade: r.modalidade ?? "",
+        enturmado: r.enturmado, confirmado: r.confirmado, pendente: r.pendente,
       });
     });
 
@@ -174,7 +166,11 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
 
   return (
     <div style={{ display: "flex", gap: 8 }} className="print:hidden">
-      <button type="button" onClick={handlePDF} style={btnStyle} title="Exportar PDF">
+      <button type="button" onClick={handlePDF} style={btnStyle} title="Exportar Relatório PDF">
+        <FileText size={14} />
+        Relatório
+      </button>
+      <button type="button" onClick={handlePrint} style={btnStyle} title="Imprimir Dashboard">
         <Printer size={14} />
         Imprimir
       </button>
