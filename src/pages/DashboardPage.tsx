@@ -331,11 +331,21 @@ const DashboardPage = () => {
 
         {/* Filters */}
         {cidade1 && (
-          <DashboardFilters
-            options={filterOptions}
-            filters={filters}
-            onChange={handleFilterChange}
-          />
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex-1 min-w-0">
+              <DashboardFilters
+                options={filterOptions}
+                filters={filters}
+                onChange={handleFilterChange}
+              />
+            </div>
+            <DashboardExportButtons
+              cidade={cidade1}
+              filtered={filtered1}
+              byTurno={byTurno1}
+              total={total1}
+            />
+          </div>
         )}
 
         {!cidade1 ? (
