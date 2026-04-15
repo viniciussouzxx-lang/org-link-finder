@@ -39,10 +39,13 @@ const HomePage = () => {
             fontSize: 32,
             fontWeight: 800,
             color: "#111827",
+            letterSpacing: "-0.02em",
+            marginBottom: 8,
+          }}
         >
           Grupo AVP
         </h1>
-        <p style={{ fontSize: 14, color: "#94a3b8", fontWeight: 500 }}>
+        <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
           Selecione uma opção para continuar
         </p>
       </div>
