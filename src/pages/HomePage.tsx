@@ -14,14 +14,14 @@ const menuItems = [
     description: "Veja a distribuição geográfica das unidades no mapa",
     icon: Map,
     path: "/mapa",
-    color: "#16a34a",
+    color: "#f97316",
   },
   {
     title: "Dashboard",
     description: "Análise de dados acadêmicos e indicadores de desempenho",
     icon: BarChart3,
     path: "/dashboard",
-    color: "#f97316",
+    color: "#2563eb",
   },
 ];
 
