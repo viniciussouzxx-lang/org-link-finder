@@ -2,7 +2,8 @@ import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
 import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
-import { BarChart3, Building2, Wifi } from "lucide-react";
+import { BarChart3, Building2, Wifi, Home } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { DashboardTotalCard } from "@/components/dashboard/DashboardTotalCard";
 import { DashboardRanking } from "@/components/dashboard/DashboardRanking";
 import { DashboardMetricCards } from "@/components/dashboard/DashboardMetricCards";
@@ -81,6 +82,7 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
 );
 
 const DashboardPage = () => {
+  const navigate = useNavigate();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
@@ -193,9 +195,15 @@ const DashboardPage = () => {
       <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
         <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
           <div className="flex items-center gap-3 px-4 py-3">
-            <NavigationMenu />
             <BarChart3 className="h-5 w-5" />
             <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+            <button
+              onClick={() => navigate("/")}
+              className="ml-auto p-2 rounded hover:bg-white/10 transition-colors"
+              title="Voltar ao Início"
+            >
+              <Home className="h-5 w-5" />
+            </button>
           </div>
         </header>
         <main className="flex flex-col items-center justify-center" style={{ minHeight: "calc(100vh - 56px)" }}>
@@ -247,7 +255,6 @@ const DashboardPage = () => {
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
-          <NavigationMenu />
           <BarChart3 className="h-5 w-5" />
           <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
@@ -276,6 +283,13 @@ const DashboardPage = () => {
                 {label}
               </button>
             ))}
+            <button
+              onClick={() => navigate("/")}
+              className="p-2 rounded hover:bg-white/10 transition-colors"
+              title="Voltar ao Início"
+            >
+              <Home className="h-5 w-5" />
+            </button>
           </div>
         </div>
       </header>
