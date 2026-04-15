@@ -164,3 +164,16 @@
     box-shadow: var(--shadow-card-hover);
   }
 }
+
+@media print {
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+  header {
+    position: static !important;
+  }
+}
