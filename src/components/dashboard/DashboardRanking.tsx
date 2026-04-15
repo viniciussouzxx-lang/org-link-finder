@@ -47,7 +47,7 @@ export const DashboardRanking = ({ byTurno, color = "#1d4ed8", cidade }: Props) 
                   fontSize: 11,
                   fontWeight: 500,
                   color: "#374151",
-                  width: 56,
+                  minWidth: 90,
                   flexShrink: 0,
                   overflow: "hidden",
                   textOverflow: "ellipsis",
