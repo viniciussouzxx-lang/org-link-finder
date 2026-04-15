@@ -31,7 +31,7 @@ const HomePage = () => {
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center px-4"
-      style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}
+      style={{ background: "#ffffff" }}
     >
       <div style={{ textAlign: "center", marginBottom: 48 }}>
         <h1
