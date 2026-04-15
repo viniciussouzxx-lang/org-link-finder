@@ -3,6 +3,8 @@ import { DashboardRecord } from "@/hooks/useDashboardData";
 import { TurnoAgg } from "@/pages/DashboardPage";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 interface Props {
   cidade: string;
@@ -13,14 +15,99 @@ interface Props {
 
 export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Props) => {
 
-  const handlePrint = () => {
-    window.print();
+  const handlePDF = () => {
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pageW = doc.internal.pageSize.getWidth();
+    const now = new Date().toLocaleString("pt-BR");
+
+    // Title
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text(`Dashboard Acadêmico — ${cidade}`, 14, 18);
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Gerado em: ${now}`, 14, 24);
+
+    // Resumo por turno
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("Resumo por Turno", 14, 34);
+
+    autoTable(doc, {
+      startY: 38,
+      head: [["Turno", "Total Enturmados", "% do Total"]],
+      body: [
+        ...byTurno.map((t) => [
+          t.turno,
+          String(t.total),
+          total > 0 ? `${Math.round((t.total / total) * 100)}%` : "0%",
+        ]),
+        ["TOTAL", String(total), "100%"],
+      ],
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [37, 99, 235] },
+      margin: { left: 14, right: 14 },
+      didParseCell: (data) => {
+        // Bold the TOTAL row
+        if (data.row.index === byTurno.length && data.section === "body") {
+          data.cell.styles.fontStyle = "bold";
+        }
+      },
+    });
+
+    // Dados detalhados
+    const finalY = (doc as any).lastAutoTable?.finalY ?? 80;
+    const detailStartY = finalY + 12;
+
+    // Check if we need a new page
+    if (detailStartY > doc.internal.pageSize.getHeight() - 30) {
+      doc.addPage();
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.text("Dados Detalhados", 14, 18);
+      autoTable(doc, {
+        startY: 22,
+        head: [["Cidade", "IES", "Curso", "Turno", "Semestre", "Modalidade", "Enturmado", "Confirmado", "Pendente"]],
+        body: filtered.map((r) => [
+          r.cidade, r.ies, r.curso, r.turno, String(r.semestre),
+          r.modalidade ?? "", String(r.enturmado), String(r.confirmado), String(r.pendente),
+        ]),
+        styles: { fontSize: 7 },
+        headStyles: { fillColor: [37, 99, 235] },
+        margin: { left: 14, right: 14 },
+      });
+    } else {
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.text("Dados Detalhados", 14, detailStartY);
+      autoTable(doc, {
+        startY: detailStartY + 4,
+        head: [["Cidade", "IES", "Curso", "Turno", "Semestre", "Modalidade", "Enturmado", "Confirmado", "Pendente"]],
+        body: filtered.map((r) => [
+          r.cidade, r.ies, r.curso, r.turno, String(r.semestre),
+          r.modalidade ?? "", String(r.enturmado), String(r.confirmado), String(r.pendente),
+        ]),
+        styles: { fontSize: 7 },
+        headStyles: { fillColor: [37, 99, 235] },
+        margin: { left: 14, right: 14 },
+      });
+    }
+
+    // Footer on all pages
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Página ${i} de ${totalPages}`, pageW - 14, doc.internal.pageSize.getHeight() - 8, { align: "right" });
+    }
+
+    doc.save(`dashboard_${cidade.replace(/\s+/g, "_")}.pdf`);
   };
 
   const handleExcel = async () => {
     const wb = new ExcelJS.Workbook();
 
-    // Sheet 1: Resumo por turno
     const ws1 = wb.addWorksheet("Resumo por Turno");
     ws1.columns = [
       { header: "Turno", key: "turno", width: 22 },
@@ -38,7 +125,6 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
     ws1.addRow({});
     ws1.addRow({ turno: "TOTAL", total, pct: "100%" }).font = { bold: true };
 
-    // Sheet 2: Dados detalhados
     const ws2 = wb.addWorksheet("Dados Detalhados");
     ws2.columns = [
       { header: "Cidade", key: "cidade", width: 18 },
@@ -88,7 +174,7 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
 
   return (
     <div style={{ display: "flex", gap: 8 }} className="print:hidden">
-      <button type="button" onClick={handlePrint} style={btnStyle} title="Imprimir / Salvar PDF">
+      <button type="button" onClick={handlePDF} style={btnStyle} title="Exportar PDF">
         <Printer size={14} />
         Imprimir
       </button>
