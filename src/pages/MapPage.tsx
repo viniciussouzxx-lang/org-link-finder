@@ -8,7 +8,7 @@ import {
   ZoomableGroup,
 } from "react-simple-maps";
 import { useUnits } from "@/hooks/useUnits";
-import { NavigationMenu } from "@/components/NavigationMenu";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Building2, ZoomIn, ZoomOut, RotateCcw, Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -116,7 +116,6 @@ const MapPage = () => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <NavigationMenu />
               <Building2 className="h-6 w-6 text-primary" />
               <span className="font-semibold text-foreground">Grupo AVP</span>
             </div>
