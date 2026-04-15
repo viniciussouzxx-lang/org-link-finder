@@ -1,0 +1,38 @@
+interface Props {
+  cidade: string;
+  total: number;
+}
+
+export const DashboardTotalCard = ({ cidade, total }: Props) => (
+  <div
+    style={{
+      background: "#fff",
+      border: "0.5px solid #e5e7eb",
+      borderRadius: 12,
+      padding: "20px 20px 18px",
+    }}
+  >
+    <p
+      style={{
+        fontSize: 11,
+        fontWeight: 500,
+        letterSpacing: "0.05em",
+        textTransform: "uppercase",
+        color: "#9ca3af",
+        marginBottom: 4,
+      }}
+    >
+      {cidade}
+    </p>
+    <p
+      style={{
+        fontSize: 40,
+        fontWeight: 500,
+        color: "#2563eb",
+        lineHeight: 1.1,
+      }}
+    >
+      {total.toLocaleString("pt-BR")}
+    </p>
+  </div>
+);
