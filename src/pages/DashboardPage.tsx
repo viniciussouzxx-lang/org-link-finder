@@ -134,27 +134,43 @@ const DashboardPage = () => {
   const filterOptions = useMemo(() => {
     const keys = ["curso", "serie", "turno", "modalidade"] as const;
     const result: Record<string, string[]> = {};
-    const combined = [...modoFiltered1, ...modoFiltered2];
+    const hasCity2 = modoFiltered2.length > 0;
+
     for (const key of keys) {
       const otherFilters = { ...filters };
       delete otherFilters[key];
-      const subset = applyFilters(combined, otherFilters);
-      const vals = new Set<string>();
-      subset.forEach((r) => {
-        let v: string;
-        if (key === "serie") v = String(r.semestre);
-        else if (key === "modalidade") v = r.modalidade ?? "";
-        else v = (r as any)[key];
-        if (v) vals.add(v);
-      });
+
+      const extractVal = (r: DashboardRecord) => {
+        if (key === "serie") return String(r.semestre);
+        if (key === "modalidade") return r.modalidade ?? "";
+        return (r as any)[key] as string;
+      };
+
+      const getVals = (data: DashboardRecord[]) => {
+        const subset = applyFilters(data, otherFilters);
+        const s = new Set<string>();
+        subset.forEach((r) => { const v = extractVal(r); if (v) s.add(v); });
+        return s;
+      };
+
+      const vals1 = getVals(modoFiltered1);
+      let finalVals: Set<string>;
+
+      if (hasCity2) {
+        const vals2 = getVals(modoFiltered2);
+        finalVals = new Set([...vals1].filter((v) => vals2.has(v)));
+      } else {
+        finalVals = vals1;
+      }
+
       if (key === "turno") {
-        result[key] = TURNO_ORDER.filter((t) => vals.has(t));
-        const extra = [...vals].filter((t) => !TURNO_ORDER.includes(t)).sort();
+        result[key] = TURNO_ORDER.filter((t) => finalVals.has(t));
+        const extra = [...finalVals].filter((t) => !TURNO_ORDER.includes(t)).sort();
         result[key] = [...result[key], ...extra];
       } else if (key === "serie") {
-        result[key] = [...vals].sort((a, b) => Number(a) - Number(b));
+        result[key] = [...finalVals].sort((a, b) => Number(a) - Number(b));
       } else {
-        result[key] = [...vals].sort();
+        result[key] = [...finalVals].sort();
       }
     }
     return result;
