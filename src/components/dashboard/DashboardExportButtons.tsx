@@ -90,7 +90,7 @@ export const DashboardExportButtons = ({ cidade, filtered, byTurno, total }: Pro
     <div style={{ display: "flex", gap: 8 }} className="print:hidden">
       <button type="button" onClick={handlePrint} style={btnStyle} title="Imprimir / Salvar PDF">
         <Printer size={14} />
-        PDF
+        Imprimir
       </button>
       <button type="button" onClick={handleExcel} style={btnStyle} title="Exportar Excel">
         <FileDown size={14} />
