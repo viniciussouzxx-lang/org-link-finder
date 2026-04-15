@@ -31,21 +31,21 @@ const HomePage = () => {
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center px-4"
-      style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}
+      style={{ background: "#ffffff" }}
     >
       <div style={{ textAlign: "center", marginBottom: 48 }}>
         <h1
           style={{
             fontSize: 32,
             fontWeight: 800,
-            color: "#fff",
+            color: "#111827",
             letterSpacing: "-0.02em",
             marginBottom: 8,
           }}
         >
           Grupo AVP
         </h1>
-        <p style={{ fontSize: 14, color: "#94a3b8", fontWeight: 500 }}>
+        <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
           Selecione uma opção para continuar
         </p>
       </div>
@@ -71,23 +71,23 @@ const HomePage = () => {
               gap: 16,
               padding: "36px 24px",
               borderRadius: 16,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.04)",
-              backdropFilter: "blur(12px)",
+              border: "1px solid #e5e7eb",
+              background: "#fff",
               cursor: "pointer",
               transition: "all 0.25s",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+              e.currentTarget.style.background = "#fafafa";
               e.currentTarget.style.borderColor = color;
               e.currentTarget.style.transform = "translateY(-4px)";
               e.currentTarget.style.boxShadow = `0 12px 32px ${color}22`;
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(255,255,255,0.04)";
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+              e.currentTarget.style.background = "#fff";
+              e.currentTarget.style.borderColor = "#e5e7eb";
               e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "none";
+              e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
             }}
           >
             <div
@@ -104,7 +104,7 @@ const HomePage = () => {
               <Icon style={{ width: 28, height: 28, color }} />
             </div>
             <div style={{ textAlign: "center" }}>
-              <span style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", display: "block" }}>
+              <span style={{ fontSize: 16, fontWeight: 700, color: "#111827", display: "block" }}>
                 {title}
               </span>
               <span style={{ fontSize: 12, color: "#64748b", marginTop: 4, display: "block", lineHeight: 1.4 }}>
