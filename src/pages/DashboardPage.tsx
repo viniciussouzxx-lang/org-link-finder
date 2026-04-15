@@ -283,6 +283,13 @@ const DashboardPage = () => {
                 {label}
               </button>
             ))}
+            <button
+              onClick={() => navigate("/")}
+              className="p-2 rounded hover:bg-white/10 transition-colors"
+              title="Voltar ao Início"
+            >
+              <Home className="h-5 w-5" />
+            </button>
           </div>
         </div>
       </header>
