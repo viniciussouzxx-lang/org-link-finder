@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyAdminToken } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,18 +29,32 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Verify admin authentication
+    const { email: adminEmail, error: authError } = await verifyAdminToken(req.headers.get("Authorization"));
+    if (authError) {
+      return new Response(
+        JSON.stringify({ error: authError }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
     const { csvData } = await req.json();
-    
-    // Parse CSV
+
+    if (!csvData || typeof csvData !== "string") {
+      return new Response(
+        JSON.stringify({ error: "csvData é obrigatório" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const lines = csvData.split('\n').filter((line: string) => line.trim());
     const newUnits = [];
     
-    // Skip header (line 0)
     for (let i = 1; i < lines.length; i++) {
       const values = lines[i].split(';');
       if (values.length >= 15) {
@@ -63,7 +78,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Fetch existing units to detect changes
     const { data: existingUnits } = await supabase.from('units').select('*');
     
     const existingByCode = new Map<string, Record<string, string>>();
@@ -73,7 +87,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Detect changes
     const fieldsToCompare = [
       'coordenador_nome', 'coordenador_telefone', 'coordenador_email',
       'gerente_nome', 'gerente_telefone', 'gerente_email',
@@ -101,7 +114,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Log changes if any
     if (changes.length > 0) {
       const batchSize = 50;
       for (let i = 0; i < changes.length; i += batchSize) {
@@ -110,10 +122,8 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Clear existing data and insert new
     await supabase.from('units').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     
-    // Insert in batches
     const batchSize = 50;
     for (let i = 0; i < newUnits.length; i += batchSize) {
       const batch = newUnits.slice(i, i + batchSize);
@@ -123,6 +133,8 @@ Deno.serve(async (req) => {
         throw error;
       }
     }
+
+    console.log(`Import units by ${adminEmail}: ${newUnits.length} records, ${changes.length} changes`);
 
     return new Response(
       JSON.stringify({ success: true, count: newUnits.length, changesCount: changes.length }),

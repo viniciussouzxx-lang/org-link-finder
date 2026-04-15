@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyAdminToken } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,35 +13,22 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { email, enabled, message } = await req.json();
-
-    if (!email) {
+    // Verify admin authentication via signed token
+    const { error: authError } = await verifyAdminToken(req.headers.get("Authorization"));
+    if (authError) {
       return new Response(
-        JSON.stringify({ error: "Email obrigatório" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: authError }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    const { enabled, message } = await req.json();
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Check if user is admin
-    const { data: adminRecord } = await supabaseAdmin
-      .from("admin_emails")
-      .select("email")
-      .eq("email", email.toLowerCase().trim())
-      .maybeSingle();
-
-    if (!adminRecord) {
-      return new Response(
-        JSON.stringify({ error: "Acesso não autorizado" }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Update maintenance mode
     if (typeof enabled === "boolean") {
       await supabaseAdmin
         .from("app_settings")
@@ -48,7 +36,6 @@ Deno.serve(async (req) => {
         .eq("key", "maintenance_mode");
     }
 
-    // Update maintenance message if provided
     if (message && typeof message === "string") {
       await supabaseAdmin
         .from("app_settings")
