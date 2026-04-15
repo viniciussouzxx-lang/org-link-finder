@@ -9,6 +9,7 @@ import { DashboardRanking } from "@/components/dashboard/DashboardRanking";
 import { DashboardMetricCards } from "@/components/dashboard/DashboardMetricCards";
 import { DashboardBarChart } from "@/components/dashboard/DashboardBarChart";
 import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
+import { DashboardExportButtons } from "@/components/dashboard/DashboardExportButtons";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
