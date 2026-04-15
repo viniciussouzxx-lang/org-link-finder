@@ -25,6 +25,7 @@ export const SearchHeader = ({
   hasChanges,
 }: SearchHeaderProps) => {
   const { signOut, email } = useAuth();
+  const navigate = useNavigate();
 
   const { data: lastUpdated } = useQuery({
     queryKey: ["units-last-updated"],
@@ -60,6 +61,15 @@ export const SearchHeader = ({
           </div>
           
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/")}
+              className="text-muted-foreground hover:text-foreground"
+              title="Voltar ao Início"
+            >
+              <Home className="h-5 w-5" />
+            </Button>
             {onOpenChanges && (
               <Button
                 variant="ghost"
