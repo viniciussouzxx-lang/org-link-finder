@@ -82,6 +82,7 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
 );
 
 const DashboardPage = () => {
+  const navigate = useNavigate();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
