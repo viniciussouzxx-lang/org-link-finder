@@ -22,7 +22,7 @@ export const TURNO_ORDER = [
 ];
 
 export const MODALIDADES = [
-  "PROUNI", "SEPI", "Associada", "Virtual+", "FLEX+", "Presencial+", "Presencial",
+  "PROUNI", "SEPI", "Associada", "Virtual+", "FLEX+", "Presencial+", "Presencial", "GradTec",
 ];
 
 export const useCidades = () =>
