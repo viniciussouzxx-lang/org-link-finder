@@ -71,23 +71,23 @@ const HomePage = () => {
               gap: 16,
               padding: "36px 24px",
               borderRadius: 16,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.04)",
-              backdropFilter: "blur(12px)",
+              border: "1px solid #e5e7eb",
+              background: "#fff",
               cursor: "pointer",
               transition: "all 0.25s",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+              e.currentTarget.style.background = "#fafafa";
               e.currentTarget.style.borderColor = color;
               e.currentTarget.style.transform = "translateY(-4px)";
               e.currentTarget.style.boxShadow = `0 12px 32px ${color}22`;
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(255,255,255,0.04)";
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+              e.currentTarget.style.background = "#fff";
+              e.currentTarget.style.borderColor = "#e5e7eb";
               e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "none";
+              e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
             }}
           >
             <div
