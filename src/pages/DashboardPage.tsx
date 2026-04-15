@@ -81,6 +81,7 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
 );
 
 const DashboardPage = () => {
+  const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
   const [cidade2, setCidade2] = useState<string | null>(null);
@@ -91,16 +92,35 @@ const DashboardPage = () => {
   const { data: raw1 = [], isLoading: loading1 } = useDashboardData(cidade1);
   const { data: raw2 = [], isLoading: loading2 } = useDashboardData(cidade2);
 
+  // Filter by tipo (presencial/virtual) first
+  const tipoFiltered1 = useMemo(() => {
+    if (!tipo) return raw1;
+    return raw1.filter((r) =>
+      tipo === "VIRTUAL"
+        ? TURNOS_VIRTUAIS.includes(r.turno)
+        : !TURNOS_VIRTUAIS.includes(r.turno)
+    );
+  }, [raw1, tipo]);
+
+  const tipoFiltered2 = useMemo(() => {
+    if (!tipo) return raw2;
+    return raw2.filter((r) =>
+      tipo === "VIRTUAL"
+        ? TURNOS_VIRTUAIS.includes(r.turno)
+        : !TURNOS_VIRTUAIS.includes(r.turno)
+    );
+  }, [raw2, tipo]);
+
   // Apply modo filter
   const modoFiltered1 = useMemo(() => {
-    const base = raw1.filter((r) => r.ies === "AVP" || r.ies === "UNIGRANDE");
+    const base = tipoFiltered1.filter((r) => r.ies === "AVP" || r.ies === "UNIGRANDE");
     return modo1 === "Todos" ? base : base.filter((r) => r.ies === modo1);
-  }, [raw1, modo1]);
+  }, [tipoFiltered1, modo1]);
 
   const modoFiltered2 = useMemo(() => {
-    const base = raw2.filter((r) => r.ies === "AVP" || r.ies === "UNIGRANDE");
+    const base = tipoFiltered2.filter((r) => r.ies === "AVP" || r.ies === "UNIGRANDE");
     return modo2 === "Todos" ? base : base.filter((r) => r.ies === modo2);
-  }, [raw2, modo2]);
+  }, [tipoFiltered2, modo2]);
 
   const filtered1 = useMemo(() => applyFilters(modoFiltered1, filters), [modoFiltered1, filters]);
   const filtered2 = useMemo(() => applyFilters(modoFiltered2, filters), [modoFiltered2, filters]);
@@ -151,6 +171,62 @@ const DashboardPage = () => {
 
   const comparing = !!cidade2 && filtered2.length > 0;
 
+  // --- TIPO SELECTION SCREEN ---
+  if (!tipo) {
+    return (
+      <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
+        <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <NavigationMenu />
+            <BarChart3 className="h-5 w-5" />
+            <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+          </div>
+        </header>
+        <main className="flex flex-col items-center justify-center" style={{ minHeight: "calc(100vh - 56px)" }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: "#374151", marginBottom: 32 }}>
+            Selecione o tipo de dashboard
+          </p>
+          <div style={{ display: "flex", gap: 24 }}>
+            {([
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", icon: Building2, color: "#2563eb" },
+              { key: "VIRTUAL" as TipoDashboard, label: "Virtual", icon: Wifi, color: "#8b5cf6" },
+            ]).map(({ key, label, icon: Icon, color }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTipo(key)}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "32px 48px",
+                  borderRadius: 16,
+                  border: "2px solid #e5e7eb",
+                  background: "#fff",
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = color;
+                  e.currentTarget.style.boxShadow = `0 4px 20px ${color}22`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "#e5e7eb";
+                  e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.04)";
+                }}
+              >
+                <Icon style={{ width: 40, height: 40, color }} />
+                <span style={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>{label}</span>
+              </button>
+            ))}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
@@ -158,6 +234,33 @@ const DashboardPage = () => {
           <NavigationMenu />
           <BarChart3 className="h-5 w-5" />
           <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+            {([
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", color: "#2563eb" },
+              { key: "VIRTUAL" as TipoDashboard, label: "Virtual", color: "#8b5cf6" },
+            ]).map(({ key, label, color }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => { setTipo(key); setFilters({}); setCidade1(null); setCidade2(null); setModo1("Todos"); setModo2("Todos"); }}
+                style={{
+                  padding: "4px 16px",
+                  borderRadius: 20,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  border: "2px solid",
+                  borderColor: tipo === key ? color : "rgba(255,255,255,0.3)",
+                  background: tipo === key ? color : "transparent",
+                  color: "#fff",
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                  opacity: tipo === key ? 1 : 0.7,
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
