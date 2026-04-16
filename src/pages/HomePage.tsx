@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Search, Map, BarChart3 } from "lucide-react";
+import { Search, Map, BarChart3, ArrowRight, LayoutGrid } from "lucide-react";
 
 const menuItems = [
   {
@@ -7,21 +7,24 @@ const menuItems = [
     description: "Busque e visualize informações detalhadas das unidades",
     icon: Search,
     path: "/pesquisa",
-    color: "#2563eb",
+    iconBg: "#dbeafe",
+    iconColor: "#2563eb",
   },
   {
     title: "Mapa do Brasil",
     description: "Veja a distribuição geográfica das unidades no mapa",
     icon: Map,
     path: "/mapa",
-    color: "#f97316",
+    iconBg: "#fef3c7",
+    iconColor: "#d97706",
   },
   {
     title: "Dashboard",
     description: "Análise de dados acadêmicos e indicadores de desempenho",
     icon: BarChart3,
     path: "/dashboard",
-    color: "#2563eb",
+    iconBg: "#ede9fe",
+    iconColor: "#7c3aed",
   },
 ];
 
@@ -30,94 +33,179 @@ const HomePage = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-4"
-      style={{ background: "#ffffff" }}
+      style={{
+        minHeight: "100vh",
+        background: "#f7f8fa",
+        display: "flex",
+        flexDirection: "column",
+      }}
     >
-      <div style={{ textAlign: "center", marginBottom: 48 }}>
-        <h1
-          style={{
-            fontSize: 32,
-            fontWeight: 800,
-            color: "#111827",
-            letterSpacing: "-0.02em",
-            marginBottom: 8,
-          }}
-        >
-          Grupo AVP
-        </h1>
-        <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
-          Selecione uma opção para continuar
-        </p>
-      </div>
-
-      <div
+      {/* Top navbar */}
+      <header
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 20,
-          maxWidth: 780,
-          width: "100%",
+          background: "#ffffff",
+          borderBottom: "1px solid #e5e7eb",
+          padding: "14px 24px",
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
         }}
       >
-        {menuItems.map(({ title, description, icon: Icon, path, color }) => (
-          <button
-            key={path}
-            type="button"
-            onClick={() => navigate(path)}
+        <div
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 8,
+            background: "#2563eb",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <LayoutGrid style={{ width: 18, height: 18, color: "#ffffff" }} />
+        </div>
+        <span style={{ fontSize: 15, fontWeight: 700, color: "#111827", letterSpacing: "-0.01em" }}>
+          Grupo AVP
+        </span>
+      </header>
+
+      {/* Main body */}
+      <main
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "48px 24px",
+        }}
+      >
+        <div style={{ textAlign: "center", marginBottom: 40 }}>
+          <p
             style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 16,
-              padding: "36px 24px",
-              borderRadius: 16,
-              border: "1px solid #e5e7eb",
-              background: "#fff",
-              cursor: "pointer",
-              transition: "all 0.25s",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#fafafa";
-              e.currentTarget.style.borderColor = color;
-              e.currentTarget.style.transform = "translateY(-4px)";
-              e.currentTarget.style.boxShadow = `0 12px 32px ${color}22`;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#fff";
-              e.currentTarget.style.borderColor = "#e5e7eb";
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
+              fontSize: 11,
+              fontWeight: 700,
+              color: "#2563eb",
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              marginBottom: 10,
             }}
           >
-            <div
+            Painel de controle
+          </p>
+          <h1
+            style={{
+              fontSize: 30,
+              fontWeight: 800,
+              color: "#111827",
+              letterSpacing: "-0.02em",
+              marginBottom: 8,
+            }}
+          >
+            Olá, bem-vindo
+          </h1>
+          <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
+            Selecione uma opção para continuar
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 16,
+            maxWidth: 840,
+            width: "100%",
+          }}
+        >
+          {menuItems.map(({ title, description, icon: Icon, path, iconBg, iconColor }) => (
+            <button
+              key={path}
+              type="button"
+              onClick={() => navigate(path)}
               style={{
-                width: 56,
-                height: 56,
-                borderRadius: 14,
-                background: `${color}18`,
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                gap: 16,
+                padding: "20px",
+                borderRadius: 12,
+                border: "1px solid #e5e7eb",
+                background: "#ffffff",
+                cursor: "pointer",
+                transition: "transform 0.2s ease, border-color 0.2s ease",
+                textAlign: "left",
+                width: "100%",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.borderColor = "#2563eb";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.borderColor = "#e5e7eb";
               }}
             >
-              <Icon style={{ width: 28, height: 28, color }} />
-            </div>
-            <div style={{ textAlign: "center" }}>
-              <span style={{ fontSize: 16, fontWeight: 700, color: "#111827", display: "block" }}>
-                {title}
-              </span>
-              <span style={{ fontSize: 12, color: "#64748b", marginTop: 4, display: "block", lineHeight: 1.4 }}>
-                {description}
-              </span>
-            </div>
-          </button>
-        ))}
-      </div>
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 12,
+                  background: iconBg,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Icon style={{ width: 24, height: 24, color: iconColor }} />
+              </div>
+              <div style={{ width: "100%" }}>
+                <span
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: "#111827",
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  {title}
+                </span>
+                <span
+                  style={{
+                    fontSize: 12.5,
+                    color: "#6b7280",
+                    display: "block",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {description}
+                </span>
+              </div>
+              <ArrowRight
+                style={{
+                  width: 18,
+                  height: 18,
+                  color: "#9ca3af",
+                  marginTop: 4,
+                }}
+              />
+            </button>
+          ))}
+        </div>
+      </main>
 
-      <p style={{ marginTop: 48, fontSize: 11, color: "#475569" }}>
+      {/* Footer */}
+      <footer
+        style={{
+          padding: "20px",
+          textAlign: "center",
+          fontSize: 11,
+          color: "#6b7280",
+        }}
+      >
         Grupo AVP © 2026
-      </p>
+      </footer>
     </div>
   );
 };
