@@ -110,7 +110,7 @@ const HomePage = () => {
               marginBottom: 8,
             }}
           >
-            Olá, bem-vindo
+            {greeting}, seja bem vindo
           </h1>
           <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
             Selecione uma opção para continuar
