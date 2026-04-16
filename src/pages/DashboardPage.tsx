@@ -82,6 +82,13 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
   </div>
 );
 
+const formatLastUpdate = (dateStr: string | null | undefined) => {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+    " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+};
+
 const DashboardPage = () => {
   const navigate = useNavigate();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
