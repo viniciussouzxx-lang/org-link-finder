@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
-import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
+import { useCidades, useDashboardData, useDashboardLastUpdate, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { BarChart3, Building2, Wifi, Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
