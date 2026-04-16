@@ -1,5 +1,17 @@
 import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { Search, Map, BarChart3, ArrowRight, LayoutGrid } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const menuItems = [
   {
@@ -35,9 +47,45 @@ const getGreeting = () => {
   return "Boa noite";
 };
 
+const NAME_STORAGE_PREFIX = "avp_user_name_";
+
 const HomePage = () => {
   const navigate = useNavigate();
+  const { email } = useAuth();
   const greeting = getGreeting();
+
+  const [userName, setUserName] = useState<string>("");
+  const [showNameDialog, setShowNameDialog] = useState(false);
+  const [nameInput, setNameInput] = useState("");
+  const [nameError, setNameError] = useState("");
+
+  useEffect(() => {
+    if (!email) return;
+    const stored = localStorage.getItem(NAME_STORAGE_PREFIX + email);
+    if (stored && stored.trim()) {
+      setUserName(stored);
+    } else {
+      setShowNameDialog(true);
+    }
+  }, [email]);
+
+  const handleSaveName = () => {
+    const trimmed = nameInput.trim();
+    if (!trimmed) {
+      setNameError("Por favor, informe seu nome.");
+      return;
+    }
+    if (trimmed.length > 50) {
+      setNameError("Nome muito longo (máx. 50 caracteres).");
+      return;
+    }
+    if (!email) return;
+    localStorage.setItem(NAME_STORAGE_PREFIX + email, trimmed);
+    setUserName(trimmed);
+    setShowNameDialog(false);
+    setNameInput("");
+    setNameError("");
+  };
 
   return (
     <div
@@ -110,7 +158,7 @@ const HomePage = () => {
               marginBottom: 8,
             }}
           >
-            {greeting}, seja bem vindo
+            {greeting}{userName ? `, ${userName}` : ""}. Seja bem vindo!
           </h1>
           <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
             Selecione uma opção para continuar
@@ -214,6 +262,46 @@ const HomePage = () => {
       >
         Grupo AVP © 2026
       </footer>
+
+      {/* First-access name dialog */}
+      <Dialog
+        open={showNameDialog}
+        onOpenChange={(open) => {
+          // Prevent closing without entering a name
+          if (!open && !userName) return;
+          setShowNameDialog(open);
+        }}
+      >
+        <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle>Seja bem vindo!</DialogTitle>
+            <DialogDescription>
+              Como você gostaria de ser chamado(a)? Esse nome será usado para personalizar sua experiência.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-2">
+            <Input
+              autoFocus
+              maxLength={50}
+              placeholder="Digite seu nome"
+              value={nameInput}
+              onChange={(e) => {
+                setNameInput(e.target.value);
+                if (nameError) setNameError("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSaveName();
+              }}
+            />
+            {nameError && (
+              <p style={{ fontSize: 12, color: "#dc2626", marginTop: 8 }}>{nameError}</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button onClick={handleSaveName}>Continuar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
