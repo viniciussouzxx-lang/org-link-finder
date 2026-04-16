@@ -35,6 +35,21 @@ export const useCidades = () =>
     },
   });
 
+export const useDashboardLastUpdate = () =>
+  useQuery({
+    queryKey: ["dashboard-last-update"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("dashboard_data")
+        .select("created_at")
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      if (data && data.length > 0) return data[0].created_at;
+      return null;
+    },
+  });
+
 export const useDashboardData = (cidade: string | null) =>
   useQuery({
     queryKey: ["dashboard-data", cidade],
