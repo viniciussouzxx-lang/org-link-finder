@@ -28,8 +28,16 @@ const menuItems = [
   },
 ];
 
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Bom dia";
+  if (hour >= 12 && hour < 18) return "Boa tarde";
+  return "Boa noite";
+};
+
 const HomePage = () => {
   const navigate = useNavigate();
+  const greeting = getGreeting();
 
   return (
     <div
@@ -102,7 +110,7 @@ const HomePage = () => {
               marginBottom: 8,
             }}
           >
-            Olá, bem-vindo
+            {greeting}, seja bem vindo
           </h1>
           <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
             Selecione uma opção para continuar
