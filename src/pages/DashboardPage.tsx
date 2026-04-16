@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
-import { useCidades, useDashboardData, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
+import { useCidades, useDashboardData, useDashboardLastUpdate, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { BarChart3, Building2, Wifi, Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -82,9 +82,17 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
   </div>
 );
 
+const formatLastUpdate = (dateStr: string | null | undefined) => {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+    " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+};
+
 const DashboardPage = () => {
   const navigate = useNavigate();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
+  const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
   const [cidade1, setCidade1] = useState<string | null>(null);
   const [cidade2, setCidade2] = useState<string | null>(null);
@@ -197,7 +205,10 @@ const DashboardPage = () => {
         <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
           <div className="flex items-center gap-3 px-4 py-3">
             <BarChart3 className="h-5 w-5" />
-            <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+            <div>
+              <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
+              {lastUpdate && <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>}
+            </div>
             <button
               onClick={() => navigate("/")}
               className="ml-auto p-2 rounded hover:bg-white/10 transition-colors"
@@ -257,7 +268,10 @@ const DashboardPage = () => {
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <BarChart3 className="h-5 w-5" />
-          <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+          <div>
+            <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
+            {lastUpdate && <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>}
+          </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             {([
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", color: "#2563eb" },
