@@ -205,7 +205,10 @@ const DashboardPage = () => {
         <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
           <div className="flex items-center gap-3 px-4 py-3">
             <BarChart3 className="h-5 w-5" />
-            <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+            <div>
+              <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
+              {lastUpdate && <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>}
+            </div>
             <button
               onClick={() => navigate("/")}
               className="ml-auto p-2 rounded hover:bg-white/10 transition-colors"
@@ -265,7 +268,10 @@ const DashboardPage = () => {
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <BarChart3 className="h-5 w-5" />
-          <h1 className="text-lg font-bold">Dashboard Acadêmico</h1>
+          <div>
+            <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
+            {lastUpdate && <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>}
+          </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             {([
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", color: "#2563eb" },
