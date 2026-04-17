@@ -61,12 +61,26 @@ const HomePage = () => {
 
   useEffect(() => {
     if (!email) return;
-    const stored = localStorage.getItem(NAME_STORAGE_PREFIX + email);
+    const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
+    const stored = localStorage.getItem(key);
     if (stored && stored.trim()) {
       setUserName(stored);
-    } else {
-      setShowNameDialog(true);
+      return;
     }
+    // Fallback: check legacy keys (any previously saved name for this app)
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(NAME_STORAGE_PREFIX)) {
+        const v = localStorage.getItem(k);
+        if (v && v.trim()) {
+          // Migrate to normalized key for current email
+          localStorage.setItem(key, v);
+          setUserName(v);
+          return;
+        }
+      }
+    }
+    setShowNameDialog(true);
   }, [email]);
 
   const handleSaveName = () => {
@@ -80,7 +94,8 @@ const HomePage = () => {
       return;
     }
     if (!email) return;
-    localStorage.setItem(NAME_STORAGE_PREFIX + email, trimmed);
+    const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
+    localStorage.setItem(key, trimmed);
     setUserName(trimmed);
     setShowNameDialog(false);
     setNameInput("");
