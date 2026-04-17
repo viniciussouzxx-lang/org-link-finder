@@ -220,20 +220,6 @@ const FeedbackList = ({
         <Card key={f.id} className="p-4">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "3px 8px",
-                  borderRadius: 999,
-                  background: f.tipo === "elogio" ? "#dcfce7" : "#dbeafe",
-                  color: f.tipo === "elogio" ? "#15803d" : "#1e40af",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                {f.tipo === "elogio" ? "⭐ Elogio" : "💡 Sugestão"}
-              </span>
               <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
                 {f.nome || "Sem nome"}
               </span>
