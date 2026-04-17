@@ -28,7 +28,6 @@ const FeedbackPage = () => {
   const { email } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useAdmin();
 
-  const [tipo, setTipo] = useState<"sugestao" | "elogio">("sugestao");
   const [mensagem, setMensagem] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -69,7 +68,7 @@ const FeedbackPage = () => {
     const { error } = await supabase.from("feedbacks").insert({
       email: email.toLowerCase().trim(),
       nome: userName || null,
-      tipo,
+      tipo: "sugestao",
       mensagem: trimmed,
     });
     setSubmitting(false);
@@ -81,7 +80,6 @@ const FeedbackPage = () => {
 
     toast({ title: "Obrigado!", description: "Seu feedback foi enviado com sucesso." });
     setMensagem("");
-    setTipo("sugestao");
     if (isAdmin) loadFeedbacks();
   };
 
@@ -134,8 +132,6 @@ const FeedbackPage = () => {
 
             <TabsContent value="enviar">
               <FeedbackForm
-                tipo={tipo}
-                setTipo={setTipo}
                 mensagem={mensagem}
                 setMensagem={setMensagem}
                 onSubmit={handleSubmit}
@@ -149,8 +145,6 @@ const FeedbackPage = () => {
           </Tabs>
         ) : (
           <FeedbackForm
-            tipo={tipo}
-            setTipo={setTipo}
             mensagem={mensagem}
             setMensagem={setMensagem}
             onSubmit={handleSubmit}
@@ -163,15 +157,11 @@ const FeedbackPage = () => {
 };
 
 const FeedbackForm = ({
-  tipo,
-  setTipo,
   mensagem,
   setMensagem,
   onSubmit,
   submitting,
 }: {
-  tipo: "sugestao" | "elogio";
-  setTipo: (t: "sugestao" | "elogio") => void;
   mensagem: string;
   setMensagem: (m: string) => void;
   onSubmit: () => void;
@@ -179,57 +169,17 @@ const FeedbackForm = ({
 }) => (
   <Card className="p-6">
     <h2 style={{ fontSize: 18, fontWeight: 700, color: "#111827", marginBottom: 6 }}>
-      Compartilhe sua opinião
+      Compartilhe sua sugestão
     </h2>
     <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 20 }}>
-      Suas sugestões e elogios nos ajudam a melhorar continuamente o sistema.
+      Suas sugestões e ideias nos ajudam a melhorar continuamente o sistema.
     </p>
-
-    <div style={{ marginBottom: 16 }}>
-      <Label className="mb-2 block">Tipo de mensagem</Label>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button
-          type="button"
-          onClick={() => setTipo("sugestao")}
-          style={{
-            flex: 1,
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: tipo === "sugestao" ? "2px solid #2563eb" : "1px solid #e5e7eb",
-            background: tipo === "sugestao" ? "#dbeafe" : "#ffffff",
-            color: tipo === "sugestao" ? "#1e40af" : "#374151",
-            fontWeight: 600,
-            fontSize: 13,
-            cursor: "pointer",
-          }}
-        >
-          💡 Sugestão / Melhoria
-        </button>
-        <button
-          type="button"
-          onClick={() => setTipo("elogio")}
-          style={{
-            flex: 1,
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: tipo === "elogio" ? "2px solid #16a34a" : "1px solid #e5e7eb",
-            background: tipo === "elogio" ? "#dcfce7" : "#ffffff",
-            color: tipo === "elogio" ? "#15803d" : "#374151",
-            fontWeight: 600,
-            fontSize: 13,
-            cursor: "pointer",
-          }}
-        >
-          ⭐ Elogio
-        </button>
-      </div>
-    </div>
 
     <div style={{ marginBottom: 16 }}>
       <Label htmlFor="mensagem" className="mb-2 block">Sua mensagem</Label>
       <Textarea
         id="mensagem"
-        placeholder="Descreva sua sugestão, ideia de nova função ou elogio..."
+        placeholder="Descreva sua sugestão ou ideia de nova função..."
         value={mensagem}
         onChange={(e) => setMensagem(e.target.value)}
         rows={6}
@@ -270,20 +220,6 @@ const FeedbackList = ({
         <Card key={f.id} className="p-4">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "3px 8px",
-                  borderRadius: 999,
-                  background: f.tipo === "elogio" ? "#dcfce7" : "#dbeafe",
-                  color: f.tipo === "elogio" ? "#15803d" : "#1e40af",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                {f.tipo === "elogio" ? "⭐ Elogio" : "💡 Sugestão"}
-              </span>
               <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
                 {f.nome || "Sem nome"}
               </span>
