@@ -173,7 +173,7 @@ const HomePage = () => {
               marginBottom: 8,
             }}
           >
-            {greeting}{userName ? `, ${userName}` : ""}. Seja bem vindo!
+            {greeting}{userName ? `, ${userName}` : ""}. Seja bem vindo(a)!
           </h1>
           <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
             Selecione uma opção para continuar
