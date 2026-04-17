@@ -155,6 +155,33 @@ export type Database = {
         }
         Relationships: []
       }
+      feedbacks: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          mensagem: string
+          nome: string | null
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          mensagem: string
+          nome?: string | null
+          tipo?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          mensagem?: string
+          nome?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
