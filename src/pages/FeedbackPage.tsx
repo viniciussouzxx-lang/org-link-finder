@@ -132,8 +132,6 @@ const FeedbackPage = () => {
 
             <TabsContent value="enviar">
               <FeedbackForm
-                tipo={tipo}
-                setTipo={setTipo}
                 mensagem={mensagem}
                 setMensagem={setMensagem}
                 onSubmit={handleSubmit}
@@ -147,8 +145,6 @@ const FeedbackPage = () => {
           </Tabs>
         ) : (
           <FeedbackForm
-            tipo={tipo}
-            setTipo={setTipo}
             mensagem={mensagem}
             setMensagem={setMensagem}
             onSubmit={handleSubmit}
@@ -161,15 +157,11 @@ const FeedbackPage = () => {
 };
 
 const FeedbackForm = ({
-  tipo,
-  setTipo,
   mensagem,
   setMensagem,
   onSubmit,
   submitting,
 }: {
-  tipo: "sugestao" | "elogio";
-  setTipo: (t: "sugestao" | "elogio") => void;
   mensagem: string;
   setMensagem: (m: string) => void;
   onSubmit: () => void;
@@ -177,57 +169,17 @@ const FeedbackForm = ({
 }) => (
   <Card className="p-6">
     <h2 style={{ fontSize: 18, fontWeight: 700, color: "#111827", marginBottom: 6 }}>
-      Compartilhe sua opinião
+      Compartilhe sua sugestão
     </h2>
     <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 20 }}>
-      Suas sugestões e elogios nos ajudam a melhorar continuamente o sistema.
+      Suas sugestões e ideias nos ajudam a melhorar continuamente o sistema.
     </p>
-
-    <div style={{ marginBottom: 16 }}>
-      <Label className="mb-2 block">Tipo de mensagem</Label>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button
-          type="button"
-          onClick={() => setTipo("sugestao")}
-          style={{
-            flex: 1,
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: tipo === "sugestao" ? "2px solid #2563eb" : "1px solid #e5e7eb",
-            background: tipo === "sugestao" ? "#dbeafe" : "#ffffff",
-            color: tipo === "sugestao" ? "#1e40af" : "#374151",
-            fontWeight: 600,
-            fontSize: 13,
-            cursor: "pointer",
-          }}
-        >
-          💡 Sugestão / Melhoria
-        </button>
-        <button
-          type="button"
-          onClick={() => setTipo("elogio")}
-          style={{
-            flex: 1,
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: tipo === "elogio" ? "2px solid #16a34a" : "1px solid #e5e7eb",
-            background: tipo === "elogio" ? "#dcfce7" : "#ffffff",
-            color: tipo === "elogio" ? "#15803d" : "#374151",
-            fontWeight: 600,
-            fontSize: 13,
-            cursor: "pointer",
-          }}
-        >
-          ⭐ Elogio
-        </button>
-      </div>
-    </div>
 
     <div style={{ marginBottom: 16 }}>
       <Label htmlFor="mensagem" className="mb-2 block">Sua mensagem</Label>
       <Textarea
         id="mensagem"
-        placeholder="Descreva sua sugestão, ideia de nova função ou elogio..."
+        placeholder="Descreva sua sugestão ou ideia de nova função..."
         value={mensagem}
         onChange={(e) => setMensagem(e.target.value)}
         rows={6}
