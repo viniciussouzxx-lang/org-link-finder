@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Search, Map, BarChart3, ArrowRight, LayoutGrid } from "lucide-react";
+import { Search, Map, BarChart3, ArrowRight, LayoutGrid, MessageSquare } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import {
   Dialog,
@@ -37,6 +37,14 @@ const menuItems = [
     path: "/dashboard",
     iconBg: "#ede9fe",
     iconColor: "#7c3aed",
+  },
+  {
+    title: "Feedbacks e melhorias",
+    description: "Envie sugestões, ideias de novas funções ou elogios",
+    icon: MessageSquare,
+    path: "/feedbacks",
+    iconBg: "#dcfce7",
+    iconColor: "#16a34a",
   },
 ];
 
