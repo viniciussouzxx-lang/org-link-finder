@@ -28,7 +28,6 @@ const FeedbackPage = () => {
   const { email } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useAdmin();
 
-  const [tipo, setTipo] = useState<"sugestao" | "elogio">("sugestao");
   const [mensagem, setMensagem] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -69,7 +68,7 @@ const FeedbackPage = () => {
     const { error } = await supabase.from("feedbacks").insert({
       email: email.toLowerCase().trim(),
       nome: userName || null,
-      tipo,
+      tipo: "sugestao",
       mensagem: trimmed,
     });
     setSubmitting(false);
@@ -81,7 +80,6 @@ const FeedbackPage = () => {
 
     toast({ title: "Obrigado!", description: "Seu feedback foi enviado com sucesso." });
     setMensagem("");
-    setTipo("sugestao");
     if (isAdmin) loadFeedbacks();
   };
 
