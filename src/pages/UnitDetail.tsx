@@ -3,6 +3,7 @@ import { useUnit } from "@/hooks/useUnits";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/hooks/use-toast";
 import {
   MapPin,
   Phone,
@@ -13,9 +14,46 @@ import {
   Wallet,
   ArrowLeft,
   GraduationCap,
+  Copy,
+  Check,
 } from "lucide-react";
+import { useState } from "react";
 
 const HEADER_BG = "#185FA5";
+
+type CopyButtonProps = {
+  value: string;
+  label: string;
+};
+
+const CopyButton = ({ value, label }: CopyButtonProps) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      toast({ description: `${label} copiado!` });
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast({ description: "Falha ao copiar", variant: "destructive" });
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title={`Copiar ${label.toLowerCase()}`}
+      aria-label={`Copiar ${label.toLowerCase()}`}
+      className="inline-flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+    >
+      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+    </button>
+  );
+};
 
 const WhatsAppIcon = ({ className = "h-3.5 w-3.5" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
