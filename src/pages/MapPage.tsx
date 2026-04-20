@@ -20,10 +20,18 @@ import {
   MousePointerClick,
   Phone,
   User as UserIcon,
+  PanelLeft,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NavigationMenu } from "@/components/NavigationMenu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import {
   regionColors,
   cityCoordinates,
@@ -203,6 +211,167 @@ const MapPage = () => {
     };
   }, [activeRegion, units, visibleMarkers.length]);
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const sidebarBody = (
+    <div className="p-4 space-y-6">
+      {/* RESUMO */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          Resumo
+        </h3>
+        <div className="grid grid-cols-2 gap-2">
+          <div
+            className="p-3 rounded-lg"
+            style={{ backgroundColor: SIDEBAR_CARD_BG }}
+          >
+            <div className="text-xl font-medium text-foreground leading-tight">
+              {isLoading ? "—" : totalUnits}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              Unidades
+            </div>
+          </div>
+          <div
+            className="p-3 rounded-lg"
+            style={{ backgroundColor: SIDEBAR_CARD_BG }}
+          >
+            <div className="text-xl font-medium text-foreground leading-tight">
+              {totalRegions}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              Regiões
+            </div>
+          </div>
+        </div>
+        <div
+          className="p-3 rounded-lg"
+          style={{ backgroundColor: SIDEBAR_CARD_BG }}
+        >
+          <div className="text-xl font-medium text-foreground leading-tight">
+            {isLoading ? "—" : totalStates}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            Estados cobertos
+          </div>
+        </div>
+      </section>
+
+      {/* RANKING */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          Ranking por região
+        </h3>
+        <ul className="space-y-1.5">
+          {regionRanking.map((item, idx) => (
+            <li
+              key={item.region}
+              className="flex items-center gap-2 text-sm"
+            >
+              <span className="w-4 text-xs text-muted-foreground font-normal">
+                {idx + 1}
+              </span>
+              <span
+                className="w-3 h-3 rounded-sm shrink-0"
+                style={{ backgroundColor: item.color }}
+              />
+              <span className="flex-1 text-foreground font-normal truncate">
+                {item.region}
+              </span>
+              <span className="text-primary font-medium tabular-nums">
+                {item.count}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* CLIQUE EM UM PONTO */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          Clique em um ponto
+        </h3>
+        {selectedMarker ? (
+          <div
+            className="p-3 rounded-lg space-y-2 animate-fade-in"
+            style={{ backgroundColor: SIDEBAR_CARD_BG }}
+          >
+            <div>
+              <div className="text-sm font-medium text-foreground">
+                {selectedMarker.city}
+              </div>
+              <div className="text-[11px] text-muted-foreground font-normal">
+                {selectedMarker.estado}
+                {selectedMarker.unit.codigo
+                  ? ` · ${selectedMarker.unit.codigo}`
+                  : ""}
+              </div>
+            </div>
+            {selectedMarker.unit.coordenador?.nome && (
+              <div className="flex items-start gap-1.5 text-xs text-foreground font-normal">
+                <UserIcon className="h-3 w-3 mt-0.5 text-muted-foreground shrink-0" />
+                <span className="truncate">
+                  {selectedMarker.unit.coordenador.nome}
+                </span>
+              </div>
+            )}
+            {selectedMarker.unit.coordenador?.telefone && (
+              <a
+                href={`tel:${selectedMarker.unit.coordenador.telefone}`}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors font-normal"
+              >
+                <Phone className="h-3 w-3" />
+                {selectedMarker.unit.coordenador.telefone}
+              </a>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full h-7 text-xs mt-1"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate(`/unidade/${selectedMarker.unit.id}`);
+              }}
+            >
+              Ver detalhes
+            </Button>
+          </div>
+        ) : (
+          <div
+            className="p-3 rounded-lg text-xs text-muted-foreground font-normal flex items-start gap-2"
+            style={{ backgroundColor: SIDEBAR_CARD_BG }}
+          >
+            <MousePointerClick className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            <span>
+              Selecione uma unidade no mapa para ver cidade, coordenador
+              e telefone.
+            </span>
+          </div>
+        )}
+      </section>
+
+      {/* Active region detail */}
+      {activeRegionStats && activeRegion !== "all" && (
+        <section className="space-y-2 animate-fade-in">
+          <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Região: {activeRegion}
+          </h3>
+          <div
+            className="p-3 rounded-lg"
+            style={{ backgroundColor: SIDEBAR_CARD_BG }}
+          >
+            <div className="text-sm font-medium text-foreground">
+              {activeRegionStats.count} unidades
+            </div>
+            <div className="text-[11px] text-muted-foreground font-normal mt-1">
+              {activeRegionStats.states.join(" · ")}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Header */}
@@ -248,173 +417,44 @@ const MapPage = () => {
 
       {/* Body */}
       <div className="flex-1 flex min-h-0">
-        {/* Sidebar */}
+        {/* Sidebar (desktop) */}
         <aside
           className="hidden md:flex flex-col w-[240px] shrink-0 bg-card overflow-y-auto"
           style={{ borderRight: "0.5px solid hsl(var(--border))" }}
         >
-          <div className="p-4 space-y-6">
-            {/* RESUMO */}
-            <section className="space-y-2">
-              <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Resumo
-              </h3>
-              <div className="grid grid-cols-2 gap-2">
-                <div
-                  className="p-3 rounded-lg"
-                  style={{ backgroundColor: SIDEBAR_CARD_BG }}
-                >
-                  <div className="text-xl font-medium text-foreground leading-tight">
-                    {isLoading ? "—" : totalUnits}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
-                    Unidades
-                  </div>
-                </div>
-                <div
-                  className="p-3 rounded-lg"
-                  style={{ backgroundColor: SIDEBAR_CARD_BG }}
-                >
-                  <div className="text-xl font-medium text-foreground leading-tight">
-                    {totalRegions}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
-                    Regiões
-                  </div>
-                </div>
-              </div>
-              <div
-                className="p-3 rounded-lg"
-                style={{ backgroundColor: SIDEBAR_CARD_BG }}
-              >
-                <div className="text-xl font-medium text-foreground leading-tight">
-                  {isLoading ? "—" : totalStates}
-                </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
-                  Estados cobertos
-                </div>
-              </div>
-            </section>
-
-            {/* RANKING */}
-            <section className="space-y-2">
-              <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Ranking por região
-              </h3>
-              <ul className="space-y-1.5">
-                {regionRanking.map((item, idx) => (
-                  <li
-                    key={item.region}
-                    className="flex items-center gap-2 text-sm"
-                  >
-                    <span className="w-4 text-xs text-muted-foreground font-normal">
-                      {idx + 1}
-                    </span>
-                    <span
-                      className="w-3 h-3 rounded-sm shrink-0"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    <span className="flex-1 text-foreground font-normal truncate">
-                      {item.region}
-                    </span>
-                    <span className="text-primary font-medium tabular-nums">
-                      {item.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {/* CLIQUE EM UM PONTO */}
-            <section className="space-y-2">
-              <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Clique em um ponto
-              </h3>
-              {selectedMarker ? (
-                <div
-                  className="p-3 rounded-lg space-y-2 animate-fade-in"
-                  style={{ backgroundColor: SIDEBAR_CARD_BG }}
-                >
-                  <div>
-                    <div className="text-sm font-medium text-foreground">
-                      {selectedMarker.city}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground font-normal">
-                      {selectedMarker.estado}
-                      {selectedMarker.unit.codigo
-                        ? ` · ${selectedMarker.unit.codigo}`
-                        : ""}
-                    </div>
-                  </div>
-                  {selectedMarker.unit.coordenador?.nome && (
-                    <div className="flex items-start gap-1.5 text-xs text-foreground font-normal">
-                      <UserIcon className="h-3 w-3 mt-0.5 text-muted-foreground shrink-0" />
-                      <span className="truncate">
-                        {selectedMarker.unit.coordenador.nome}
-                      </span>
-                    </div>
-                  )}
-                  {selectedMarker.unit.coordenador?.telefone && (
-                    <a
-                      href={`tel:${selectedMarker.unit.coordenador.telefone}`}
-                      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors font-normal"
-                    >
-                      <Phone className="h-3 w-3" />
-                      {selectedMarker.unit.coordenador.telefone}
-                    </a>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full h-7 text-xs mt-1"
-                    onClick={() =>
-                      navigate(`/unidade/${selectedMarker.unit.id}`)
-                    }
-                  >
-                    Ver detalhes
-                  </Button>
-                </div>
-              ) : (
-                <div
-                  className="p-3 rounded-lg text-xs text-muted-foreground font-normal flex items-start gap-2"
-                  style={{ backgroundColor: SIDEBAR_CARD_BG }}
-                >
-                  <MousePointerClick className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                  <span>
-                    Selecione uma unidade no mapa para ver cidade, coordenador
-                    e telefone.
-                  </span>
-                </div>
-              )}
-            </section>
-
-            {/* Active region detail */}
-            {activeRegionStats && activeRegion !== "all" && (
-              <section className="space-y-2 animate-fade-in">
-                <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Região: {activeRegion}
-                </h3>
-                <div
-                  className="p-3 rounded-lg"
-                  style={{ backgroundColor: SIDEBAR_CARD_BG }}
-                >
-                  <div className="text-sm font-medium text-foreground">
-                    {activeRegionStats.count} unidades
-                  </div>
-                  <div className="text-[11px] text-muted-foreground font-normal mt-1">
-                    {activeRegionStats.states.join(" · ")}
-                  </div>
-                </div>
-              </section>
-            )}
-          </div>
+          {sidebarBody}
         </aside>
+
+        {/* Sidebar (mobile drawer) */}
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <SheetContent
+            side="left"
+            className="p-0 w-[280px] sm:w-[300px] overflow-y-auto md:hidden"
+          >
+            <SheetHeader className="px-4 pt-4 pb-2 text-left">
+              <SheetTitle className="text-sm font-medium">
+                Painel do mapa
+              </SheetTitle>
+            </SheetHeader>
+            {sidebarBody}
+          </SheetContent>
+        </Sheet>
 
         {/* Right column */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Filter pills */}
           <div className="px-4 py-3 bg-card border-b border-border">
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMobileMenuOpen(true)}
+                className="md:hidden h-8 px-2.5 text-xs gap-1.5 mr-1"
+                title="Abrir painel"
+              >
+                <PanelLeft className="h-3.5 w-3.5" />
+                Painel
+              </Button>
               {(["all", ...REGION_ORDER] as const).map((r) => {
                 const isActive = activeRegion === r;
                 const label = r === "all" ? "Todas as regiões" : r;
