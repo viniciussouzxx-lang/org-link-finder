@@ -4,7 +4,7 @@ interface Props {
   color?: string;
 }
 
-export const DashboardTotalCard = ({ cidade, total, color = "#2563eb" }: Props) => (
+export const DashboardTotalCard = ({ cidade, total, color = "#185FA5" }: Props) => (
   <div
     style={{
       background: "#fff",

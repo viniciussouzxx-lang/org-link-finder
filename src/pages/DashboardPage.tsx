@@ -46,7 +46,7 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
     .filter((t) => t.total > 0);
 }
 
-export const COLOR_CITY1 = "#2563eb";
+export const COLOR_CITY1 = "#185FA5";
 export const COLOR_CITY2 = "#f97316";
 
 const MODO_OPTIONS = ["Todos", "AVP", "UNIGRANDE"] as const;
@@ -68,8 +68,8 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
             fontSize: 12,
             fontWeight: 600,
             border: "2px solid",
-            borderColor: active ? "#2563eb" : "#d1d5db",
-            background: active ? "#2563eb" : "#fff",
+            borderColor: active ? "#185FA5" : "#d1d5db",
+            background: active ? "#185FA5" : "#fff",
             color: active ? "#fff" : "#9ca3af",
             cursor: "pointer",
             transition: "all 0.15s",
@@ -224,7 +224,7 @@ const DashboardPage = () => {
           </p>
           <div style={{ display: "flex", gap: 24 }}>
             {([
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", icon: Building2, color: "#2563eb" },
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", icon: Building2, color: "#185FA5" },
               { key: "VIRTUAL" as TipoDashboard, label: "Virtual", icon: Wifi, color: "#8b5cf6" },
             ]).map(({ key, label, icon: Icon, color }) => (
               <button
@@ -274,7 +274,7 @@ const DashboardPage = () => {
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             {([
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", color: "#2563eb" },
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", color: "#185FA5" },
               { key: "VIRTUAL" as TipoDashboard, label: "Virtual", color: "#8b5cf6" },
             ]).map(({ key, label, color }) => (
               <button
