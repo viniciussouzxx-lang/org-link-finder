@@ -445,6 +445,16 @@ const MapPage = () => {
           {/* Filter pills */}
           <div className="px-4 py-3 bg-card border-b border-border">
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMobileMenuOpen(true)}
+                className="md:hidden h-8 px-2.5 text-xs gap-1.5 mr-1"
+                title="Abrir painel"
+              >
+                <PanelLeft className="h-3.5 w-3.5" />
+                Painel
+              </Button>
               {(["all", ...REGION_ORDER] as const).map((r) => {
                 const isActive = activeRegion === r;
                 const label = r === "all" ? "Todas as regiões" : r;
