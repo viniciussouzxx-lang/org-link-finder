@@ -20,10 +20,18 @@ import {
   MousePointerClick,
   Phone,
   User as UserIcon,
+  PanelLeft,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NavigationMenu } from "@/components/NavigationMenu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import {
   regionColors,
   cityCoordinates,
