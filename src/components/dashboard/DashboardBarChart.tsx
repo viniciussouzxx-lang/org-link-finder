@@ -14,7 +14,7 @@ const TURNO_ABBREV: Record<string, string> = {
   "FLEX": "FLX", "EAD": "EAD", "SEMIPRESENCIAL": "SEM",
 };
 
-export const DashboardBarChart = ({ byTurno, cidade, color = "#1d4ed8" }: Props) => {
+export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props) => {
   if (byTurno.length === 0) return null;
 
   const sorted = [...byTurno].sort((a, b) => b.total - a.total);

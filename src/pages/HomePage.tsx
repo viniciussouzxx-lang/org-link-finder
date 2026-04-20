@@ -20,7 +20,7 @@ const menuItems = [
     icon: Search,
     path: "/pesquisa",
     iconBg: "#dbeafe",
-    iconColor: "#2563eb",
+    iconColor: "#185FA5",
   },
   {
     title: "Mapa do Brasil",
@@ -135,7 +135,7 @@ const HomePage = () => {
             width: 32,
             height: 32,
             borderRadius: 8,
-            background: "#2563eb",
+            background: "#185FA5",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -164,7 +164,7 @@ const HomePage = () => {
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "#2563eb",
+              color: "#185FA5",
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               marginBottom: 10,
@@ -218,7 +218,7 @@ const HomePage = () => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.borderColor = "#2563eb";
+                e.currentTarget.style.borderColor = "#185FA5";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";

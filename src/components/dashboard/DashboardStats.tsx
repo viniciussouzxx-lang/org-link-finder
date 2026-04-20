@@ -67,11 +67,12 @@ export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModo
                   <button
                     key={m}
                     onClick={() => onModoChange(m)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
+                    className="px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors"
+                    style={
                       isActive
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "border-gray-300 bg-white text-gray-400"
-                    }`}
+                        ? { borderColor: "#185FA5", background: "#185FA5", color: "#fff" }
+                        : { borderColor: "#d1d5db", background: "#fff", color: "#9ca3af" }
+                    }
                   >
                     {m}
                   </button>

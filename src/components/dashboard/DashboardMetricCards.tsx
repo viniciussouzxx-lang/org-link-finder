@@ -7,7 +7,7 @@ interface Props {
   cidade?: string;
 }
 
-export const DashboardMetricCards = ({ byTurno, total, color = "#2563eb", cidade }: Props) => {
+export const DashboardMetricCards = ({ byTurno, total, color = "#185FA5", cidade }: Props) => {
   if (byTurno.length === 0) return null;
 
   const sorted = [...byTurno].sort((a, b) => b.total - a.total);

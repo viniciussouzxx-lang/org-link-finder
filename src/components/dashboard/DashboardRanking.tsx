@@ -6,7 +6,7 @@ interface Props {
   cidade?: string;
 }
 
-export const DashboardRanking = ({ byTurno, color = "#1d4ed8", cidade }: Props) => {
+export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) => {
   if (byTurno.length === 0) return null;
 
   const sorted = [...byTurno].sort((a, b) => b.total - a.total);

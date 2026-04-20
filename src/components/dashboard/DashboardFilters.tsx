@@ -125,7 +125,7 @@ const MultiSelect = ({
                     height: 16,
                     borderRadius: 3,
                     border: isSelected ? "none" : "1px solid #d1d5db",
-                    background: isSelected ? "#2563eb" : "#fff",
+                    background: isSelected ? "#185FA5" : "#fff",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
