@@ -262,6 +262,7 @@ const UnitDetail = () => {
                       <Phone className="h-3.5 w-3.5" />
                       {unit.gerente.telefone}
                     </a>
+                    <CopyButton value={unit.gerente.telefone} label="Telefone" />
                     <a
                       href={`https://wa.me/55${formatPhoneForWhatsApp(unit.gerente.telefone)}`}
                       target="_blank"
@@ -274,14 +275,17 @@ const UnitDetail = () => {
                   </div>
                 )}
                 {unit.gerente.email && (
-                  <a
-                    href={`mailto:${unit.gerente.email}`}
-                    title={unit.gerente.email}
-                    className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-normal min-w-0"
-                  >
-                    <Mail className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{unit.gerente.email}</span>
-                  </a>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <a
+                      href={`mailto:${unit.gerente.email}`}
+                      title={unit.gerente.email}
+                      className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-normal min-w-0 flex-1"
+                    >
+                      <Mail className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{unit.gerente.email}</span>
+                    </a>
+                    <CopyButton value={unit.gerente.email} label="Email" />
+                  </div>
                 )}
               </div>
             </div>
