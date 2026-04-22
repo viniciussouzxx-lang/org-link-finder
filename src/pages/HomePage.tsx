@@ -93,8 +93,24 @@ const formatDateTime = (value?: string | null) => {
   if (!value) return "15/04 · 17:33";
   const date = new Date(value);
   return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
     day: "2-digit",
     month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+    .format(date)
+    .replace(",", " ·");
+};
+
+const formatTopbarDateTime = (value?: string | null) => {
+  if (!value) return "15/04/2026 · 17:33";
+  const date = new Date(value);
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   })
@@ -189,7 +205,7 @@ const HomePage = () => {
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 text-[12px] text-muted-foreground sm:flex">
               <span className="h-2 w-2 rounded-full bg-home-green-strong" />
-              Atualizado {formatDateTime(latestUpdate)}
+              Atualizado {formatTopbarDateTime(latestUpdate)}
             </div>
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge">
