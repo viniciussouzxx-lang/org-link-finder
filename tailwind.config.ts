@@ -83,6 +83,25 @@ export default {
   				foreground: 'hsl(var(--card-foreground))'
   			},
   			whatsapp: 'hsl(var(--whatsapp))',
+			'avp-blue': 'hsl(var(--avp-blue))',
+			'header-subtitle': 'hsl(var(--header-subtitle))',
+			'header-badge': {
+				DEFAULT: 'hsl(var(--header-badge))',
+				foreground: 'hsl(var(--header-badge-foreground))'
+			},
+			'course-pill': {
+				DEFAULT: 'hsl(var(--course-pill))',
+				foreground: 'hsl(var(--course-pill-foreground))'
+			},
+			'course-row': {
+				border: 'hsl(var(--course-row-border))',
+				hover: 'hsl(var(--course-row-hover))',
+				active: 'hsl(var(--course-row-active))'
+			},
+			'neutral-badge': {
+				DEFAULT: 'hsl(var(--neutral-badge))',
+				foreground: 'hsl(var(--neutral-badge-foreground))'
+			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
   				foreground: 'hsl(var(--sidebar-foreground))',
