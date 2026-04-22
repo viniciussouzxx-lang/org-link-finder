@@ -246,7 +246,7 @@ const HomePage = () => {
           <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Painel de controle</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}. Seja bem vindo(a)!.</h1>
-            <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-border bg-card px-[14px] py-2 text-[13px]" style={{ color: "hsl(var(--home-date-foreground))" }}>
+            <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-border bg-card px-[14px] py-2 text-[13px] text-home-date-foreground">
               <Calendar className="h-4 w-4 text-muted-foreground" />
               {currentDateTime}
             </div>
