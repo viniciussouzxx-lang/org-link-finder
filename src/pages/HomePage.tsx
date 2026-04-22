@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BarChart3, Calendar, LayoutGrid, Map, MessageSquare, Search, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useUnits } from "@/hooks/useUnits";
@@ -118,6 +119,20 @@ const formatTopbarDateTime = (value?: string | null) => {
     .replace(",", " ·");
 };
 
+const formatBrasiliaNow = () => {
+  const now = new Date();
+  return now
+    .toLocaleString("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    .replace(",", " ·");
+};
+
 const getStoredName = (email: string | null) => {
   if (!email) return "Vinicius";
   const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
@@ -145,6 +160,15 @@ const HomePage = () => {
   const { data: units = [] } = useUnits();
   const userName = getStoredName(email);
   const recentUnits = readRecentUnits();
+  const [currentDateTime, setCurrentDateTime] = useState(formatBrasiliaNow);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setCurrentDateTime(formatBrasiliaNow());
+    }, 60_000);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   const { data: updates = [] } = useQuery({
     queryKey: ["home-recent-updates"],
@@ -220,7 +244,13 @@ const HomePage = () => {
       <main className="mx-auto max-w-6xl px-6 py-8">
         <section className="mb-6">
           <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Painel de controle</p>
-          <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}. Seja bem vindo(a)!.</h1>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}. Seja bem vindo(a)!.</h1>
+            <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-border bg-card px-[14px] py-2 text-[13px] text-home-date-foreground">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              {currentDateTime}
+            </div>
+          </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Selecione uma opção para continuar ou confira o resumo abaixo.
           </p>

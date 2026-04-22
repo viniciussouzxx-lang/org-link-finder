@@ -112,6 +112,7 @@ export default {
 			'home-purple-strong': 'hsl(var(--home-purple-strong))',
 			'home-green-soft': 'hsl(var(--home-green-soft))',
 			'home-green-strong': 'hsl(var(--home-green-strong))',
+			'home-date-foreground': 'hsl(var(--home-date-foreground))',
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
   				foreground: 'hsl(var(--sidebar-foreground))',
