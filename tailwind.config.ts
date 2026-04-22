@@ -102,6 +102,16 @@ export default {
 				DEFAULT: 'hsl(var(--neutral-badge))',
 				foreground: 'hsl(var(--neutral-badge-foreground))'
 			},
+			'home-surface': 'hsl(var(--home-surface))',
+			'home-border-light': 'hsl(var(--home-border-light))',
+			'home-blue-soft': 'hsl(var(--home-blue-soft))',
+			'home-blue-badge': 'hsl(var(--home-blue-badge))',
+			'home-orange-soft': 'hsl(var(--home-orange-soft))',
+			'home-orange-strong': 'hsl(var(--home-orange-strong))',
+			'home-purple-soft': 'hsl(var(--home-purple-soft))',
+			'home-purple-strong': 'hsl(var(--home-purple-strong))',
+			'home-green-soft': 'hsl(var(--home-green-soft))',
+			'home-green-strong': 'hsl(var(--home-green-strong))',
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
   				foreground: 'hsl(var(--sidebar-foreground))',

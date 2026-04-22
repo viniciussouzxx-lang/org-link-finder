@@ -1,50 +1,78 @@
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { Search, Map, BarChart3, ArrowRight, LayoutGrid, MessageSquare } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { useUnits } from "@/hooks/useUnits";
+import { supabase } from "@/integrations/supabase/client";
 
-const menuItems = [
+const NAME_STORAGE_PREFIX = "avp_user_name_";
+const RECENT_UNITS_KEY = "avp_recent_units";
+
+type RecentUnit = {
+  id: string;
+  cidade: string;
+  estado: string;
+  visitedAt: string;
+};
+
+type RecentUpdate = {
+  id: string;
+  cidade: string;
+  campo_alterado: string;
+  created_at: string;
+};
+
+const stateRegions: Record<string, string> = {
+  AC: "Norte",
+  AP: "Norte",
+  AM: "Norte",
+  PA: "Norte",
+  RO: "Norte",
+  RR: "Norte",
+  TO: "Norte",
+  AL: "Nordeste",
+  BA: "Nordeste",
+  CE: "Nordeste",
+  MA: "Nordeste",
+  PB: "Nordeste",
+  PE: "Nordeste",
+  PI: "Nordeste",
+  RN: "Nordeste",
+  SE: "Nordeste",
+  DF: "Centro-Oeste",
+  GO: "Centro-Oeste",
+  MT: "Centro-Oeste",
+  MS: "Centro-Oeste",
+  ES: "Sudeste",
+  MG: "Sudeste",
+  RJ: "Sudeste",
+  SP: "Sudeste",
+  PR: "Sul",
+  RS: "Sul",
+  SC: "Sul",
+};
+
+const navItems = [
   {
     title: "Pesquisa de Unidades",
     description: "Busque e visualize informações detalhadas das unidades",
     icon: Search,
     path: "/pesquisa",
-    iconBg: "#dbeafe",
-    iconColor: "#185FA5",
+    iconClass: "bg-home-blue-soft text-avp-blue",
   },
   {
     title: "Mapa do Brasil",
     description: "Veja a distribuição geográfica das unidades no mapa",
     icon: Map,
     path: "/mapa",
-    iconBg: "#fef3c7",
-    iconColor: "#d97706",
+    iconClass: "bg-home-orange-soft text-home-orange-strong",
   },
   {
     title: "Dashboard",
     description: "Análise de dados acadêmicos e indicadores de desempenho",
     icon: BarChart3,
     path: "/dashboard",
-    iconBg: "#ede9fe",
-    iconColor: "#7c3aed",
-  },
-  {
-    title: "Feedbacks e melhorias",
-    description: "Envie sugestões, ideias de novas funções ou elogios",
-    icon: MessageSquare,
-    path: "/feedbacks",
-    iconBg: "#dcfce7",
-    iconColor: "#16a34a",
+    iconClass: "bg-home-purple-soft text-home-purple-strong",
   },
 ];
 
@@ -55,276 +83,193 @@ const getGreeting = () => {
   return "Boa noite";
 };
 
-const NAME_STORAGE_PREFIX = "avp_user_name_";
+const formatDateTime = (value?: string | null) => {
+  if (!value) return "15/04 · 17:33";
+  const date = new Date(value);
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+    .format(date)
+    .replace(",", " ·");
+};
+
+const getStoredName = (email: string | null) => {
+  if (!email) return "Vinicius";
+  const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
+  return localStorage.getItem(key)?.trim() || "Vinicius";
+};
+
+const getInitials = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const initials = parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : `${parts[0]?.[0] || "V"}N`;
+  return initials.toUpperCase();
+};
+
+const readRecentUnits = (): RecentUnit[] => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RECENT_UNITS_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+};
 
 const HomePage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
-  const greeting = getGreeting();
+  const { data: units = [] } = useUnits();
+  const userName = getStoredName(email);
+  const recentUnits = readRecentUnits();
 
-  const [userName, setUserName] = useState<string>("");
-  const [showNameDialog, setShowNameDialog] = useState(false);
-  const [nameInput, setNameInput] = useState("");
-  const [nameError, setNameError] = useState("");
+  const { data: updates = [] } = useQuery({
+    queryKey: ["home-recent-updates"],
+    queryFn: async (): Promise<RecentUpdate[]> => {
+      const { data, error } = await supabase
+        .from("unit_changes")
+        .select("id,cidade,campo_alterado,created_at")
+        .order("created_at", { ascending: false })
+        .limit(5);
 
-  useEffect(() => {
-    if (!email) return;
-    const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
-    const stored = localStorage.getItem(key);
-    if (stored && stored.trim()) {
-      setUserName(stored);
-      return;
-    }
-    // Fallback: check legacy keys (any previously saved name for this app)
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(NAME_STORAGE_PREFIX)) {
-        const v = localStorage.getItem(k);
-        if (v && v.trim()) {
-          // Migrate to normalized key for current email
-          localStorage.setItem(key, v);
-          setUserName(v);
-          return;
-        }
-      }
-    }
-    setShowNameDialog(true);
-  }, [email]);
+      if (error) throw new Error(error.message);
+      return data || [];
+    },
+  });
 
-  const handleSaveName = () => {
-    const trimmed = nameInput.trim();
-    if (!trimmed) {
-      setNameError("Por favor, informe seu nome.");
-      return;
-    }
-    if (trimmed.length > 50) {
-      setNameError("Nome muito longo (máx. 50 caracteres).");
-      return;
-    }
-    if (!email) return;
-    const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
-    localStorage.setItem(key, trimmed);
-    setUserName(trimmed);
-    setShowNameDialog(false);
-    setNameInput("");
-    setNameError("");
-  };
+  const states = new Set(units.map((unit) => unit.estado).filter(Boolean));
+  const cities = new Set(units.map((unit) => unit.cidade).filter(Boolean));
+  const regions = new Set([...states].map((state) => stateRegions[state]).filter(Boolean));
+  const latestUpdate = updates[0]?.created_at;
+
+  const metrics = [
+    { value: units.length || 197, label: "Unidades ativas" },
+    { value: cities.size || 197, label: "Cidades cobertas" },
+    { value: states.size || 26, label: "Estados" },
+    { value: regions.size || 5, label: "Regiões" },
+  ];
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#f7f8fa",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      {/* Top navbar */}
-      <header
-        style={{
-          background: "#ffffff",
-          borderBottom: "1px solid #e5e7eb",
-          padding: "14px 24px",
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-        }}
-      >
-        <div
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 8,
-            background: "#185FA5",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <LayoutGrid style={{ width: 18, height: 18, color: "#ffffff" }} />
+    <div className="min-h-screen bg-home-surface text-foreground">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-avp-blue text-primary-foreground">
+              <LayoutGrid className="h-[18px] w-[18px]" />
+            </div>
+            <span className="text-[15px] font-medium">Grupo AVP</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 text-[12px] text-muted-foreground sm:flex">
+              <span className="h-2 w-2 rounded-full bg-home-green-strong" />
+              Atualizado {formatDateTime(latestUpdate)}
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge">
+                {getInitials(userName)}
+              </div>
+              <span className="hidden text-[13px] font-medium sm:inline">{userName}</span>
+            </div>
+          </div>
         </div>
-        <span style={{ fontSize: 15, fontWeight: 700, color: "#111827", letterSpacing: "-0.01em" }}>
-          Grupo AVP
-        </span>
       </header>
 
-      {/* Main body */}
-      <main
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "48px 24px",
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <p
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "#185FA5",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 10,
-            }}
-          >
-            Painel de controle
+      <main className="mx-auto max-w-6xl px-6 py-8">
+        <section className="mb-6">
+          <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Painel de controle</p>
+          <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}.</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Selecione uma opção para continuar ou confira o resumo abaixo.
           </p>
-          <h1
-            style={{
-              fontSize: 30,
-              fontWeight: 800,
-              color: "#111827",
-              letterSpacing: "-0.02em",
-              marginBottom: 8,
-            }}
-          >
-            {greeting}{userName ? `, ${userName}` : ""}. Seja bem vindo(a)!
-          </h1>
-          <p style={{ fontSize: 14, color: "#6b7280", fontWeight: 500 }}>
-            Selecione uma opção para continuar
-          </p>
-        </div>
+        </section>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: 16,
-            maxWidth: 840,
-            width: "100%",
-          }}
-        >
-          {menuItems.map(({ title, description, icon: Icon, path, iconBg, iconColor }) => (
+        <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {metrics.map((metric) => (
+            <div key={metric.label} className="rounded-[10px] border border-border bg-card px-[14px] py-3">
+              <p className="text-[22px] font-medium leading-tight">{metric.value}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">{metric.label}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="mb-6 grid gap-4 lg:grid-cols-3">
+          {navItems.map(({ title, description, icon: Icon, path, iconClass }) => (
             <button
               key={path}
               type="button"
               onClick={() => navigate(path)}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-start",
-                gap: 16,
-                padding: "20px",
-                borderRadius: 12,
-                border: "1px solid #e5e7eb",
-                background: "#ffffff",
-                cursor: "pointer",
-                transition: "transform 0.2s ease, border-color 0.2s ease",
-                textAlign: "left",
-                width: "100%",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.borderColor = "#185FA5";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.borderColor = "#e5e7eb";
-              }}
+              className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
             >
-              <div
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 12,
-                  background: iconBg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icon style={{ width: 24, height: 24, color: iconColor }} />
+              <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${iconClass}`}>
+                <Icon className="h-5 w-5" />
               </div>
-              <div style={{ width: "100%" }}>
-                <span
-                  style={{
-                    fontSize: 15,
-                    fontWeight: 700,
-                    color: "#111827",
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
-                  {title}
-                </span>
-                <span
-                  style={{
-                    fontSize: 12.5,
-                    color: "#6b7280",
-                    display: "block",
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {description}
-                </span>
-              </div>
-              <ArrowRight
-                style={{
-                  width: 18,
-                  height: 18,
-                  color: "#9ca3af",
-                  marginTop: 4,
-                }}
-              />
+              <h2 className="text-[15px] font-medium">{title}</h2>
+              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">{description}</p>
+              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
             </button>
           ))}
-        </div>
-      </main>
+        </section>
 
-      {/* Footer */}
-      <footer
-        style={{
-          padding: "20px",
-          textAlign: "center",
-          fontSize: 11,
-          color: "#6b7280",
-        }}
-      >
-        Grupo AVP © 2026
-      </footer>
-
-      {/* First-access name dialog */}
-      <Dialog
-        open={showNameDialog}
-        onOpenChange={(open) => {
-          // Prevent closing without entering a name
-          if (!open && !userName) return;
-          setShowNameDialog(open);
-        }}
-      >
-        <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
-          <DialogHeader>
-            <DialogTitle>Seja bem vindo!</DialogTitle>
-            <DialogDescription>
-              Como você gostaria de ser chamado(a)? Esse nome será usado para personalizar sua experiência.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-2">
-            <Input
-              autoFocus
-              maxLength={50}
-              placeholder="Digite seu nome"
-              value={nameInput}
-              onChange={(e) => {
-                setNameInput(e.target.value);
-                if (nameError) setNameError("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSaveName();
-              }}
-            />
-            {nameError && (
-              <p style={{ fontSize: 12, color: "#dc2626", marginTop: 8 }}>{nameError}</p>
-            )}
+        <section className="mb-6 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-[10px] border border-border bg-card p-4">
+            <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Visitados recentemente</p>
+            <div>
+              {(recentUnits.length ? recentUnits : units.slice(0, 5).map((unit) => ({ ...unit, visitedAt: "" }))).map((unit) => (
+                <button
+                  key={`${unit.id}-${unit.cidade}`}
+                  type="button"
+                  onClick={() => navigate(`/unidade/${unit.id}`)}
+                  className="flex w-full items-center justify-between gap-3 border-b border-home-border-light py-2.5 text-left last:border-0 hover:text-avp-blue"
+                >
+                  <span className="text-[13px] font-medium">{unit.cidade}</span>
+                  <span className="rounded bg-home-blue-soft px-2 py-0.5 text-[11px] font-medium text-home-blue-badge">
+                    {unit.estado}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-          <DialogFooter>
-            <Button onClick={handleSaveName}>Continuar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+          <div className="rounded-[10px] border border-border bg-card p-4">
+            <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Últimas atualizações</p>
+            <div>
+              {updates.map((update) => (
+                <div key={update.id} className="flex items-center justify-between gap-3 border-b border-home-border-light py-2.5 last:border-0">
+                  <div>
+                    <p className="text-[13px] font-medium">{update.cidade}</p>
+                    <p className="text-[11px] text-muted-foreground">{formatDateTime(update.created_at)}</p>
+                  </div>
+                  <span className="rounded bg-neutral-badge px-2 py-0.5 text-[11px] font-medium text-neutral-badge-foreground">
+                    {update.campo_alterado}
+                  </span>
+                </div>
+              ))}
+              {!updates.length && (
+                <p className="py-4 text-[13px] text-muted-foreground">Nenhuma atualização recente encontrada.</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <button
+          type="button"
+          onClick={() => navigate("/feedbacks")}
+          className="group flex w-full items-center justify-between rounded-[10px] border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-secondary"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-home-green-soft text-home-green-strong">
+              <MessageSquare className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-[14px] font-medium">Feedbacks e melhorias</h2>
+              <p className="text-[12.5px] text-muted-foreground">Envie sugestões, ideias de novas funções ou elogios</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
+        </button>
+      </main>
     </div>
   );
 };

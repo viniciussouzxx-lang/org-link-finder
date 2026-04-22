@@ -62,6 +62,16 @@
     --course-row-active: 209 72% 94%;
     --neutral-badge: 47 24% 93%;
     --neutral-badge-foreground: 48 3% 36%;
+    --home-surface: 220 23% 97%;
+    --home-border-light: 220 13% 96%;
+    --home-blue-soft: 209 72% 94%;
+    --home-blue-badge: 209 82% 27%;
+    --home-orange-soft: 24 100% 95%;
+    --home-orange-strong: 16 85% 40%;
+    --home-purple-soft: 242 78% 96%;
+    --home-purple-strong: 244 42% 50%;
+    --home-green-soft: 85 46% 91%;
+    --home-green-strong: 93 73% 25%;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 15%;
