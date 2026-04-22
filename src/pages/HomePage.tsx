@@ -204,7 +204,7 @@ const HomePage = () => {
       <main className="mx-auto max-w-6xl px-6 py-8">
         <section className="mb-6">
           <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Painel de controle</p>
-          <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}.</h1>
+          <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}. Seja bem vindo(a)!.</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Selecione uma opção para continuar ou confira o resumo abaixo.
           </p>
