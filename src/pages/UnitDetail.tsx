@@ -17,7 +17,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const HEADER_BG = "#185FA5";
 
@@ -69,6 +69,26 @@ const UnitDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: unit, isLoading, error } = useUnit(id);
+
+  useEffect(() => {
+    if (!unit) return;
+    const key = "avp_recent_units";
+    const entry = {
+      id: unit.id,
+      cidade: unit.cidade,
+      estado: unit.estado,
+      visitedAt: new Date().toISOString(),
+    };
+
+    try {
+      const current = JSON.parse(localStorage.getItem(key) || "[]");
+      const recent = Array.isArray(current) ? current : [];
+      const next = [entry, ...recent.filter((item) => item?.id !== unit.id)].slice(0, 5);
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      localStorage.setItem(key, JSON.stringify([entry]));
+    }
+  }, [unit]);
 
   if (isLoading) {
     return (
