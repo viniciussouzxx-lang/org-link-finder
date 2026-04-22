@@ -32,7 +32,7 @@
     --muted: 0 0% 90%;
     --muted-foreground: 0 0% 45%;
 
-    --accent: 217 91% 50%;
+    --accent: 208 75% 37%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 50%;
@@ -45,13 +45,23 @@
     --radius: 0.5rem;
 
     /* Custom tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(217 91% 50%) 0%, hsl(217 91% 40%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(208 75% 37%) 0%, hsl(208 75% 32%) 100%);
     --gradient-hero: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 98%) 100%);
     --shadow-card: 0 2px 4px -1px hsl(0 0% 0% / 0.1);
     --shadow-card-hover: 0 8px 16px -4px hsl(0 0% 0% / 0.15);
     --whatsapp: 142 70% 45%;
     --avp-orange: 24 95% 53%;
-    --avp-blue: 217 91% 50%;
+    --avp-blue: 208 75% 37%;
+    --header-subtitle: 211 72% 72%;
+    --header-badge: 209 82% 27%;
+    --header-badge-foreground: 211 74% 83%;
+    --course-pill: 24 100% 95%;
+    --course-pill-foreground: 33 85% 28%;
+    --course-row-border: 220 13% 91%;
+    --course-row-hover: 33 100% 96%;
+    --course-row-active: 209 72% 94%;
+    --neutral-badge: 47 24% 93%;
+    --neutral-badge-foreground: 48 3% 36%;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 15%;
