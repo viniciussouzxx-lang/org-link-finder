@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, GraduationCap, Search, Filter } from "lucide-react";
+import { ArrowLeft, ChevronRight, Filter, GraduationCap, Search } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -20,6 +20,22 @@ const CoursesPage = () => {
   const { data: courses = [], isLoading, error } = useCoursesByCidade(decodedCidade);
   const [search, setSearch] = useState("");
   const [turnoFilter, setTurnoFilter] = useState("all");
+
+  const toSentenceCase = (value: string) =>
+    value
+      .toLocaleLowerCase("pt-BR")
+      .replace(/(^|[\s(—-])([\p{L}])/gu, (_, prefix, letter) => `${prefix}${letter.toLocaleUpperCase("pt-BR")}`)
+      .replace(/\b(E|De|Da|Do|Das|Dos)\b/g, (word) => word.toLocaleLowerCase("pt-BR"));
+
+  const formatTurno = (value: string) =>
+    value
+      .split(" ")
+      .map((word, index) =>
+        index > 0 && word.length <= 2 && word === word.toLocaleUpperCase("pt-BR")
+          ? word
+          : toSentenceCase(word)
+      )
+      .join(" ");
 
   const turnos = useMemo(() => {
     const set = new Set<string>();
@@ -48,8 +64,8 @@ const CoursesPage = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-accent text-accent-foreground">
-        <div className="container mx-auto px-4 py-6">
+      <div className="bg-avp-blue text-accent-foreground">
+        <div className="container mx-auto px-4 py-4">
           <Button
             variant="ghost"
             onClick={() => navigate(-1)}
@@ -61,10 +77,10 @@ const CoursesPage = () => {
           <div className="flex items-center gap-3">
             <GraduationCap className="h-8 w-8 text-accent-foreground/70" />
             <div>
-              <h1 className="text-2xl font-bold text-accent-foreground uppercase">
-                Cursos — {decodedCidade}
+              <h1 className="text-[18px] font-medium text-accent-foreground">
+                Cursos — {toSentenceCase(decodedCidade)}
               </h1>
-              <p className="text-accent-foreground/70 text-sm">
+              <p className="text-header-subtitle text-xs">
                 Selecione um curso para ver as disciplinas
               </p>
             </div>
@@ -113,9 +129,10 @@ const CoursesPage = () => {
             <div className="space-y-6">
               {grouped.map(({ turno, cursos }) => (
                 <div key={turno}>
-                  <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                    <span className="inline-block w-2 h-2 rounded-full bg-primary" />
-                    {turno}
+                  <h2 className="mb-3">
+                    <span className="inline-flex rounded-full bg-course-pill px-2.5 py-[3px] text-[11px] font-medium text-course-pill-foreground">
+                      {formatTurno(turno)}
+                    </span>
                   </h2>
                   <div className="space-y-1">
                     {cursos.map((curso) => (
@@ -126,9 +143,10 @@ const CoursesPage = () => {
                             `/unidade/${encodeURIComponent(decodedCidade)}/cursos/${encodeURIComponent(curso)}`
                           )
                         }
-                        className="w-full text-left px-4 py-3 rounded-lg border border-border bg-card hover:bg-accent/10 hover:border-primary/40 transition-colors text-sm font-medium text-foreground"
+                        className="flex w-full items-center justify-between gap-3 rounded-r-lg border border-l-[3px] border-border border-l-course-row-border bg-card px-[14px] py-[11px] text-left text-sm font-medium text-foreground transition-colors hover:border-l-primary hover:bg-course-row-hover active:border-l-avp-blue active:bg-course-row-active focus-visible:border-l-avp-blue focus-visible:bg-course-row-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                       >
-                        {curso}
+                        <span>{toSentenceCase(curso)}</span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                       </button>
                     ))}
                   </div>
