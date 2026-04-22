@@ -22,6 +22,12 @@ type RecentUpdate = {
   created_at: string;
 };
 
+type CityUpdateGroup = {
+  cidade: string;
+  latestDate: string;
+  changes: string[];
+};
+
 const stateRegions: Record<string, string> = {
   AC: "Norte",
   AP: "Norte",
@@ -131,7 +137,7 @@ const HomePage = () => {
         .from("unit_changes")
         .select("id,cidade,campo_alterado,created_at")
         .order("created_at", { ascending: false })
-        .limit(5);
+        .limit(30);
 
       if (error) throw new Error(error.message);
       return data || [];
@@ -142,6 +148,25 @@ const HomePage = () => {
   const cities = new Set(units.map((unit) => unit.cidade).filter(Boolean));
   const regions = new Set([...states].map((state) => stateRegions[state]).filter(Boolean));
   const latestUpdate = updates[0]?.created_at;
+  const updateGroups = updates.reduce<CityUpdateGroup[]>((groups, update) => {
+    const group = groups.find((item) => item.cidade === update.cidade);
+    if (group) {
+      if (!group.changes.includes(update.campo_alterado)) {
+        group.changes.push(update.campo_alterado);
+      }
+      return groups;
+    }
+
+    if (groups.length < 5) {
+      groups.push({
+        cidade: update.cidade,
+        latestDate: update.created_at,
+        changes: [update.campo_alterado],
+      });
+    }
+
+    return groups;
+  }, []);
 
   const metrics = [
     { value: units.length || 197, label: "Unidades ativas" },
@@ -235,18 +260,22 @@ const HomePage = () => {
           <div className="rounded-[10px] border border-border bg-card p-4">
             <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Últimas atualizações</p>
             <div>
-              {updates.map((update) => (
-                <div key={update.id} className="flex items-center justify-between gap-3 border-b border-home-border-light py-2.5 last:border-0">
+              {updateGroups.map((update) => (
+                <div key={update.cidade} className="flex items-start justify-between gap-3 border-b border-home-border-light py-2.5 last:border-0">
                   <div>
                     <p className="text-[13px] font-medium">{update.cidade}</p>
-                    <p className="text-[11px] text-muted-foreground">{formatDateTime(update.created_at)}</p>
+                    <p className="text-[11px] text-muted-foreground">{formatDateTime(update.latestDate)}</p>
                   </div>
-                  <span className="rounded bg-neutral-badge px-2 py-0.5 text-[11px] font-medium text-neutral-badge-foreground">
-                    {update.campo_alterado}
-                  </span>
+                  <div className="flex max-w-[60%] flex-wrap justify-end gap-1.5">
+                    {update.changes.map((change) => (
+                      <span key={change} className="rounded bg-neutral-badge px-2 py-0.5 text-[11px] font-medium text-neutral-badge-foreground">
+                        {change}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               ))}
-              {!updates.length && (
+              {!updateGroups.length && (
                 <p className="py-4 text-[13px] text-muted-foreground">Nenhuma atualização recente encontrada.</p>
               )}
             </div>
