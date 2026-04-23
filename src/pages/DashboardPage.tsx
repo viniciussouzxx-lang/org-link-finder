@@ -10,6 +10,8 @@ import { DashboardMetricCards } from "@/components/dashboard/DashboardMetricCard
 import { DashboardBarChart } from "@/components/dashboard/DashboardBarChart";
 import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
 import { DashboardExportButtons } from "@/components/dashboard/DashboardExportButtons";
+import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
+import { useAuth } from "@/hooks/useAuth";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
@@ -50,6 +52,7 @@ export const COLOR_CITY1 = "#185FA5";
 export const COLOR_CITY2 = "#f97316";
 
 const MODO_OPTIONS = ["Todos", "AVP", "UNIGRANDE"] as const;
+const NAME_STORAGE_PREFIX = "avp_user_name_";
 
 type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 
@@ -91,6 +94,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const { email } = useAuth();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
@@ -197,6 +201,10 @@ const DashboardPage = () => {
   };
 
   const comparing = !!cidade2 && filtered2.length > 0;
+  const userName = useMemo(() => {
+    if (!email) return "Vinicius";
+    return localStorage.getItem(NAME_STORAGE_PREFIX + email.toLowerCase().trim())?.trim() || "Vinicius";
+  }, [email]);
 
   // --- TIPO SELECTION SCREEN ---
   if (!tipo) {
@@ -362,7 +370,11 @@ const DashboardPage = () => {
               filtered2={comparing ? filtered2 : undefined}
               byTurno2={comparing ? byTurno2 : undefined}
               total2={comparing ? total2 : undefined}
+              filters={filters}
+              userName={userName}
+              tipo={tipo}
             />
+            <DashboardPdfReport cidade={cidade1} byTurno={byTurno1} total={total1} filters={filters} userName={userName} tipo={tipo} />
           </div>
         )}
 
