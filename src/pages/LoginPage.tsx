@@ -1,3 +1,4 @@
+```typescript
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -5,13 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Building2, Lock, Eye, EyeOff, Mail, Loader2 } from "lucide-react";
 import { z } from "zod";
 
-const ALLOWED_DOMAINS = ["grupoavp.com.br", "grupoavp.com", "unigrande.com.br"];
-
 const loginSchema = z.object({
-  email: z.string().trim().email({ message: "E-mail inválido" }).refine(
-    (email) => ALLOWED_DOMAINS.some((d) => email.toLowerCase().endsWith(`@${d}`)),
-    { message: "E-mail inválido" }
-  ),
+  email: z.string().trim().email({ message: "E-mail inválido" }),
   password: z.string().min(1, { message: "Senha é obrigatória" }),
 });
 
@@ -27,7 +23,6 @@ export const LoginPage = () => {
     e.preventDefault();
     setError("");
 
-    // Validate input
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
       setError(result.error.errors[0].message);
@@ -147,3 +142,4 @@ export const LoginPage = () => {
     </div>
   );
 };
+```;
