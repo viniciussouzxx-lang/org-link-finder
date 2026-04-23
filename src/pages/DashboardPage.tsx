@@ -265,7 +265,7 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
-      <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
+      <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <BarChart3 className="h-5 w-5" />
           <div>
@@ -309,9 +309,9 @@ const DashboardPage = () => {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-5 space-y-4">
+      <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
         {/* City selectors + modo toggles */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
           <div>
             <DashboardCitySelect
               label="Cidade Principal"
@@ -345,7 +345,7 @@ const DashboardPage = () => {
 
         {/* Filters */}
         {cidade1 && (
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap print:hidden">
             <div className="flex-1 min-w-0">
               <DashboardFilters
                 options={filterOptions}
@@ -376,7 +376,7 @@ const DashboardPage = () => {
         ) : filtered1.length === 0 ? (
           <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Nenhum dado encontrado.</div>
         ) : comparing ? (
-          <div className="space-y-4">
+          <div className="dashboard-print-results dashboard-print-compare space-y-4">
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardTotalCard cidade={cidade2!} total={total2} color={COLOR_CITY2} />
@@ -395,7 +395,7 @@ const DashboardPage = () => {
             </div>
           </div>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: "260px 1fr" }}>
+          <div className="dashboard-print-results dashboard-print-single grid gap-4" style={{ gridTemplateColumns: "260px 1fr" }}>
             <div className="space-y-4">
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
