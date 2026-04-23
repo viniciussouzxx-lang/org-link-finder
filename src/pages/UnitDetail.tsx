@@ -120,7 +120,7 @@ const UnitDetail = () => {
           <h1 className="text-2xl font-medium text-foreground mb-4">
             Unidade não encontrada
           </h1>
-          <Button onClick={() => navigate("/")}>
+          <Button onClick={() => navigate("/pesquisa")}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Voltar para lista
           </Button>
@@ -139,7 +139,7 @@ const UnitDetail = () => {
           <div className="flex items-center justify-between mb-5">
             <Button
               variant="ghost"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/pesquisa")}
               className="text-white hover:bg-white/10 hover:text-white -ml-3"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
