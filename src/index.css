@@ -186,11 +186,20 @@
   }
 }
 
+@media screen {
+  #pdf-report {
+    display: none;
+  }
+}
+
 @media print {
   @page {
-    size: landscape;
-    margin: 6mm;
+    size: A4 portrait;
+    margin: 0;
   }
+  body * { visibility: hidden; }
+  #pdf-report, #pdf-report * { visibility: visible; }
+  #pdf-report { position: absolute; top: 0; left: 0; width: 210mm; display: block; }
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
