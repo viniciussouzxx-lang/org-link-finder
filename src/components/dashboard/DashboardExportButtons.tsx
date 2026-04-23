@@ -1,10 +1,9 @@
 import { FileDown, Printer, FileText } from "lucide-react";
 import { DashboardRecord } from "@/hooks/useDashboardData";
 import { TurnoAgg } from "@/pages/DashboardPage";
+import { generateDashboardPdf } from "@/components/dashboard/DashboardPdfReport";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 
 interface Props {
   cidade: string;
@@ -15,109 +14,21 @@ interface Props {
   filtered2?: DashboardRecord[];
   byTurno2?: TurnoAgg[];
   total2?: number;
+  filters?: Record<string, string[]>;
+  userName?: string;
+  tipo?: string | null;
 }
 
 export const DashboardExportButtons = ({
   cidade, filtered, byTurno, total,
   cidade2, filtered2, byTurno2, total2,
+  filters, userName, tipo,
 }: Props) => {
 
   const comparing = !!cidade2 && !!filtered2 && !!byTurno2 && total2 !== undefined;
 
-  const addCityPDF = (
-    doc: jsPDF,
-    cidadeLabel: string,
-    byTurnoData: TurnoAgg[],
-    totalVal: number,
-    filteredData: DashboardRecord[],
-    startY: number,
-  ) => {
-    doc.setFontSize(14);
-    doc.setFont("helvetica", "bold");
-    doc.text(cidadeLabel, 14, startY);
-
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-    doc.text("Resumo por Turno", 14, startY + 10);
-
-    autoTable(doc, {
-      startY: startY + 14,
-      head: [["Turno", "Total Enturmados", "% do Total"]],
-      body: [
-        ...byTurnoData.map((t) => [
-          t.turno,
-          String(t.total),
-          totalVal > 0 ? `${Math.round((t.total / totalVal) * 100)}%` : "0%",
-        ]),
-        ["TOTAL", String(totalVal), "100%"],
-      ],
-      styles: { fontSize: 9 },
-      headStyles: { fillColor: [37, 99, 235] },
-      margin: { left: 14, right: 14 },
-      didParseCell: (data) => {
-        if (data.row.index === byTurnoData.length && data.section === "body") {
-          data.cell.styles.fontStyle = "bold";
-        }
-      },
-    });
-
-    const afterTurno = (doc as any).lastAutoTable?.finalY ?? startY + 60;
-    const detailY = afterTurno + 10;
-
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-    doc.text("Dados Detalhados", 14, detailY);
-
-    autoTable(doc, {
-      startY: detailY + 4,
-      head: [["Cidade", "IES", "Curso", "Turno", "Semestre", "Modalidade", "Enturmado", "Confirmado", "Pendente"]],
-      body: filteredData.map((r) => [
-        r.cidade, r.ies, r.curso, r.turno, String(r.semestre),
-        r.modalidade ?? "", String(r.enturmado), String(r.confirmado), String(r.pendente),
-      ]),
-      styles: { fontSize: 7 },
-      headStyles: { fillColor: [37, 99, 235] },
-      margin: { left: 14, right: 14 },
-    });
-
-    return (doc as any).lastAutoTable?.finalY ?? detailY + 40;
-  };
-
   const handlePDF = () => {
-    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-    const pageW = doc.internal.pageSize.getWidth();
-    const now = new Date().toLocaleString("pt-BR");
-
-    const title = comparing
-      ? `Relatório Comparativo — ${cidade} × ${cidade2}`
-      : `Dashboard Acadêmico — ${cidade}`;
-
-    doc.setFontSize(16);
-    doc.setFont("helvetica", "bold");
-    doc.text(title, 14, 18);
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    doc.text(`Gerado em: ${now}`, 14, 24);
-
-    addCityPDF(doc, cidade, byTurno, total, filtered, 34);
-
-    if (comparing) {
-      doc.addPage();
-      addCityPDF(doc, cidade2!, byTurno2!, total2!, filtered2!, 18);
-    }
-
-    const totalPages = doc.getNumberOfPages();
-    for (let i = 1; i <= totalPages; i++) {
-      doc.setPage(i);
-      doc.setFontSize(8);
-      doc.setFont("helvetica", "normal");
-      doc.text(`Página ${i} de ${totalPages}`, pageW - 14, doc.internal.pageSize.getHeight() - 8, { align: "right" });
-    }
-
-    const filename = comparing
-      ? `relatorio_${cidade.replace(/\s+/g, "_")}_vs_${cidade2!.replace(/\s+/g, "_")}.pdf`
-      : `relatorio_${cidade.replace(/\s+/g, "_")}.pdf`;
-    doc.save(filename);
+    generateDashboardPdf({ cidade, byTurno, total, filters, userName, tipo });
   };
 
   const handlePrint = () => {
