@@ -186,11 +186,92 @@
   }
 }
 
+@media screen {
+  #pdf-report {
+    display: none;
+  }
+}
+
+#pdf-report {
+  background: #ffffff;
+  color: #374151;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#pdf-report .pdf-report-header {
+  height: 24mm;
+  background: #185FA5;
+  color: #ffffff;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 0 12mm;
+}
+
+#pdf-report .pdf-report-brand,
+#pdf-report .pdf-report-city {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+#pdf-report .pdf-report-logo {
+  width: 10mm;
+  height: 10mm;
+  background: #ffffff;
+  display: inline-block;
+}
+
+#pdf-report .pdf-report-title {
+  color: #B5D4F4;
+  font-size: 14px;
+  text-align: center;
+}
+
+#pdf-report .pdf-report-city {
+  justify-content: flex-end;
+  font-size: 12px;
+}
+
+#pdf-report .pdf-report-city span {
+  background: #0F4D85;
+  color: #B5D4F4;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 9px;
+}
+
+#pdf-report .pdf-report-accent {
+  height: 3px;
+  background: #F97316;
+}
+
+#pdf-report .pdf-report-meta {
+  background: #F9FAFB;
+  color: #6B7280;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12mm;
+  font-size: 12px;
+}
+
+#pdf-report .pdf-report-chart {
+  width: 186mm;
+  margin: 16px 12mm;
+  border-top: 1px solid #E5E7EB;
+}
+
 @media print {
   @page {
-    size: landscape;
-    margin: 6mm;
+    size: A4 portrait;
+    margin: 0;
   }
+  body * { visibility: hidden; }
+  #pdf-report, #pdf-report * { visibility: visible; }
+  #pdf-report { position: absolute; top: 0; left: 0; width: 210mm; display: block; }
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
