@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const allowedDomains = ["grupoavp.com.br", "unigrande.com.br"];
+    const allowedDomains = ["grupoavp.com.br", "grupoavp.com", "unigrande.com.br"];
     const emailLower = email.toLowerCase().trim();
     if (!allowedDomains.some(d => emailLower.endsWith(`@${d}`))) {
       return new Response(
