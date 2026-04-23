@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -36,24 +37,78 @@ const getGreeting = () => {
 };
 
 const getStoredName = (email: string | null) => {
-  if (!email) return "Vinicius";
+  if (!email) return null;
   const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
-  return localStorage.getItem(key)?.trim() || "Vinicius";
+  return localStorage.getItem(key)?.trim() || null;
+};
+
+const saveName = (email: string | null, name: string) => {
+  if (!email) return;
+  const key = NAME_STORAGE_PREFIX + email.toLowerCase().trim();
+  localStorage.setItem(key, name.trim());
 };
 
 const getInitials = (name: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  const initials = parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : `${parts[0]?.[0] || "V"}N`;
+  const initials = parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : `${parts[0]?.[0] || "V"}`;
   return initials.toUpperCase();
 };
 
 const HomePage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
-  const userName = getStoredName(email);
+  const [userName, setUserName] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [nameInput, setNameInput] = useState("");
+
+  useEffect(() => {
+    const stored = getStoredName(email);
+    if (stored) {
+      setUserName(stored);
+    } else {
+      setShowModal(true);
+    }
+  }, [email]);
+
+  const handleSaveName = () => {
+    const trimmed = nameInput.trim();
+    if (!trimmed) return;
+    saveName(email, trimmed);
+    setUserName(trimmed);
+    setShowModal(false);
+  };
+
+  const displayName = userName || "...";
 
   return (
     <div className="min-h-screen bg-home-surface text-foreground">
+      {/* Modal de boas-vindas */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-card border border-border p-6 shadow-xl">
+            <h2 className="text-lg font-semibold mb-1">Bem-vindo(a)!</h2>
+            <p className="text-sm text-muted-foreground mb-4">Como podemos te chamar?</p>
+            <input
+              type="text"
+              placeholder="Seu nome"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSaveName()}
+              className="w-full h-11 rounded-lg border border-border bg-background px-3 text-sm mb-4 outline-none focus:ring-2 focus:ring-avp-blue"
+              autoFocus
+            />
+            <button
+              type="button"
+              onClick={handleSaveName}
+              disabled={!nameInput.trim()}
+              className="w-full h-11 rounded-lg bg-avp-blue text-white text-sm font-semibold disabled:opacity-50"
+            >
+              Continuar
+            </button>
+          </div>
+        </div>
+      )}
+
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-3">
@@ -66,9 +121,9 @@ const HomePage = () => {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge">
-                {getInitials(userName)}
+                {getInitials(displayName)}
               </div>
-              <span className="hidden text-[13px] font-medium sm:inline">{userName}</span>
+              <span className="hidden text-[13px] font-medium sm:inline">{displayName}</span>
             </div>
           </div>
         </div>
@@ -78,7 +133,9 @@ const HomePage = () => {
         <section className="mb-6">
           <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Painel de controle</p>
           <div>
-            <h1 className="text-[22px] font-medium">{getGreeting()}, {userName}. Seja bem vindo(a)!.</h1>
+            <h1 className="text-[22px] font-medium">
+              {getGreeting()}, {displayName}. Seja bem vindo(a)!.
+            </h1>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Selecione uma opção para continuar ou confira o resumo abaixo.
