@@ -1,4 +1,3 @@
-```typescript
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -30,7 +29,7 @@ export const LoginPage = () => {
     }
 
     setIsSubmitting(true);
-    
+
     try {
       const { error: signInError } = await signIn(email, password);
       if (signInError) {
@@ -47,31 +46,21 @@ export const LoginPage = () => {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-xl border border-border overflow-hidden">
-          {/* Header */}
           <div className="gradient-primary p-8 text-center">
             <div className="inline-flex p-4 rounded-2xl bg-primary-foreground/20 mb-4">
               <Building2 className="h-10 w-10 text-primary-foreground" />
             </div>
-            <h1 className="text-2xl font-bold text-primary-foreground mb-2">
-              Grupo AVP
-            </h1>
-            <p className="text-primary-foreground/80 text-sm">
-              Sistema de Pesquisa de Unidades
-            </p>
+            <h1 className="text-2xl font-bold text-primary-foreground mb-2">Grupo AVP</h1>
+            <p className="text-primary-foreground/80 text-sm">Sistema de Pesquisa de Unidades</p>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
             <div className="text-center mb-6">
               <div className="inline-flex p-3 rounded-full bg-muted mb-3">
                 <Lock className="h-6 w-6 text-muted-foreground" />
               </div>
-              <h2 className="text-lg font-semibold text-foreground">
-                Acesso Restrito
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Entre com seu email e a senha de acesso
-              </p>
+              <h2 className="text-lg font-semibold text-foreground">Acesso Restrito</h2>
+              <p className="text-sm text-muted-foreground mt-1">Entre com seu email e a senha de acesso</p>
             </div>
 
             <div className="space-y-4">
@@ -87,7 +76,7 @@ export const LoginPage = () => {
                   disabled={isSubmitting}
                 />
               </div>
-              
+
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
@@ -105,17 +94,11 @@ export const LoginPage = () => {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   disabled={isSubmitting}
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
 
-              {error && (
-                <p className="text-sm text-destructive text-center">{error}</p>
-              )}
+              {error && <p className="text-sm text-destructive text-center">{error}</p>}
             </div>
 
             <Button
@@ -142,4 +125,3 @@ export const LoginPage = () => {
     </div>
   );
 };
-```;
