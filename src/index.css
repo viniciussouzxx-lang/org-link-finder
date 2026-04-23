@@ -189,15 +189,42 @@
 @media print {
   @page {
     size: landscape;
+    margin: 6mm;
   }
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    background: white !important;
+  }
+  #root {
+    width: 100% !important;
   }
   .print\:hidden {
     display: none !important;
   }
   header {
     position: static !important;
+  }
+  .dashboard-print-page {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: scale(0.82);
+    transform-origin: top left;
+  }
+  .dashboard-print-results {
+    gap: 8px !important;
+  }
+  .dashboard-print-single {
+    grid-template-columns: 220px 1fr !important;
+  }
+  .dashboard-print-compare {
+    display: grid !important;
+    gap: 8px !important;
+  }
+  .dashboard-print-results > div,
+  .dashboard-print-results .space-y-4 {
+    gap: 8px !important;
   }
 }
