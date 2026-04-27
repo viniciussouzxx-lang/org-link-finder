@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Construction, Loader2, Shield, Globe, UserCog, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Construction, Loader2, Shield, Globe, UserCog, Plus, Trash2, Building2, BarChart3 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { ImportSection } from "@/components/admin/ImportSection";
 
 interface DomainRow { id: string; domain: string }
 interface AdminRow { id: string; email: string }
@@ -167,6 +168,25 @@ const AdminPage = () => {
             {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Salvando...</> : "Salvar Configuração"}
           </Button>
         </section>
+
+        {/* Import: Units */}
+        <ImportSection
+          title="Importar Pesquisa de Unidades"
+          description="Substitui a base de unidades com os dados da planilha. Alterações detectadas geram notificações automaticamente."
+          functionName="import-units"
+          icon={<Building2 className="h-5 w-5 text-primary" />}
+          expectedColumns="codigo; cidade; estado; endereco; aluguel; coordenador_nome; coordenador_telefone; coordenador_email; gerente_nome; gerente_telefone; gerente_email; universidade; responsavel_calendario; responsavel_rh; responsavel_cap"
+        />
+
+        {/* Import: Dashboard */}
+        <ImportSection
+          title="Importar Dashboard Acadêmico"
+          description="Atualiza os dados de matrículas usados no dashboard."
+          functionName="import-dashboard"
+          showAppendOption
+          icon={<BarChart3 className="h-5 w-5 text-primary" />}
+          expectedColumns="cidade; unidade; turno; ies; curso; semestre; modalidade; enturmado; confirmado; pendente"
+        />
 
         {/* Allowed Domains */}
         <section className="rounded-lg border bg-card p-6 space-y-4">
