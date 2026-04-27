@@ -23,17 +23,42 @@ const readFileAsText = (file: File): Promise<string> =>
     reader.readAsText(file, "utf-8");
   });
 
-// Minimal XLSX/XLS reader using SheetJS via CDN dynamic import
+const escapeCell = (val: unknown, delimiter: string): string => {
+  if (val === null || val === undefined) return "";
+  let s = String(val);
+  if (s.includes(delimiter) || s.includes('"') || s.includes("\n")) {
+    s = `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+};
+
 const readSpreadsheet = async (file: File, delimiter: string): Promise<string> => {
   const ext = file.name.toLowerCase().split(".").pop();
   if (ext === "csv" || ext === "txt") return readFileAsText(file);
 
-  const XLSX = await import(/* @vite-ignore */ "https://esm.sh/xlsx@0.18.5");
-  const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: "array" });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const csv = XLSX.utils.sheet_to_csv(ws, { FS: delimiter });
-  return csv;
+  const ExcelJS = (await import("exceljs")).default;
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await file.arrayBuffer());
+  const ws = wb.worksheets[0];
+  if (!ws) return "";
+  const lines: string[] = [];
+  ws.eachRow({ includeEmpty: false }, (row) => {
+    const values = row.values as unknown[];
+    // ExcelJS row.values is 1-indexed (index 0 is empty)
+    const cells: string[] = [];
+    for (let i = 1; i < values.length; i++) {
+      const v = values[i];
+      if (v && typeof v === "object" && "text" in (v as object)) {
+        cells.push(escapeCell((v as { text: string }).text, delimiter));
+      } else if (v && typeof v === "object" && "result" in (v as object)) {
+        cells.push(escapeCell((v as { result: unknown }).result, delimiter));
+      } else {
+        cells.push(escapeCell(v, delimiter));
+      }
+    }
+    lines.push(cells.join(delimiter));
+  });
+  return lines.join("\n");
 };
 
 export const ImportSection = ({
