@@ -12,7 +12,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = "avp_auth_token";
 const EMAIL_KEY = "avp_auth_email";
-const ACCESS_PASSWORD = "GrupoAVP2026";
+// Password is validated server-side via the validate-access edge function (ACCESS_PASSWORD secret)
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [email, setEmail] = useState<string | null>(null);
