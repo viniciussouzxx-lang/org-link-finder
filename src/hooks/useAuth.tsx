@@ -30,10 +30,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signIn = useCallback(async (inputEmail: string, password: string) => {
-    if (password !== ACCESS_PASSWORD) {
-      return { error: "Senha incorreta" };
-    }
-
+    // Password validation happens server-side via validate-access
     // Call edge function to issue a signed token (HMAC) compatible with verifyAdminToken
     try {
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/validate-access`;
