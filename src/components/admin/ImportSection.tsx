@@ -23,13 +23,10 @@ const readFileAsText = (file: File): Promise<string> =>
     reader.readAsText(file, "utf-8");
   });
 
-const escapeCell = (val: unknown, delimiter: string): string => {
+const sanitizeCell = (val: unknown, delimiter: string): string => {
   if (val === null || val === undefined) return "";
-  let s = String(val);
-  if (s.includes(delimiter) || s.includes('"') || s.includes("\n")) {
-    s = `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
+  // Backend uses simple split(delimiter), so strip newlines and replace delimiter inside cells
+  return String(val).replace(/[\r\n]+/g, " ").split(delimiter).join(" ").trim();
 };
 
 const readSpreadsheet = async (file: File, delimiter: string): Promise<string> => {
