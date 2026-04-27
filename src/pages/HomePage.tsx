@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useAdmin } from "@/hooks/useAdmin";
 
 const NAME_STORAGE_PREFIX = "avp_user_name_";
 
