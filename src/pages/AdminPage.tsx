@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Construction, Loader2, Shield, Globe, UserCog, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Construction, Loader2, Shield, Globe, UserCog, Plus, Trash2, Building2, BarChart3 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { ImportSection } from "@/components/admin/ImportSection";
 
 interface DomainRow { id: string; domain: string }
 interface AdminRow { id: string; email: string }
