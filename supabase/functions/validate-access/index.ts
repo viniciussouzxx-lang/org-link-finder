@@ -65,6 +65,25 @@ Deno.serve(async (req) => {
     }
 
     const emailLower = email.toLowerCase().trim();
+    const emailDomain = emailLower.split("@")[1] ?? "";
+
+    const supabaseDomainCheck = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    const { data: domainRecord } = await supabaseDomainCheck
+      .from("allowed_domains")
+      .select("domain")
+      .eq("domain", emailDomain)
+      .maybeSingle();
+
+    if (!domainRecord) {
+      return new Response(
+        JSON.stringify({ error: "Domínio de e-mail não autorizado" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const ACCESS_PASSWORD = Deno.env.get("ACCESS_PASSWORD");
     if (!ACCESS_PASSWORD) {

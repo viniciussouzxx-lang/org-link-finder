@@ -62,6 +62,24 @@ export type Database = {
         }
         Relationships: []
       }
+      allowed_domains: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           id: string
