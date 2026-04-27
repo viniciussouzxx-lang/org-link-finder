@@ -46,11 +46,11 @@ const readSpreadsheet = async (file: File, delimiter: string): Promise<string> =
     for (let i = 1; i < values.length; i++) {
       const v = values[i];
       if (v && typeof v === "object" && "text" in (v as object)) {
-        cells.push(escapeCell((v as { text: string }).text, delimiter));
+        cells.push(sanitizeCell((v as { text: string }).text, delimiter));
       } else if (v && typeof v === "object" && "result" in (v as object)) {
-        cells.push(escapeCell((v as { result: unknown }).result, delimiter));
+        cells.push(sanitizeCell((v as { result: unknown }).result, delimiter));
       } else {
-        cells.push(escapeCell(v, delimiter));
+        cells.push(sanitizeCell(v, delimiter));
       }
     }
     lines.push(cells.join(delimiter));
