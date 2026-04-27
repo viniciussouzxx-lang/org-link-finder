@@ -34,12 +34,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return { error: "Senha incorreta" };
     }
 
-    const token = btoa(`${inputEmail}:${Date.now()}`);
-    localStorage.setItem(STORAGE_KEY, token);
-    localStorage.setItem(EMAIL_KEY, inputEmail);
-    setEmail(inputEmail);
-    setIsAuthenticated(true);
-    return { error: null };
+    // Call edge function to issue a signed token (HMAC) compatible with verifyAdminToken
+    try {
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/validate-access`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({ email: inputEmail, password }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.token) {
+        return { error: data?.error ?? "Falha ao autenticar" };
+      }
+      localStorage.setItem(STORAGE_KEY, data.token);
+      localStorage.setItem(EMAIL_KEY, inputEmail);
+      setEmail(inputEmail);
+      setIsAuthenticated(true);
+      return { error: null };
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : "Erro de rede" };
+    }
   }, []);
 
   const signOut = useCallback(() => {
