@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useAdmin } from "@/hooks/useAdmin";
 
 const NAME_STORAGE_PREFIX = "avp_user_name_";
 
@@ -57,6 +58,7 @@ const getInitials = (name: string) => {
 const HomePage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
+  const { isAdmin } = useAdmin();
   const [userName, setUserName] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
@@ -158,6 +160,23 @@ const HomePage = () => {
               <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
             </button>
           ))}
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => navigate("/admin")}
+              className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+            >
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong">
+                <Shield className="h-5 w-5" />
+              </div>
+              <h2 className="text-[15px] font-medium">Painel Administrativo</h2>
+              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+                Gerencie domínios, administradores, manutenção e importações
+              </p>
+              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+            </button>
+          )}
         </section>
 
         <button
