@@ -1,4 +1,5 @@
 import type { TurnoAgg } from "@/pages/DashboardPage";
+import { getTurnoColor } from "@/lib/turnoColors";
 
 interface Props {
   byTurno: TurnoAgg[];
@@ -12,9 +13,6 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
   // Keep the order provided by parent (custom ranking order), don't re-sort by total
   const sorted = byTurno;
   const max = Math.max(...byTurno.map((t) => t.total), 1);
-
-  const AVP_COLOR = "#185FA5";
-  const UNIGRANDE_COLOR = "#7CB9E8";
 
   return (
     <div
@@ -40,7 +38,7 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {sorted.map((t, i) => {
           const pct = (t.total / max) * 100;
-          const barColor = t.ies === "UNIGRANDE" ? UNIGRANDE_COLOR : AVP_COLOR;
+          const barColor = getTurnoColor(t.turno);
           return (
             <div key={t.turno} style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span

@@ -1,4 +1,5 @@
 import type { TurnoAgg } from "@/pages/DashboardPage";
+import { getTurnoColor } from "@/lib/turnoColors";
 
 interface Props {
   byTurno: TurnoAgg[];
@@ -21,10 +22,7 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
   const chartH = 220;
   const logMax = Math.log10(max + 1);
 
-  const AVP_COLOR = "#185FA5";
-  const UNIGRANDE_COLOR = "#7CB9E8";
-
-  const getBarColor = (t: TurnoAgg) => (t.ies === "UNIGRANDE" ? UNIGRANDE_COLOR : AVP_COLOR);
+  const getBarColor = (t: TurnoAgg) => getTurnoColor(t.turno);
 
   return (
     <div
