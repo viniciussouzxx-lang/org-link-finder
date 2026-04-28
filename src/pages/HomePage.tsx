@@ -140,7 +140,7 @@ const HomePage = () => {
             </h1>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Selecione uma opção para continuar ou confira o resumo abaixo.
+            Selecione uma opção para continuar.
           </p>
         </section>
 
