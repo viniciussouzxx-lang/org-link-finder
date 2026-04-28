@@ -17,18 +17,14 @@ const TURNO_ABBREV: Record<string, string> = {
 export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props) => {
   if (byTurno.length === 0) return null;
 
-  const sorted = [...byTurno].sort((a, b) => b.total - a.total);
-  const max = sorted[0]?.total || 1;
+  const max = Math.max(...byTurno.map((t) => t.total), 1);
   const chartH = 220;
   const logMax = Math.log10(max + 1);
-  const rankMap = new Map(sorted.map((t, i) => [t.turno, i]));
 
-  const lightColor = color + "66";
+  const AVP_COLOR = "#185FA5";
+  const UNIGRANDE_COLOR = "#7CB9E8";
 
-  const getBarColor = (turno: string, rank: number) => {
-    if (turno === "FLEX") return "#22c55e";
-    return rank < 3 ? color : lightColor;
-  };
+  const getBarColor = (t: TurnoAgg) => (t.ies === "UNIGRANDE" ? UNIGRANDE_COLOR : AVP_COLOR);
 
   return (
     <div
@@ -49,7 +45,6 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
       <div style={{ position: "relative", height: chartH + 40, display: "flex", alignItems: "flex-end", gap: 4, paddingBottom: 30 }}>
         {byTurno.map((t) => {
           const logH = t.total > 0 ? (Math.log10(t.total + 1) / logMax) * chartH : 0;
-          const rank = rankMap.get(t.turno) ?? 99;
           const abbrev = TURNO_ABBREV[t.turno] || t.turno.substring(0, 3);
           return (
             <div
@@ -62,7 +57,7 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
               <div
                 style={{
                   width: "70%", maxWidth: 40, height: Math.max(logH, 2),
-                  borderRadius: "4px 4px 0 0", background: getBarColor(t.turno, rank),
+                  borderRadius: "4px 4px 0 0", background: getBarColor(t),
                   transition: "height 0.4s ease",
                 }}
               />

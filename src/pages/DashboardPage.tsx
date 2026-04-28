@@ -31,18 +31,41 @@ function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>
 export interface TurnoAgg {
   turno: string;
   total: number;
+  ies?: "AVP" | "UNIGRANDE";
 }
 
+// Custom ranking order requested by user
+export const RANKING_ORDER = [
+  "MANHÃ", "MANHÃ M1", "MANHÃ M2", "MANHÃ M3",
+  "TARDE", "TARDE T1", "TARDE T2",
+  "NOITE", "NOITE N1", "NOITE N2", "NOITE N3",
+  "NOITE AB", "NOITE CD", "NOITE EF",
+  "FLEX", "EAD", "SEMIPRESENCIAL",
+];
+
+// Turnos exclusive to each IES (by name pattern)
+const AVP_TURNOS = new Set(["MANHÃ M1", "MANHÃ M2", "MANHÃ M3", "NOITE N1", "NOITE N2", "NOITE N3", "TARDE T1", "TARDE T2"]);
+const UNIGRANDE_TURNOS = new Set(["NOITE AB", "NOITE CD", "NOITE EF", "TARDE", "FLEX", "SEMIPRESENCIAL"]);
+
 function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
-  const map: Record<string, number> = {};
+  const map: Record<string, { total: number; avp: number; uni: number }> = {};
   data.forEach((r) => {
-    map[r.turno] = (map[r.turno] || 0) + r.enturmado;
+    if (!map[r.turno]) map[r.turno] = { total: 0, avp: 0, uni: 0 };
+    map[r.turno].total += r.enturmado;
+    if (r.ies === "AVP") map[r.turno].avp += r.enturmado;
+    else if (r.ies === "UNIGRANDE") map[r.turno].uni += r.enturmado;
   });
   return Object.entries(map)
-    .map(([turno, total]) => ({ turno, total }))
+    .map(([turno, v]): TurnoAgg => {
+      let ies: "AVP" | "UNIGRANDE" | undefined;
+      if (AVP_TURNOS.has(turno)) ies = "AVP";
+      else if (UNIGRANDE_TURNOS.has(turno)) ies = "UNIGRANDE";
+      else ies = v.avp >= v.uni ? "AVP" : "UNIGRANDE";
+      return { turno, total: v.total, ies };
+    })
     .sort((a, b) => {
-      const ia = TURNO_ORDER.indexOf(a.turno);
-      const ib = TURNO_ORDER.indexOf(b.turno);
+      const ia = RANKING_ORDER.indexOf(a.turno);
+      const ib = RANKING_ORDER.indexOf(b.turno);
       return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
     })
     .filter((t) => t.total > 0);
