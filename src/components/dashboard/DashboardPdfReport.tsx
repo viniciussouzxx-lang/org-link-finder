@@ -216,7 +216,8 @@ export const generateDashboardPdf = ({ cidade, byTurno, total, filters, userName
     setText(doc, TEXT);
     doc.text(formatNumber(item.total), x + barW / 2, chartY - barH - 2, { align: "center" });
     setText(doc, MUTED);
-    doc.text(item.turno, x + barW / 2, chartY + 5, { align: "center", angle: 35 });
+    doc.setFontSize(5);
+    doc.text(item.turno, x + barW / 2, chartY + 4, { align: "center" });
   });
 
   setDraw(doc, BORDER);
