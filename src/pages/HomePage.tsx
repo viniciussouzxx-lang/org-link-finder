@@ -136,7 +136,7 @@ const HomePage = () => {
           <p className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Painel de controle</p>
           <div>
             <h1 className="text-[22px] font-medium">
-              {getGreeting()}, {displayName}. Seja bem vindo(a)!.
+              {getGreeting()}, {displayName}. Seja bem vindo(a)!
             </h1>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
