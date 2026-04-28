@@ -14,9 +14,6 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
   const sorted = byTurno;
   const max = Math.max(...byTurno.map((t) => t.total), 1);
 
-  const AVP_COLOR = "#185FA5";
-  const UNIGRANDE_COLOR = "#7CB9E8";
-
   return (
     <div
       style={{
