@@ -9,11 +9,12 @@ interface Props {
 export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) => {
   if (byTurno.length === 0) return null;
 
-  const sorted = [...byTurno].sort((a, b) => b.total - a.total);
-  const max = sorted[0]?.total || 1;
+  // Keep the order provided by parent (custom ranking order), don't re-sort by total
+  const sorted = byTurno;
+  const max = Math.max(...byTurno.map((t) => t.total), 1);
 
-  // Derive lighter variant
-  const lightColor = color + "55";
+  const AVP_COLOR = "#185FA5";
+  const UNIGRANDE_COLOR = "#7CB9E8";
 
   return (
     <div
