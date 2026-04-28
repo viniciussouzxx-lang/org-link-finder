@@ -18,7 +18,7 @@ export const TURNO_GROUP_COLOR: Record<string, string> = {
   "NOITE CD": "#85C1E9",
   "NOITE EF": "#85C1E9",
   // Virtuais / outros
-  "FLEX": "#22c55e",
+  "FLEX": "#6D28D9",
   "EAD": "#8b5cf6",
   "SEMIPRESENCIAL": "#a78bfa",
 };
