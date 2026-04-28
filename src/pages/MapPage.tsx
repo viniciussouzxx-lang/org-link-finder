@@ -351,6 +351,9 @@ const MapPage = () => {
         )}
       </section>
 
+      {/* CALCULAR TRAJETO */}
+      <RouteCalculatorPanel units={units} />
+
       {/* Active region detail */}
       {activeRegionStats && activeRegion !== "all" && (
         <section className="space-y-2 animate-fade-in">
