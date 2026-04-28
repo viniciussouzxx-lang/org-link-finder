@@ -1,4 +1,5 @@
 import type { TurnoAgg } from "@/pages/DashboardPage";
+import { getTurnoColor } from "@/lib/turnoColors";
 
 interface Props {
   byTurno: TurnoAgg[];
