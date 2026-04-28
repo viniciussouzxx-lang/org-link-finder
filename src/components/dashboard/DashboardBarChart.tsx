@@ -45,7 +45,6 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
       <div style={{ position: "relative", height: chartH + 40, display: "flex", alignItems: "flex-end", gap: 4, paddingBottom: 30 }}>
         {byTurno.map((t) => {
           const logH = t.total > 0 ? (Math.log10(t.total + 1) / logMax) * chartH : 0;
-          const rank = rankMap.get(t.turno) ?? 99;
           const abbrev = TURNO_ABBREV[t.turno] || t.turno.substring(0, 3);
           return (
             <div
@@ -58,7 +57,7 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
               <div
                 style={{
                   width: "70%", maxWidth: 40, height: Math.max(logH, 2),
-                  borderRadius: "4px 4px 0 0", background: getBarColor(t.turno, rank),
+                  borderRadius: "4px 4px 0 0", background: getBarColor(t),
                   transition: "height 0.4s ease",
                 }}
               />
