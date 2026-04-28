@@ -40,6 +40,7 @@ import {
   getStateCoordinates,
   BRAZIL_GEO_URL,
 } from "@/data/brazilMapData";
+import { RouteCalculatorPanel } from "@/components/map/RouteCalculatorPanel";
 
 const HEADER_BG = "#185FA5";
 const ACTIVE_PILL_TEXT = "#E6F1FB";
@@ -349,6 +350,9 @@ const MapPage = () => {
           </div>
         )}
       </section>
+
+      {/* CALCULAR TRAJETO */}
+      <RouteCalculatorPanel units={units} />
 
       {/* Active region detail */}
       {activeRegionStats && activeRegion !== "all" && (
