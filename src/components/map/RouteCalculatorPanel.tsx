@@ -1,14 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Truck, X, Route as RouteIcon, Clock, MapPin, Loader2, AlertTriangle } from "lucide-react";
+import {
+  ChevronDown,
+  Truck,
+  X,
+  Route as RouteIcon,
+  Clock,
+  MapPin,
+  Loader2,
+  AlertTriangle,
+  Ship,
+  Shuffle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cityCoordinates } from "@/data/brazilMapData";
 import type { Unit } from "@/hooks/useUnits";
+import {
+  calculateSmartRoute,
+  type RouteResult,
+  type RouteSegment,
+} from "@/utils/routeEngine";
 
 const PRIMARY = "#185FA5";
+const RIVER_COLOR = "#0EA5E9";
+const STRAIGHT_COLOR = "#dc2626";
 const SIDEBAR_CARD_BG = "#F1EFE8";
-const ORS_API_KEY = import.meta.env.VITE_ORS_API_KEY as string | undefined;
 
-// Load Leaflet CSS + JS once from CDN
+// --- Leaflet loader ---
 let leafletPromise: Promise<any> | null = null;
 function loadLeaflet(): Promise<any> {
   if (typeof window === "undefined") return Promise.reject("no window");
@@ -41,107 +58,44 @@ function loadLeaflet(): Promise<any> {
   return leafletPromise;
 }
 
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.round((seconds % 3600) / 60);
-  if (h <= 0) return `${m}min`;
-  return `${h}h ${m.toString().padStart(2, "0")}min`;
+// --- formatters ---
+function formatDurationMinutes(min: number): string {
+  if (!min || min <= 0) return "—";
+  const totalMin = Math.round(min);
+  const days = Math.floor(totalMin / (60 * 24));
+  const hours = Math.floor((totalMin % (60 * 24)) / 60);
+  const minutes = totalMin % 60;
+  const parts: string[] = [];
+  if (days) parts.push(`${days}d`);
+  if (hours) parts.push(`${hours}h`);
+  if (!days && minutes) parts.push(`${minutes}min`);
+  return parts.join(" ") || `${totalMin}min`;
 }
 
-function formatDistance(meters: number): string {
-  const km = meters / 1000;
+function formatKm(km: number): string {
   return `${km.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} km`;
 }
 
-function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.asin(Math.sqrt(a)) * 1000;
-}
-
-function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeoutMs);
-  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(id));
-}
-
-interface RouteResult {
-  coords: [number, number][]; // [lat, lng]
-  distance: number; // meters
-  duration: number; // seconds
-  isStraightLine: boolean;
-}
-
-async function tryOSRM(o: { lat: number; lng: number }, d: { lat: number; lng: number }): Promise<RouteResult | null> {
-  const endpoints = [
-    `https://router.project-osrm.org/route/v1/driving/${o.lng},${o.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`,
-    `https://routing.openstreetmap.de/routed-car/route/v1/driving/${o.lng},${o.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`,
-  ];
-  for (const url of endpoints) {
-    try {
-      const res = await fetchWithTimeout(url, {}, 8000);
-      const data = await res.json();
-      if (data.code === "Ok" && data.routes?.length) {
-        const route = data.routes[0];
-        const coords: [number, number][] = route.geometry.coordinates.map(
-          (c: [number, number]) => [c[1], c[0]]
-        );
-        return {
-          coords,
-          distance: route.distance,
-          duration: route.duration,
-          isStraightLine: false,
-        };
-      }
-    } catch {
-      // try next endpoint
-    }
+function routeTypeLabel(type: RouteResult["type"]): {
+  icon: string;
+  label: string;
+} {
+  switch (type) {
+    case "road":
+      return { icon: "🚛", label: "Rodoviária" };
+    case "river":
+      return { icon: "⛵", label: "Fluvial" };
+    case "hybrid":
+      return { icon: "🔀", label: "Híbrida (Rodovia + Balsa)" };
+    default:
+      return { icon: "📍", label: "Linha reta" };
   }
-  return null;
 }
 
-async function tryORS(o: { lat: number; lng: number }, d: { lat: number; lng: number }): Promise<RouteResult | null> {
-  if (!ORS_API_KEY) return null;
-  try {
-    const res = await fetchWithTimeout(
-      "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson",
-      {
-        method: "POST",
-        headers: {
-          Authorization: ORS_API_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          coordinates: [
-            [o.lng, o.lat],
-            [d.lng, d.lat],
-          ],
-        }),
-      },
-      10000
-    );
-    const data = await res.json();
-    const feature = data?.features?.[0];
-    if (!feature) return null;
-    const coords: [number, number][] = feature.geometry.coordinates.map(
-      (c: [number, number]) => [c[1], c[0]]
-    );
-    const summary = feature.properties?.summary;
-    return {
-      coords,
-      distance: summary?.distance ?? 0,
-      duration: summary?.duration ?? 0,
-      isStraightLine: false,
-    };
-  } catch {
-    return null;
-  }
+function segmentColor(seg: RouteSegment): string {
+  if (seg.type === "road") return PRIMARY;
+  if (seg.type === "river") return RIVER_COLOR;
+  return STRAIGHT_COLOR;
 }
 
 interface Props {
@@ -163,12 +117,10 @@ export function RouteCalculatorPanel({ units }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [routeInfo, setRouteInfo] = useState<{
-    distance: number;
-    duration: number;
+  const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
+  const [routeMeta, setRouteMeta] = useState<{
     originCity: string;
     destCity: string;
-    isStraightLine: boolean;
   } | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -219,43 +171,21 @@ export function RouteCalculatorPanel({ units }: Props) {
 
     setLoading(true);
     let result: RouteResult | null = null;
-    let timedOut = false;
-
     try {
-      result = await tryOSRM(o, d);
-      if (!result) result = await tryORS(o, d);
-    } catch (e: any) {
-      if (e?.name === "AbortError") timedOut = true;
+      result = await calculateSmartRoute(o.city, d.city);
+    } catch {
+      result = null;
     }
 
-    if (!result) {
-      // Straight-line fallback
-      const dist = haversineMeters(o.lat, o.lng, d.lat, d.lng);
-      result = {
-        coords: [
-          [o.lat, o.lng],
-          [d.lat, d.lng],
-        ],
-        distance: dist,
-        duration: 0,
-        isStraightLine: true,
-      };
-      if (timedOut) {
-        setError("Tempo de resposta excedido. Tente novamente.");
-      } else {
-        setWarning(
-          `Rota rodoviária indisponível entre essas cidades. Exibindo linha reta: ${formatDistance(dist)}.`
-        );
-      }
+    if (!result || !result.segments.length) {
+      setError("Não foi possível calcular a rota entre essas cidades.");
+      setLoading(false);
+      return;
     }
 
-    setRouteInfo({
-      distance: result.distance,
-      duration: result.duration,
-      originCity: o.city,
-      destCity: d.city,
-      isStraightLine: result.isStraightLine,
-    });
+    if (result.warning) setWarning(result.warning);
+    setRouteResult(result);
+    setRouteMeta({ originCity: o.city, destCity: d.city });
     setPanelOpen(true);
 
     setTimeout(async () => {
@@ -272,12 +202,21 @@ export function RouteCalculatorPanel({ units }: Props) {
         layersRef.current.forEach((l) => mapRef.current.removeLayer(l));
         layersRef.current = [];
 
-        const polyline = L.polyline(result!.coords, {
-          color: result!.isStraightLine ? "#dc2626" : PRIMARY,
-          weight: 4,
-          dashArray: result!.isStraightLine ? "8, 8" : undefined,
-        }).addTo(mapRef.current);
-        layersRef.current.push(polyline);
+        const allLatLng: [number, number][] = [];
+        for (const seg of result!.segments) {
+          // pathCoords are [lng, lat] -> Leaflet wants [lat, lng]
+          const latLng: [number, number][] = seg.pathCoords.map((c) => [
+            c[1],
+            c[0],
+          ]);
+          allLatLng.push(...latLng);
+          const polyline = L.polyline(latLng, {
+            color: segmentColor(seg),
+            weight: 4,
+            dashArray: seg.type === "straight" ? "8, 8" : undefined,
+          }).addTo(mapRef.current);
+          layersRef.current.push(polyline);
+        }
 
         const greenIcon = L.divIcon({
           className: "",
@@ -300,7 +239,10 @@ export function RouteCalculatorPanel({ units }: Props) {
           .bindTooltip(d.city, { permanent: false, direction: "top" });
         layersRef.current.push(originMarker, destMarker);
 
-        mapRef.current.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+        if (allLatLng.length) {
+          const bounds = L.latLngBounds(allLatLng);
+          mapRef.current.fitBounds(bounds, { padding: [40, 40] });
+        }
         mapRef.current.invalidateSize();
       } catch {
         // ignore map errors
@@ -310,9 +252,7 @@ export function RouteCalculatorPanel({ units }: Props) {
     }, 100);
   };
 
-  const handleClose = () => {
-    setPanelOpen(false);
-  };
+  const handleClose = () => setPanelOpen(false);
 
   useEffect(() => {
     return () => {
@@ -322,6 +262,8 @@ export function RouteCalculatorPanel({ units }: Props) {
       }
     };
   }, []);
+
+  const typeInfo = routeResult ? routeTypeLabel(routeResult.type) : null;
 
   return (
     <>
@@ -417,8 +359,8 @@ export function RouteCalculatorPanel({ units }: Props) {
           style={{ borderBottom: "1px solid #E5E7EB" }}
         >
           <span className="text-[14px] font-medium text-foreground">
-            {routeInfo
-              ? `Trajeto — ${routeInfo.originCity} → ${routeInfo.destCity}`
+            {routeMeta
+              ? `Trajeto — ${routeMeta.originCity} → ${routeMeta.destCity}`
               : "Trajeto"}
           </span>
           <button
@@ -445,41 +387,96 @@ export function RouteCalculatorPanel({ units }: Props) {
           </div>
         )}
 
-        {routeInfo && (
-          <div className="px-4 py-3 grid grid-cols-3 gap-2">
+        {routeResult && typeInfo && (
+          <div className="px-4 py-3 space-y-3">
+            {/* Route type pill */}
             <div
-              className="p-2 bg-white"
-              style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+              className="px-3 py-2 flex items-center gap-2 text-[13px] font-medium"
+              style={{
+                backgroundColor: "#F3F4F6",
+                border: "1px solid #E5E7EB",
+                borderRadius: 8,
+              }}
             >
-              <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-                <RouteIcon className="h-3 w-3" /> Distância
+              <span className="text-base leading-none">{typeInfo.icon}</span>
+              <span>{typeInfo.label}</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div
+                className="p-2 bg-white"
+                style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+              >
+                <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <RouteIcon className="h-3 w-3" /> Distância total
+                </div>
+                <div className="text-[13px] font-medium">
+                  {formatKm(routeResult.totalDistanceKm)}
+                </div>
               </div>
-              <div className="text-[13px] font-medium">
-                {formatDistance(routeInfo.distance)}
+              <div
+                className="p-2 bg-white"
+                style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+              >
+                <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <Clock className="h-3 w-3" /> Tempo estimado
+                </div>
+                <div className="text-[13px] font-medium">
+                  {formatDurationMinutes(routeResult.totalDurationMinutes)}
+                </div>
               </div>
             </div>
-            <div
-              className="p-2 bg-white"
-              style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
-            >
-              <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-                <Clock className="h-3 w-3" /> Tempo
+
+            {routeResult.segments.length > 1 && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Trechos
+                </div>
+                <ul className="space-y-1.5">
+                  {routeResult.segments.map((seg, idx) => {
+                    const segIcon =
+                      seg.type === "road"
+                        ? "🚛"
+                        : seg.type === "river"
+                        ? "⛵"
+                        : "📍";
+                    const segLabel =
+                      seg.type === "road"
+                        ? "Rodoviário"
+                        : seg.type === "river"
+                        ? `Fluvial${seg.river ? ` (${seg.river})` : ""}`
+                        : "Linha reta";
+                    return (
+                      <li
+                        key={idx}
+                        className="p-2 bg-white"
+                        style={{
+                          border: "1px solid #E5E7EB",
+                          borderRadius: 8,
+                        }}
+                      >
+                        <div className="flex items-center justify-between text-[12px]">
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <span className="text-base leading-none">
+                              {segIcon}
+                            </span>
+                            {segLabel}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {formatKm(seg.distanceKm)} ·{" "}
+                            {formatDurationMinutes(seg.durationMinutes)}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-muted-foreground flex items-center gap-1">
+                          <MapPin className="h-3 w-3" />
+                          {seg.fromCity} → {seg.toCity}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-              <div className="text-[13px] font-medium">
-                {routeInfo.isStraightLine ? "—" : formatDuration(routeInfo.duration)}
-              </div>
-            </div>
-            <div
-              className="p-2 bg-white"
-              style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
-            >
-              <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> Tipo
-              </div>
-              <div className="text-[13px] font-medium">
-                {routeInfo.isStraightLine ? "Linha reta" : "Rota rodoviária"}
-              </div>
-            </div>
+            )}
           </div>
         )}
 
