@@ -21,7 +21,7 @@ import {
 } from "@/utils/routeEngine";
 
 const PRIMARY = "#185FA5";
-const RIVER_COLOR = "#0EA5E9";
+const RIVER_COLOR = "#0891b2";
 const STRAIGHT_COLOR = "#dc2626";
 const SIDEBAR_CARD_BG = "#F1EFE8";
 
@@ -213,7 +213,12 @@ export function RouteCalculatorPanel({ units }: Props) {
           const polyline = L.polyline(latLng, {
             color: segmentColor(seg),
             weight: 4,
-            dashArray: seg.type === "straight" ? "8, 8" : undefined,
+            dashArray:
+              seg.type === "river"
+                ? "10 6"
+                : seg.type === "straight"
+                ? "8, 8"
+                : undefined,
           }).addTo(mapRef.current);
           layersRef.current.push(polyline);
         }
