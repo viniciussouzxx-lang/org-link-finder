@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Truck, X, Route as RouteIcon, Clock, MapPin } from "lucide-react";
+import { ChevronDown, Truck, X, Route as RouteIcon, Clock, MapPin, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cityCoordinates } from "@/data/brazilMapData";
 import type { Unit } from "@/hooks/useUnits";
 
 const PRIMARY = "#185FA5";
 const SIDEBAR_CARD_BG = "#F1EFE8";
+const ORS_API_KEY = import.meta.env.VITE_ORS_API_KEY as string | undefined;
 
 // Load Leaflet CSS + JS once from CDN
 let leafletPromise: Promise<any> | null = null;
@@ -52,6 +53,97 @@ function formatDistance(meters: number): string {
   return `${km.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} km`;
 }
 
+function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.asin(Math.sqrt(a)) * 1000;
+}
+
+function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(id));
+}
+
+interface RouteResult {
+  coords: [number, number][]; // [lat, lng]
+  distance: number; // meters
+  duration: number; // seconds
+  isStraightLine: boolean;
+}
+
+async function tryOSRM(o: { lat: number; lng: number }, d: { lat: number; lng: number }): Promise<RouteResult | null> {
+  const endpoints = [
+    `https://router.project-osrm.org/route/v1/driving/${o.lng},${o.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`,
+    `https://routing.openstreetmap.de/routed-car/route/v1/driving/${o.lng},${o.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`,
+  ];
+  for (const url of endpoints) {
+    try {
+      const res = await fetchWithTimeout(url, {}, 8000);
+      const data = await res.json();
+      if (data.code === "Ok" && data.routes?.length) {
+        const route = data.routes[0];
+        const coords: [number, number][] = route.geometry.coordinates.map(
+          (c: [number, number]) => [c[1], c[0]]
+        );
+        return {
+          coords,
+          distance: route.distance,
+          duration: route.duration,
+          isStraightLine: false,
+        };
+      }
+    } catch {
+      // try next endpoint
+    }
+  }
+  return null;
+}
+
+async function tryORS(o: { lat: number; lng: number }, d: { lat: number; lng: number }): Promise<RouteResult | null> {
+  if (!ORS_API_KEY) return null;
+  try {
+    const res = await fetchWithTimeout(
+      "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson",
+      {
+        method: "POST",
+        headers: {
+          Authorization: ORS_API_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          coordinates: [
+            [o.lng, o.lat],
+            [d.lng, d.lat],
+          ],
+        }),
+      },
+      10000
+    );
+    const data = await res.json();
+    const feature = data?.features?.[0];
+    if (!feature) return null;
+    const coords: [number, number][] = feature.geometry.coordinates.map(
+      (c: [number, number]) => [c[1], c[0]]
+    );
+    const summary = feature.properties?.summary;
+    return {
+      coords,
+      distance: summary?.distance ?? 0,
+      duration: summary?.duration ?? 0,
+      isStraightLine: false,
+    };
+  } catch {
+    return null;
+  }
+}
+
 interface Props {
   units: Unit[];
 }
@@ -69,19 +161,20 @@ export function RouteCalculatorPanel({ units }: Props) {
   const [destination, setDestination] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [routeInfo, setRouteInfo] = useState<{
     distance: number;
     duration: number;
     originCity: string;
     destCity: string;
+    isStraightLine: boolean;
   } | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<any>(null);
   const layersRef = useRef<any[]>([]);
 
-  // Build sorted unique city list from units that have coordinates
   const cityOptions = useMemo<CityOption[]>(() => {
     const seen = new Map<string, CityOption>();
     units.forEach((u) => {
@@ -104,12 +197,17 @@ export function RouteCalculatorPanel({ units }: Props) {
 
   const handleCalculate = async () => {
     setError(null);
+    setWarning(null);
     if (!origin || !destination) {
       setError("Selecione origem e destino");
       return;
     }
     if (origin === destination) {
-      setError("Selecione cidades diferentes");
+      setError("Selecione cidades diferentes.");
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setError("Sem conexão. Verifique sua internet.");
       return;
     }
     const o = cityOptions.find((c) => `${c.city}-${c.estado}` === origin);
@@ -120,26 +218,48 @@ export function RouteCalculatorPanel({ units }: Props) {
     }
 
     setLoading(true);
-    try {
-      const url = `https://router.project-osrm.org/route/v1/driving/${o.lng},${o.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data.routes || !data.routes.length) {
-        setError("Não foi possível calcular a rota entre essas cidades");
-        setLoading(false);
-        return;
-      }
-      const route = data.routes[0];
-      setRouteInfo({
-        distance: route.distance,
-        duration: route.duration,
-        originCity: o.city,
-        destCity: d.city,
-      });
-      setPanelOpen(true);
+    let result: RouteResult | null = null;
+    let timedOut = false;
 
-      // Wait for panel + map container
-      setTimeout(async () => {
+    try {
+      result = await tryOSRM(o, d);
+      if (!result) result = await tryORS(o, d);
+    } catch (e: any) {
+      if (e?.name === "AbortError") timedOut = true;
+    }
+
+    if (!result) {
+      // Straight-line fallback
+      const dist = haversineMeters(o.lat, o.lng, d.lat, d.lng);
+      result = {
+        coords: [
+          [o.lat, o.lng],
+          [d.lat, d.lng],
+        ],
+        distance: dist,
+        duration: 0,
+        isStraightLine: true,
+      };
+      if (timedOut) {
+        setError("Tempo de resposta excedido. Tente novamente.");
+      } else {
+        setWarning(
+          `Rota rodoviária indisponível entre essas cidades. Exibindo linha reta: ${formatDistance(dist)}.`
+        );
+      }
+    }
+
+    setRouteInfo({
+      distance: result.distance,
+      duration: result.duration,
+      originCity: o.city,
+      destCity: d.city,
+      isStraightLine: result.isStraightLine,
+    });
+    setPanelOpen(true);
+
+    setTimeout(async () => {
+      try {
         const L = await loadLeaflet();
         if (!mapContainerRef.current) return;
         if (!mapRef.current) {
@@ -149,16 +269,14 @@ export function RouteCalculatorPanel({ units }: Props) {
             maxZoom: 19,
           }).addTo(mapRef.current);
         }
-        // Clear previous layers
         layersRef.current.forEach((l) => mapRef.current.removeLayer(l));
         layersRef.current = [];
 
-        const coords: [number, number][] = route.geometry.coordinates.map(
-          (c: [number, number]) => [c[1], c[0]]
-        );
-        const polyline = L.polyline(coords, { color: PRIMARY, weight: 4 }).addTo(
-          mapRef.current
-        );
+        const polyline = L.polyline(result!.coords, {
+          color: result!.isStraightLine ? "#dc2626" : PRIMARY,
+          weight: 4,
+          dashArray: result!.isStraightLine ? "8, 8" : undefined,
+        }).addTo(mapRef.current);
         layersRef.current.push(polyline);
 
         const greenIcon = L.divIcon({
@@ -184,12 +302,12 @@ export function RouteCalculatorPanel({ units }: Props) {
 
         mapRef.current.fitBounds(polyline.getBounds(), { padding: [40, 40] });
         mapRef.current.invalidateSize();
-      }, 100);
-    } catch (e) {
-      setError("Não foi possível calcular a rota entre essas cidades");
-    } finally {
-      setLoading(false);
-    }
+      } catch {
+        // ignore map errors
+      } finally {
+        setLoading(false);
+      }
+    }, 100);
   };
 
   const handleClose = () => {
@@ -267,10 +385,17 @@ export function RouteCalculatorPanel({ units }: Props) {
             <Button
               onClick={handleCalculate}
               disabled={loading}
-              className="w-full h-9 text-xs text-white hover:opacity-90"
+              className="w-full h-9 text-xs text-white hover:opacity-90 disabled:opacity-70"
               style={{ backgroundColor: PRIMARY, borderRadius: 8 }}
             >
-              {loading ? "Calculando…" : "Calcular rota"}
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Calculando…
+                </span>
+              ) : (
+                "Calcular rota"
+              )}
             </Button>
           </div>
         )}
@@ -305,6 +430,21 @@ export function RouteCalculatorPanel({ units }: Props) {
           </button>
         </div>
 
+        {warning && (
+          <div
+            className="mx-4 mt-3 px-3 py-2 flex items-start gap-2 text-[12px]"
+            style={{
+              backgroundColor: "#FEF3C7",
+              border: "1px solid #FCD34D",
+              borderRadius: 8,
+              color: "#92400E",
+            }}
+          >
+            <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            <span>{warning}</span>
+          </div>
+        )}
+
         {routeInfo && (
           <div className="px-4 py-3 grid grid-cols-3 gap-2">
             <div
@@ -326,7 +466,7 @@ export function RouteCalculatorPanel({ units }: Props) {
                 <Clock className="h-3 w-3" /> Tempo
               </div>
               <div className="text-[13px] font-medium">
-                {formatDuration(routeInfo.duration)}
+                {routeInfo.isStraightLine ? "—" : formatDuration(routeInfo.duration)}
               </div>
             </div>
             <div
@@ -336,7 +476,9 @@ export function RouteCalculatorPanel({ units }: Props) {
               <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                 <MapPin className="h-3 w-3" /> Tipo
               </div>
-              <div className="text-[13px] font-medium">Rota rodoviária</div>
+              <div className="text-[13px] font-medium">
+                {routeInfo.isStraightLine ? "Linha reta" : "Rota rodoviária"}
+              </div>
             </div>
           </div>
         )}
