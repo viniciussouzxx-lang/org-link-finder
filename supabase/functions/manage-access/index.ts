@@ -14,6 +14,7 @@ Deno.serve(async (req) => {
 
   try {
     const { error: authError } = await verifyAdminToken(req.headers.get("Authorization"));
+
     if (authError) {
       return new Response(JSON.stringify({ error: authError }), {
         status: 403,
@@ -38,7 +39,6 @@ Deno.serve(async (req) => {
     const cleaned = value.toLowerCase().trim();
 
     if (type === "domain") {
-      // Basic domain validation
       if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleaned)) {
         return new Response(JSON.stringify({ error: "Domínio inválido" }), {
           status: 400,
@@ -59,10 +59,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+    const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
     const table = type === "domain" ? "allowed_domains" : "admin_emails";
     const column = type === "domain" ? "domain" : "email";
