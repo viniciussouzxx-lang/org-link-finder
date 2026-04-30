@@ -7,6 +7,7 @@ import {
   RIVER_SEGMENTS,
   findDirectRiverSegment,
   findNearestRiverHub,
+  findTwoHopRiverRoute,
   hasRoadAccess,
   isRiverHubCity,
   isRiverOnlyCity,
