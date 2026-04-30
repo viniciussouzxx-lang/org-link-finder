@@ -7,6 +7,7 @@ import {
   RIVER_SEGMENTS,
   findDirectRiverSegment,
   findNearestRiverHub,
+  findTwoHopRiverRoute,
   hasRoadAccess,
   isRiverHubCity,
   isRiverOnlyCity,
@@ -83,41 +84,38 @@ function getCityCoords(city: string): [number, number] | null {
 
 async function tryOSRMRoad(
   from: [number, number],
-  to: [number, number]
+  to: [number, number],
+  endpoint: string
 ): Promise<{
   pathCoords: [number, number][];
   distanceKm: number;
   durationMinutes: number;
 } | null> {
-  const endpoints = [
-    `https://router.project-osrm.org/route/v1/driving/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson`,
-    `https://routing.openstreetmap.de/routed-car/route/v1/driving/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson`,
-  ];
-  for (const url of endpoints) {
-    try {
-      const res = await fetchWithTimeout(url, {}, 8000);
-      const data = await res.json();
-      if (data.code === "Ok" && data.routes?.length) {
-        const route = data.routes[0];
-        const pathCoords: [number, number][] = route.geometry.coordinates.map(
-          (c: [number, number]) => [c[0], c[1]]
-        );
-        return {
-          pathCoords,
-          distanceKm: route.distance / 1000,
-          durationMinutes: route.duration / 60,
-        };
-      }
-    } catch {
-      // try next
+  const url = `${endpoint}/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson`;
+  try {
+    const res = await fetchWithTimeout(url, {}, 10000);
+    const data = await res.json();
+    if (data.code === "Ok" && data.routes?.length) {
+      const route = data.routes[0];
+      const pathCoords: [number, number][] = route.geometry.coordinates.map(
+        (c: [number, number]) => [c[0], c[1]]
+      );
+      return {
+        pathCoords,
+        distanceKm: route.distance / 1000,
+        durationMinutes: route.duration / 60,
+      };
     }
+  } catch {
+    // ignore
   }
   return null;
 }
 
 async function tryORSRoad(
   from: [number, number],
-  to: [number, number]
+  to: [number, number],
+  profile: "driving-hgv" | "driving-car"
 ): Promise<{
   pathCoords: [number, number][];
   distanceKm: number;
@@ -126,7 +124,7 @@ async function tryORSRoad(
   if (!ORS_API_KEY) return null;
   try {
     const res = await fetchWithTimeout(
-      "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson",
+      `https://api.openrouteservice.org/v2/directions/${profile}/geojson`,
       {
         method: "POST",
         headers: {
@@ -164,9 +162,33 @@ async function calculateRoadSegment(
   const to = getCityCoords(toCity);
   if (!from || !to) return null;
 
-  let r = await tryOSRMRoad(from, to);
-  if (!r) r = await tryORSRoad(from, to);
-  if (!r) return null;
+  // Cascade: OSRM public -> OSRM alt -> ORS HGV -> ORS car -> Haversine estimate
+  let r =
+    (await tryOSRMRoad(from, to, "https://router.project-osrm.org/route/v1/driving")) ||
+    (await tryOSRMRoad(
+      from,
+      to,
+      "https://routing.openstreetmap.de/routed-car/route/v1/driving"
+    )) ||
+    (await tryORSRoad(from, to, "driving-hgv")) ||
+    (await tryORSRoad(from, to, "driving-car"));
+
+  if (!r) {
+    // Final fallback: estimated road via Haversine * 1.4 tortuosity factor
+    const straightKm = haversineKm(from[1], from[0], to[1], to[0]);
+    const distanceKm = straightKm * 1.4;
+    return {
+      type: "road",
+      fromCity,
+      toCity,
+      fromCoords: from,
+      toCoords: to,
+      pathCoords: [from, to],
+      distanceKm,
+      durationMinutes: (distanceKm / ROAD_AVG_SPEED_KMH) * 60,
+      isStraightLine: true,
+    };
+  }
 
   return {
     type: "road",
@@ -280,6 +302,18 @@ export async function calculateSmartRoute(
     return {
       type: "river",
       segments: [seg],
+      ...sum,
+    };
+  }
+
+  // 2b) Two-hop river route via an intermediate node
+  const twoHop = findTwoHopRiverRoute(originCity, destCity);
+  if (twoHop) {
+    const segs = buildRiverChain(twoHop, originCity);
+    const sum = summarize(segs);
+    return {
+      type: "river",
+      segments: segs,
       ...sum,
     };
   }
