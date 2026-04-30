@@ -318,7 +318,7 @@ export async function calculateSmartRoute(
     };
   }
 
-
+  // 3) Hybrid (road + river) — when one or both endpoints are river-only
   // Try: origin road -> hub -> river -> dest, OR origin river -> hub -> road -> dest.
   const hybridCandidates: RouteSegment[][] = [];
 
