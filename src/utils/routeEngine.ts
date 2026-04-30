@@ -306,7 +306,19 @@ export async function calculateSmartRoute(
     };
   }
 
-  // 3) Hybrid (road + river) — when one or both endpoints are river-only
+  // 2b) Two-hop river route via an intermediate node
+  const twoHop = findTwoHopRiverRoute(originCity, destCity);
+  if (twoHop) {
+    const segs = buildRiverChain(twoHop, originCity);
+    const sum = summarize(segs);
+    return {
+      type: "river",
+      segments: segs,
+      ...sum,
+    };
+  }
+
+
   // Try: origin road -> hub -> river -> dest, OR origin river -> hub -> road -> dest.
   const hybridCandidates: RouteSegment[][] = [];
 
