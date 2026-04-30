@@ -796,3 +796,37 @@ export function findNearestRiverHub(city: string): {
   }
   return null;
 }
+
+/**
+ * Find a 2-hop river route between two cities via an intermediate node.
+ * Returns the chain of segments (already orientable from `cityA`) with the
+ * smallest total distance, or null if none exists.
+ */
+export function findTwoHopRiverRoute(
+  cityA: string,
+  cityB: string
+): RiverSegment[] | null {
+  const firstHops = RIVER_SEGMENTS.filter(
+    (s) => s.fromCity === cityA || s.toCity === cityA
+  );
+
+  let best: { segs: RiverSegment[]; dist: number } | null = null;
+
+  for (const s1 of firstHops) {
+    const mid = s1.fromCity === cityA ? s1.toCity : s1.fromCity;
+    if (mid === cityB) continue;
+    const s2 = RIVER_SEGMENTS.find(
+      (s) =>
+        s.id !== s1.id &&
+        ((s.fromCity === mid && s.toCity === cityB) ||
+          (s.toCity === mid && s.fromCity === cityB))
+    );
+    if (!s2) continue;
+    const dist = s1.distanceKm + s2.distanceKm;
+    if (!best || dist < best.dist) {
+      best = { segs: [s1, s2], dist };
+    }
+  }
+
+  return best?.segs ?? null;
+}
