@@ -674,7 +674,6 @@ export const RIVER_ONLY_CITIES: string[] = [
   "Tefé",
   "Coari",
   "Maués",
-  "Borba",
   "Manicoré",
   "Barcelos",
   "São Gabriel da Cachoeira",
@@ -682,6 +681,12 @@ export const RIVER_ONLY_CITIES: string[] = [
   "Benjamin Constant",
   "Jacareacanga",
   "Porto de Moz",
+  "Beruri",
+  "Tapauá",
+  "Lábrea",
+  "Novo Aripuanã",
+  "Apuí",
+  "Humaitá",
 ];
 
 // Cities that are reachable BOTH by river AND by road (river hubs).
@@ -696,7 +701,7 @@ export const RIVER_HUB_CITIES: string[] = [
   "Altamira",
   "Tucuruí",
   "Cruzeiro do Sul",
-  "Humaitá",
+  "Borba",
 ];
 
 export function isRiverOnlyCity(city: string): boolean {
