@@ -392,6 +392,136 @@ export const RIVER_SEGMENTS: RiverSegment[] = [
     ]
   ),
 
+  // Additional Madeira direct shortcuts
+  seg(
+    "madeira-manaus-borba",
+    "Rio Madeira",
+    "Manaus",
+    "Borba",
+    [-60.02, -3.10],
+    [-59.59, -4.39],
+    190,
+    [
+      [-59.80, -3.50],
+      [-59.70, -3.90],
+      [-59.62, -4.20],
+    ]
+  ),
+  seg(
+    "madeira-borba-manicore",
+    "Rio Madeira",
+    "Borba",
+    "Manicoré",
+    [-59.59, -4.39],
+    [-61.30, -5.81],
+    250,
+    [
+      [-59.80, -4.70],
+      [-60.20, -5.10],
+      [-60.70, -5.50],
+      [-61.00, -5.70],
+    ]
+  ),
+  seg(
+    "madeira-manaus-manicore",
+    "Rio Madeira",
+    "Manaus",
+    "Manicoré",
+    [-60.02, -3.10],
+    [-61.30, -5.81],
+    440,
+    [
+      [-59.80, -3.50],
+      [-59.70, -3.90],
+      [-59.62, -4.20],
+      [-59.59, -4.39],
+      [-59.80, -4.70],
+      [-60.20, -5.10],
+      [-60.70, -5.50],
+      [-61.00, -5.70],
+    ]
+  ),
+  seg(
+    "madeira-manicore-humaita",
+    "Rio Madeira",
+    "Manicoré",
+    "Humaitá",
+    [-61.30, -5.81],
+    [-63.02, -7.51],
+    280,
+    [
+      [-61.60, -6.10],
+      [-61.90, -6.50],
+      [-62.30, -6.90],
+      [-62.70, -7.20],
+      [-62.90, -7.40],
+    ]
+  ),
+
+  // === Rio Purus (extended) ===
+  seg(
+    "purus-manaus-beruri",
+    "Rio Purus",
+    "Manaus",
+    "Beruri",
+    [-60.02, -3.10],
+    [-61.52, -3.90],
+    180,
+    [
+      [-60.50, -3.40],
+      [-61.00, -3.65],
+      [-61.30, -3.80],
+    ]
+  ),
+  seg(
+    "purus-beruri-tapaua",
+    "Rio Purus",
+    "Beruri",
+    "Tapauá",
+    [-61.52, -3.90],
+    [-63.18, -5.63],
+    280,
+    [
+      [-61.90, -4.30],
+      [-62.30, -4.80],
+      [-62.70, -5.20],
+      [-63.00, -5.50],
+    ]
+  ),
+  seg(
+    "purus-tapaua-labrea",
+    "Rio Purus",
+    "Tapauá",
+    "Lábrea",
+    [-63.18, -5.63],
+    [-64.79, -7.26],
+    280,
+    [
+      [-63.50, -6.00],
+      [-63.90, -6.40],
+      [-64.20, -6.80],
+      [-64.60, -7.10],
+    ]
+  ),
+
+  // === Rio Juruá (extended) ===
+  seg(
+    "jurua-cruzeiro-jurua",
+    "Rio Juruá",
+    "Cruzeiro do Sul",
+    "Juruá",
+    [-72.67, -7.63],
+    [-66.08, -3.47],
+    900,
+    [
+      [-71.50, -7.20],
+      [-70.20, -6.50],
+      [-69.00, -5.80],
+      [-68.00, -5.00],
+      [-67.00, -4.20],
+    ]
+  ),
+
   // === Rio Tapajós (Itaituba -> Santarém / Jacareacanga) ===
   seg(
     "tapajos-jacareacanga-itaituba",
