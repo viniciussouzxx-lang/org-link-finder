@@ -267,7 +267,6 @@ export const cityCoordinates: Record<string, [number, number]> = {
   "Botucatu": [-48.4453, -22.8858],
   "Cabo de Santo Agostinho": [-35.0353, -8.2856],
   "Cachoeira de Itapemirim": [-41.1128, -20.8489],
-  "Cachoeiro de Itapemirim": [-41.1128, -20.8489],
   "Cacoal": [-61.4475, -11.4386],
   "Camaragibe": [-34.9817, -8.0214],
   "Cametá": [-49.4956, -2.2447],
