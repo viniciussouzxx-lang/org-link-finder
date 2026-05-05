@@ -38,6 +38,7 @@ import {
   stateToRegion,
   regionInfo,
   getStateCoordinates,
+  stateLabels,
   BRAZIL_GEO_URL,
 } from "@/data/brazilMapData";
 import { RouteCalculatorPanel } from "@/components/map/RouteCalculatorPanel";
