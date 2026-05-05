@@ -382,13 +382,14 @@ export function RouteCalculatorPanel({ units }: Props) {
             </div>
             <div className="space-y-1">
               <label className="text-[11px] text-muted-foreground">
-                Cidade de destino
+                Cidade de destino{" "}
+                <span className="text-muted-foreground/70">(opcional)</span>
               </label>
               <input
                 list="route-cities"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                placeholder="Selecione…"
+                placeholder="Deixe vazio p/ 5 unidades + próximas"
                 className="w-full h-8 px-2 text-xs rounded-md border border-input bg-background"
               />
             </div>
