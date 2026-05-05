@@ -563,6 +563,36 @@ export function RouteCalculatorPanel({ units }: Props) {
           </div>
         )}
 
+        {nearestRoutes && nearestRoutes.length > 0 && (
+          <div className="px-4 py-3 space-y-2 overflow-y-auto" style={{ maxHeight: "50%" }}>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              5 unidades mais próximas
+            </div>
+            <ul className="space-y-1.5">
+              {nearestRoutes.map((r, idx) => {
+                const info = routeTypeLabel(r.result.type);
+                return (
+                  <li
+                    key={`${r.destCity}-${idx}`}
+                    className="p-2 bg-white"
+                    style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+                  >
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-medium">
+                        {idx + 1}. {r.destCity} - {r.estado}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {info.icon} {formatKm(r.result.totalDistanceKm)} ·{" "}
+                        {formatDurationMinutes(r.result.totalDurationMinutes)}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
         <div ref={mapContainerRef} className="flex-1 min-h-0" />
       </div>
     </>
