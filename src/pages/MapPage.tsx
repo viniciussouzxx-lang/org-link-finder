@@ -38,6 +38,7 @@ import {
   stateToRegion,
   regionInfo,
   getStateCoordinates,
+  stateLabels,
   BRAZIL_GEO_URL,
 } from "@/data/brazilMapData";
 import { RouteCalculatorPanel } from "@/components/map/RouteCalculatorPanel";
@@ -613,6 +614,36 @@ const MapPage = () => {
                       })
                     }
                   </Geographies>
+
+                  {/* State labels (UF) */}
+                  {Object.entries(stateLabels).map(([uf, info]) => {
+                    const stateRegion = stateToRegion[uf] as RegionKey | undefined;
+                    const isInActive =
+                      activeRegion === "all" || stateRegion === activeRegion;
+                    const fontSize = 8 / zoom;
+                    return (
+                      <Marker key={`label-${uf}`} coordinates={info.coords}>
+                        <text
+                          textAnchor="middle"
+                          dy={fontSize / 3}
+                          style={{
+                            fontFamily: "system-ui, sans-serif",
+                            fontWeight: 700,
+                            fontSize,
+                            fill: "#fff",
+                            stroke: "rgba(0,0,0,0.55)",
+                            strokeWidth: 0.6 / zoom,
+                            paintOrder: "stroke",
+                            pointerEvents: "none",
+                            opacity: isInActive ? 1 : 0.2,
+                            transition: "opacity 0.4s ease",
+                          }}
+                        >
+                          {uf}
+                        </text>
+                      </Marker>
+                    );
+                  })}
 
                   {/* Markers */}
                   {visibleMarkers.map((marker, idx) => {
