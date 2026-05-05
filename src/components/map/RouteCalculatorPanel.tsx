@@ -122,6 +122,9 @@ export function RouteCalculatorPanel({ units }: Props) {
     originCity: string;
     destCity: string;
   } | null>(null);
+  const [nearestRoutes, setNearestRoutes] = useState<
+    { destCity: string; estado: string; result: RouteResult }[] | null
+  >(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<any>(null);
