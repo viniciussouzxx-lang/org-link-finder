@@ -122,6 +122,9 @@ export function RouteCalculatorPanel({ units }: Props) {
     originCity: string;
     destCity: string;
   } | null>(null);
+  const [nearestRoutes, setNearestRoutes] = useState<
+    { destCity: string; estado: string; result: RouteResult }[] | null
+  >(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<any>(null);
@@ -147,15 +150,98 @@ export function RouteCalculatorPanel({ units }: Props) {
     );
   }, [units]);
 
+  const haversineKm = (
+    lat1: number,
+    lon1: number,
+    lat2: number,
+    lon2: number
+  ) => {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.asin(Math.sqrt(a));
+  };
+
+  const drawRoutesOnMap = async (
+    routes: { result: RouteResult; destCoords: [number, number]; destCity: string }[],
+    o: CityOption
+  ) => {
+    try {
+      const L = await loadLeaflet();
+      if (!mapContainerRef.current) return;
+      if (!mapRef.current) {
+        mapRef.current = L.map(mapContainerRef.current).setView([-15, -54], 4);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap contributors",
+          maxZoom: 19,
+        }).addTo(mapRef.current);
+      }
+      layersRef.current.forEach((l) => mapRef.current.removeLayer(l));
+      layersRef.current = [];
+
+      const allLatLng: [number, number][] = [];
+      for (const r of routes) {
+        for (const seg of r.result.segments) {
+          const latLng: [number, number][] = seg.pathCoords.map((c) => [c[1], c[0]]);
+          allLatLng.push(...latLng);
+          const polyline = L.polyline(latLng, {
+            color: segmentColor(seg),
+            weight: 4,
+            dashArray:
+              seg.type === "river" ? "10 6" : seg.type === "straight" ? "8, 8" : undefined,
+          }).addTo(mapRef.current);
+          layersRef.current.push(polyline);
+        }
+      }
+
+      const greenIcon = L.divIcon({
+        className: "",
+        html: `<div style="background:#16a34a;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #16a34a;"></div>`,
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      });
+      const redIcon = L.divIcon({
+        className: "",
+        html: `<div style="background:#dc2626;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #dc2626;"></div>`,
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      });
+
+      const originMarker = L.marker([o.lat, o.lng], { icon: greenIcon })
+        .addTo(mapRef.current)
+        .bindTooltip(o.city, { permanent: false, direction: "top" });
+      layersRef.current.push(originMarker);
+      for (const r of routes) {
+        const m = L.marker([r.destCoords[1], r.destCoords[0]], { icon: redIcon })
+          .addTo(mapRef.current)
+          .bindTooltip(r.destCity, { permanent: false, direction: "top" });
+        layersRef.current.push(m);
+      }
+
+      if (allLatLng.length) {
+        const bounds = L.latLngBounds(allLatLng);
+        mapRef.current.fitBounds(bounds, { padding: [40, 40] });
+      }
+      mapRef.current.invalidateSize();
+    } catch {
+      // ignore
+    }
+  };
+
   const handleCalculate = async () => {
     setError(null);
     setWarning(null);
-    if (!origin || !destination) {
-      setError("Selecione origem e destino");
-      return;
-    }
-    if (origin === destination) {
-      setError("Selecione cidades diferentes.");
+    setNearestRoutes(null);
+    setRouteResult(null);
+    setRouteMeta(null);
+
+    if (!origin) {
+      setError("Selecione ao menos a cidade de origem");
       return;
     }
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -163,97 +249,88 @@ export function RouteCalculatorPanel({ units }: Props) {
       return;
     }
     const o = cityOptions.find((c) => `${c.city}-${c.estado}` === origin);
-    const d = cityOptions.find((c) => `${c.city}-${c.estado}` === destination);
-    if (!o || !d) {
-      setError("Cidade não encontrada");
+    if (!o) {
+      setError("Cidade de origem não encontrada");
       return;
     }
 
-    setLoading(true);
-    let result: RouteResult | null = null;
-    try {
-      result = await calculateSmartRoute(o.city, d.city);
-    } catch {
-      result = null;
+    // Mode A: origem + destino → rota única
+    if (destination) {
+      if (origin === destination) {
+        setError("Selecione cidades diferentes.");
+        return;
+      }
+      const d = cityOptions.find((c) => `${c.city}-${c.estado}` === destination);
+      if (!d) {
+        setError("Cidade de destino não encontrada");
+        return;
+      }
+      setLoading(true);
+      let result: RouteResult | null = null;
+      try {
+        result = await calculateSmartRoute(o.city, d.city);
+      } catch {
+        result = null;
+      }
+      if (!result || !result.segments.length) {
+        setError("Não foi possível calcular a rota entre essas cidades.");
+        setLoading(false);
+        return;
+      }
+      if (result.warning) setWarning(result.warning);
+      setRouteResult(result);
+      setRouteMeta({ originCity: o.city, destCity: d.city });
+      setPanelOpen(true);
+      setTimeout(async () => {
+        await drawRoutesOnMap(
+          [{ result, destCoords: [d.lng, d.lat], destCity: d.city }],
+          o
+        );
+        setLoading(false);
+      }, 100);
+      return;
     }
 
-    if (!result || !result.segments.length) {
-      setError("Não foi possível calcular a rota entre essas cidades.");
+    // Mode B: somente origem → 5 unidades mais próximas
+    setLoading(true);
+    const candidates = cityOptions
+      .filter((c) => `${c.city}-${c.estado}` !== origin)
+      .map((c) => ({
+        c,
+        dist: haversineKm(o.lat, o.lng, c.lat, c.lng),
+      }))
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, 5);
+
+    const computed: { destCity: string; estado: string; result: RouteResult }[] = [];
+    const drawn: { result: RouteResult; destCoords: [number, number]; destCity: string }[] = [];
+    for (const { c } of candidates) {
+      try {
+        const r = await calculateSmartRoute(o.city, c.city);
+        if (r && r.segments.length) {
+          computed.push({ destCity: c.city, estado: c.estado, result: r });
+          drawn.push({ result: r, destCoords: [c.lng, c.lat], destCity: c.city });
+        }
+      } catch {
+        // skip
+      }
+    }
+
+    if (!computed.length) {
+      setError("Não foi possível calcular rotas para as cidades próximas.");
       setLoading(false);
       return;
     }
 
-    if (result.warning) setWarning(result.warning);
-    setRouteResult(result);
-    setRouteMeta({ originCity: o.city, destCity: d.city });
+    computed.sort((a, b) => a.result.totalDistanceKm - b.result.totalDistanceKm);
+    drawn.sort((a, b) => a.result.totalDistanceKm - b.result.totalDistanceKm);
+
+    setNearestRoutes(computed);
+    setRouteMeta({ originCity: o.city, destCity: "5 unidades mais próximas" });
     setPanelOpen(true);
-
     setTimeout(async () => {
-      try {
-        const L = await loadLeaflet();
-        if (!mapContainerRef.current) return;
-        if (!mapRef.current) {
-          mapRef.current = L.map(mapContainerRef.current).setView([-15, -54], 4);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "© OpenStreetMap contributors",
-            maxZoom: 19,
-          }).addTo(mapRef.current);
-        }
-        layersRef.current.forEach((l) => mapRef.current.removeLayer(l));
-        layersRef.current = [];
-
-        const allLatLng: [number, number][] = [];
-        for (const seg of result!.segments) {
-          // pathCoords are [lng, lat] -> Leaflet wants [lat, lng]
-          const latLng: [number, number][] = seg.pathCoords.map((c) => [
-            c[1],
-            c[0],
-          ]);
-          allLatLng.push(...latLng);
-          const polyline = L.polyline(latLng, {
-            color: segmentColor(seg),
-            weight: 4,
-            dashArray:
-              seg.type === "river"
-                ? "10 6"
-                : seg.type === "straight"
-                ? "8, 8"
-                : undefined,
-          }).addTo(mapRef.current);
-          layersRef.current.push(polyline);
-        }
-
-        const greenIcon = L.divIcon({
-          className: "",
-          html: `<div style="background:#16a34a;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #16a34a;"></div>`,
-          iconSize: [14, 14],
-          iconAnchor: [7, 7],
-        });
-        const redIcon = L.divIcon({
-          className: "",
-          html: `<div style="background:#dc2626;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #dc2626;"></div>`,
-          iconSize: [14, 14],
-          iconAnchor: [7, 7],
-        });
-
-        const originMarker = L.marker([o.lat, o.lng], { icon: greenIcon })
-          .addTo(mapRef.current)
-          .bindTooltip(o.city, { permanent: false, direction: "top" });
-        const destMarker = L.marker([d.lat, d.lng], { icon: redIcon })
-          .addTo(mapRef.current)
-          .bindTooltip(d.city, { permanent: false, direction: "top" });
-        layersRef.current.push(originMarker, destMarker);
-
-        if (allLatLng.length) {
-          const bounds = L.latLngBounds(allLatLng);
-          mapRef.current.fitBounds(bounds, { padding: [40, 40] });
-        }
-        mapRef.current.invalidateSize();
-      } catch {
-        // ignore map errors
-      } finally {
-        setLoading(false);
-      }
+      await drawRoutesOnMap(drawn, o);
+      setLoading(false);
     }, 100);
   };
 
@@ -305,13 +382,14 @@ export function RouteCalculatorPanel({ units }: Props) {
             </div>
             <div className="space-y-1">
               <label className="text-[11px] text-muted-foreground">
-                Cidade de destino
+                Cidade de destino{" "}
+                <span className="text-muted-foreground/70">(opcional)</span>
               </label>
               <input
                 list="route-cities"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                placeholder="Selecione…"
+                placeholder="Deixe vazio p/ 5 unidades + próximas"
                 className="w-full h-8 px-2 text-xs rounded-md border border-input bg-background"
               />
             </div>
@@ -482,6 +560,36 @@ export function RouteCalculatorPanel({ units }: Props) {
                 </ul>
               </div>
             )}
+          </div>
+        )}
+
+        {nearestRoutes && nearestRoutes.length > 0 && (
+          <div className="px-4 py-3 space-y-2 overflow-y-auto" style={{ maxHeight: "50%" }}>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              5 unidades mais próximas
+            </div>
+            <ul className="space-y-1.5">
+              {nearestRoutes.map((r, idx) => {
+                const info = routeTypeLabel(r.result.type);
+                return (
+                  <li
+                    key={`${r.destCity}-${idx}`}
+                    className="p-2 bg-white"
+                    style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+                  >
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-medium">
+                        {idx + 1}. {r.destCity} - {r.estado}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {info.icon} {formatKm(r.result.totalDistanceKm)} ·{" "}
+                        {formatDurationMinutes(r.result.totalDurationMinutes)}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
 
