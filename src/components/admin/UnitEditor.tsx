@@ -144,6 +144,17 @@ export const UnitEditor = () => {
 
       const data = await res.json();
 
+      if (res.status === 401 || res.status === 403) {
+        toast({
+          title: "Sessão expirada",
+          description: "Faça login novamente para continuar editando.",
+          variant: "destructive",
+        });
+        localStorage.removeItem("avp_auth_token");
+        localStorage.removeItem("avp_auth_email");
+        setTimeout(() => { window.location.href = "/login"; }, 1200);
+        return;
+      }
       if (!res.ok || data?.error) {
         throw new Error(data?.error ?? "Erro ao salvar");
       }
