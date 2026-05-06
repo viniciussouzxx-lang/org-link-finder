@@ -1,0 +1,201 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Pencil, Loader2, Search, Save, X } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+
+interface UnitRow {
+  id: string;
+  codigo: string;
+  cidade: string;
+  estado: string;
+  endereco: string | null;
+  aluguel: string | null;
+  universidade: string | null;
+  coordenador_nome: string | null;
+  coordenador_telefone: string | null;
+  coordenador_email: string | null;
+  gerente_nome: string | null;
+  gerente_telefone: string | null;
+  gerente_email: string | null;
+  responsavel_rh: string | null;
+  responsavel_calendario: string | null;
+  responsavel_cap: string | null;
+}
+
+const FIELDS: { key: keyof UnitRow; label: string }[] = [
+  { key: "codigo", label: "Código" },
+  { key: "cidade", label: "Cidade" },
+  { key: "estado", label: "Estado (UF)" },
+  { key: "endereco", label: "Endereço" },
+  { key: "aluguel", label: "Aluguel" },
+  { key: "universidade", label: "Universidade" },
+  { key: "coordenador_nome", label: "Coordenador" },
+  { key: "coordenador_telefone", label: "Telefone do Coordenador" },
+  { key: "coordenador_email", label: "Email do Coordenador" },
+  { key: "gerente_nome", label: "Gerente" },
+  { key: "gerente_telefone", label: "Telefone do Gerente" },
+  { key: "gerente_email", label: "Email do Gerente" },
+  { key: "responsavel_rh", label: "Responsável RH" },
+  { key: "responsavel_calendario", label: "Responsável Calendário" },
+  { key: "responsavel_cap", label: "Responsável CAP" },
+];
+
+export const UnitEditor = () => {
+  const [units, setUnits] = useState<UnitRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<Partial<UnitRow>>({});
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("units")
+      .select("*")
+      .order("cidade", { ascending: true })
+      .limit(2000);
+    if (error) {
+      toast({ title: "Erro ao carregar unidades", variant: "destructive" });
+    } else {
+      setUnits((data ?? []) as UnitRow[]);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    if (!q) return units;
+    return units.filter((u) =>
+      [u.codigo, u.cidade, u.estado, u.universidade].some((v) => (v ?? "").toLowerCase().includes(q))
+    );
+  }, [units, search]);
+
+  const startEdit = (u: UnitRow) => {
+    setEditingId(u.id);
+    setForm({ ...u });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm({});
+  };
+
+  const save = async () => {
+    if (!editingId) return;
+    setSaving(true);
+    try {
+      const updates: Record<string, string> = {};
+      for (const f of FIELDS) updates[f.key as string] = (form[f.key] as string | null) ?? "";
+      const token = localStorage.getItem("avp_auth_token");
+      const { data, error } = await supabase.functions.invoke("update-unit", {
+        body: { id: editingId, updates },
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (error || (data as { error?: string })?.error) {
+        throw new Error((data as { error?: string })?.error ?? error?.message ?? "Erro");
+      }
+      toast({ title: "Unidade atualizada" });
+      await load();
+      cancelEdit();
+    } catch (e) {
+      toast({
+        title: "Erro ao salvar",
+        description: e instanceof Error ? e.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="rounded-lg border bg-card p-6 space-y-4">
+      <div className="flex items-center gap-3">
+        <Pencil className="h-5 w-5 text-primary" />
+        <h2 className="font-semibold text-lg">Editar Unidades Individualmente</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Edite qualquer campo de uma unidade. As alterações são salvas diretamente na nuvem.
+      </p>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar por código, cidade, estado ou universidade..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9"
+        />
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-8">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      ) : (
+        <div className="max-h-[480px] overflow-y-auto rounded-md border divide-y">
+          {filtered.length === 0 && (
+            <div className="p-4 text-center text-sm text-muted-foreground">
+              Nenhuma unidade encontrada
+            </div>
+          )}
+          {filtered.map((u) => (
+            <div key={u.id} className="p-3">
+              {editingId === u.id ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {FIELDS.map((f) => (
+                      <div key={f.key as string} className="space-y-1">
+                        <Label className="text-xs">{f.label}</Label>
+                        <Input
+                          value={(form[f.key] as string | null) ?? ""}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, [f.key]: e.target.value }))
+                          }
+                          disabled={saving}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <Button variant="outline" size="sm" onClick={cancelEdit} disabled={saving}>
+                      <X className="h-4 w-4 mr-1" /> Cancelar
+                    </Button>
+                    <Button size="sm" onClick={save} disabled={saving}>
+                      {saving ? (
+                        <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                      ) : (
+                        <Save className="h-4 w-4 mr-1" />
+                      )}
+                      Salvar
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">
+                      {u.codigo} — {u.cidade}/{u.estado}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">
+                      {u.universidade || "—"}
+                    </div>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => startEdit(u)}>
+                    <Pencil className="h-4 w-4 mr-1" /> Editar
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};

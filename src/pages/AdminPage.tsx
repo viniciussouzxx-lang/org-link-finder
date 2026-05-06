@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Construction, Loader2, Shield, Globe, UserCog, Plus, Trash2, Building2, BarChart3 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
+import { UnitEditor } from "@/components/admin/UnitEditor";
 
 interface DomainRow { id: string; domain: string }
 interface AdminRow { id: string; email: string }
@@ -177,6 +178,9 @@ const AdminPage = () => {
           icon={<Building2 className="h-5 w-5 text-primary" />}
           expectedColumns="codigo; cidade; estado; endereco; aluguel; coordenador_nome; coordenador_telefone; coordenador_email; gerente_nome; gerente_telefone; gerente_email; universidade; responsavel_calendario; responsavel_rh; responsavel_cap"
         />
+
+        {/* Edit individual units */}
+        <UnitEditor />
 
         {/* Import: Dashboard */}
         <ImportSection
