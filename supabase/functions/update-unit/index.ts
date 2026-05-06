@@ -43,8 +43,36 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    // Fetch current values for diff
+    const { data: before } = await supabase.from("units").select("*").eq("id", id).maybeSingle();
+
     const { data, error } = await supabase.from("units").update(clean).eq("id", id).select().maybeSingle();
     if (error) throw error;
+
+    // Build audit log entries for changed fields
+    if (before) {
+      const logs: Array<Record<string, string>> = [];
+      for (const k of Object.keys(clean)) {
+        const oldVal = (before[k] ?? "").toString().trim();
+        const newVal = (clean[k] ?? "").toString().trim();
+        if (oldVal !== newVal) {
+          logs.push({
+            unit_id: id,
+            codigo: (data?.codigo ?? before.codigo ?? "").toString(),
+            cidade: (data?.cidade ?? before.cidade ?? "").toString(),
+            campo: k,
+            valor_antigo: oldVal,
+            valor_novo: newVal,
+            alterado_por: adminEmail ?? "desconhecido",
+          });
+        }
+      }
+      if (logs.length > 0) {
+        const { error: logErr } = await supabase.from("unit_audit_log").insert(logs);
+        if (logErr) console.error("Audit log insert failed:", logErr);
+      }
+    }
 
     console.log(`Unit ${id} updated by ${adminEmail}`);
     return new Response(JSON.stringify({ success: true, unit: data }), {
