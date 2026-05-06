@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pencil, Loader2, Search, Save, X, History } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { fetchWithAuth, clearAuthAndRedirect } from "@/lib/authFetch";
 
 interface UnitRow {
   id: string;
@@ -132,13 +133,8 @@ export const UnitEditor = () => {
       const token = localStorage.getItem("avp_auth_token");
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/update-unit`;
 
-      const res = await fetch(url, {
+      const res = await fetchWithAuth(url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({ id: editingId, updates }),
       });
 
@@ -150,9 +146,7 @@ export const UnitEditor = () => {
           description: "Faça login novamente para continuar editando.",
           variant: "destructive",
         });
-        localStorage.removeItem("avp_auth_token");
-        localStorage.removeItem("avp_auth_email");
-        setTimeout(() => { window.location.href = "/login"; }, 1200);
+        clearAuthAndRedirect();
         return;
       }
       if (!res.ok || data?.error) {
