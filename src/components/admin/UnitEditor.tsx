@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pencil, Loader2, Search, Save, X, History } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { fetchWithAuth, clearAuthAndRedirect } from "@/lib/authFetch";
 
 interface UnitRow {
   id: string;
