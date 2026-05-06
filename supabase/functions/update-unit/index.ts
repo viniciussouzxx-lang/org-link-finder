@@ -6,12 +6,24 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const ALLOWED_FIELDS = [
-  "codigo", "cidade", "estado", "endereco", "aluguel", "universidade",
-  "coordenador_nome", "coordenador_telefone", "coordenador_email",
-  "gerente_nome", "gerente_telefone", "gerente_email",
-  "responsavel_rh", "responsavel_calendario", "responsavel_cap",
-];
+const FIELD_LABELS: Record<string, string> = {
+  codigo: "Código",
+  cidade: "Cidade",
+  estado: "Estado (UF)",
+  endereco: "Endereço",
+  aluguel: "Aluguel",
+  universidade: "Universidade",
+  coordenador_nome: "Coordenador",
+  coordenador_telefone: "Telefone do Coordenador",
+  coordenador_email: "Email do Coordenador",
+  gerente_nome: "Gerente",
+  gerente_telefone: "Telefone do Gerente",
+  gerente_email: "Email do Gerente",
+  responsavel_rh: "Responsável RH",
+  responsavel_calendario: "Responsável Calendário",
+  responsavel_cap: "Responsável CAP",
+};
+const ALLOWED_FIELDS = Object.keys(FIELD_LABELS);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -61,7 +73,7 @@ Deno.serve(async (req) => {
             unit_id: id,
             codigo: (data?.codigo ?? before.codigo ?? "").toString(),
             cidade: (data?.cidade ?? before.cidade ?? "").toString(),
-            campo: k,
+            campo: FIELD_LABELS[k] ?? k,
             valor_antigo: oldVal,
             valor_novo: newVal,
             alterado_por: adminEmail ?? "desconhecido",
