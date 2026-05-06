@@ -7,19 +7,80 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Construction, Loader2, Shield, Globe, UserCog, Plus, Trash2, Building2, BarChart3 } from "lucide-react";
+import {
+  ArrowLeft,
+  Construction,
+  Loader2,
+  Shield,
+  Globe,
+  UserCog,
+  Plus,
+  Trash2,
+  Building2,
+  BarChart3,
+  AlertTriangle,
+  X,
+  CheckCircle2,
+} from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
 import { UnitEditor } from "@/components/admin/UnitEditor";
 
-interface DomainRow { id: string; domain: string }
-interface AdminRow { id: string; email: string }
+interface DomainRow {
+  id: string;
+  domain: string;
+}
+interface AdminRow {
+  id: string;
+  email: string;
+}
+
+type Tab = "manutencao" | "unidades" | "importacoes" | "acessos";
+
+// Dialogo de confirmação simples inline
+const ConfirmDialog = ({
+  message,
+  onConfirm,
+  onCancel,
+}: {
+  message: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) => (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div className="bg-card border rounded-xl shadow-xl p-6 max-w-sm w-full mx-4 space-y-4">
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
+        <div>
+          <p className="font-semibold text-sm">Confirmar remoção</p>
+          <p className="text-sm text-muted-foreground mt-1">{message}</p>
+        </div>
+      </div>
+      <div className="flex gap-2 justify-end">
+        <Button variant="outline" size="sm" onClick={onCancel}>
+          <X className="h-4 w-4 mr-1" /> Cancelar
+        </Button>
+        <Button variant="destructive" size="sm" onClick={onConfirm}>
+          <Trash2 className="h-4 w-4 mr-1" /> Remover
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+
+const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+  { id: "manutencao", label: "Manutenção", icon: <Construction className="h-4 w-4" /> },
+  { id: "unidades", label: "Unidades", icon: <Building2 className="h-4 w-4" /> },
+  { id: "importacoes", label: "Importações", icon: <BarChart3 className="h-4 w-4" /> },
+  { id: "acessos", label: "Acessos", icon: <Shield className="h-4 w-4" /> },
+];
 
 const AdminPage = () => {
   const navigate = useNavigate();
   const { isAdmin, isLoading: adminLoading } = useAdmin();
   const { enabled, message, isLoading: maintenanceLoading, refetch } = useMaintenanceMode();
 
+  const [activeTab, setActiveTab] = useState<Tab>("manutencao");
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(false);
   const [maintenanceMessage, setMaintenanceMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -29,6 +90,8 @@ const AdminPage = () => {
   const [newDomain, setNewDomain] = useState("");
   const [newAdmin, setNewAdmin] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
 
   useEffect(() => {
     setMaintenanceEnabled(enabled);
@@ -75,11 +138,17 @@ const AdminPage = () => {
     setIsSaving(true);
     try {
       const token = localStorage.getItem("avp_auth_token");
-      const { error } = await supabase.functions.invoke("toggle-maintenance", {
-        body: { enabled: maintenanceEnabled, message: maintenanceMessage },
-        headers: { Authorization: `Bearer ${token}` },
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/toggle-maintenance`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ enabled: maintenanceEnabled, message: maintenanceMessage }),
       });
-      if (error) throw error;
+      if (!res.ok) throw new Error("Erro ao salvar");
       await refetch();
       toast({ title: "Configuração salva" });
     } catch {
@@ -93,13 +162,18 @@ const AdminPage = () => {
     setBusy(true);
     try {
       const token = localStorage.getItem("avp_auth_token");
-      const { data, error } = await supabase.functions.invoke("manage-access", {
-        body: { action, type, value },
-        headers: { Authorization: `Bearer ${token}` },
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-access`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action, type, value }),
       });
-      if (error || (data as { error?: string })?.error) {
-        throw new Error((data as { error?: string })?.error ?? "Erro");
-      }
+      const data = await res.json();
+      if (!res.ok || data?.error) throw new Error(data?.error ?? "Erro");
       await loadLists();
       toast({ title: action === "add" ? "Adicionado com sucesso" : "Removido com sucesso" });
       return true;
@@ -129,158 +203,244 @@ const AdminPage = () => {
     if (ok) setNewAdmin("");
   };
 
+  const askRemoveDomain = (d: DomainRow) => {
+    setConfirm({
+      message: `Remover o domínio @${d.domain}? E-mails deste domínio não poderão mais fazer login.`,
+      onConfirm: async () => {
+        setConfirm(null);
+        await callManage("remove", "domain", d.domain);
+      },
+    });
+  };
+
+  const askRemoveAdmin = (a: AdminRow) => {
+    setConfirm({
+      message: `Remover ${a.email} dos administradores?`,
+      onConfirm: async () => {
+        setConfirm(null);
+        await callManage("remove", "admin", a.email);
+      },
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background">
+      {confirm && (
+        <ConfirmDialog message={confirm.message} onConfirm={confirm.onConfirm} onCancel={() => setConfirm(null)} />
+      )}
+
       <header className="border-b bg-card px-4 py-3 flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <Shield className="h-5 w-5 text-primary" />
         <h1 className="font-semibold text-lg">Painel Administrativo</h1>
+        {/* Badge status manutenção no header */}
+        {maintenanceEnabled && (
+          <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20 rounded-full px-2.5 py-0.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" />
+            Manutenção ativa
+          </span>
+        )}
+        {!maintenanceEnabled && (
+          <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium bg-green-500/10 text-green-600 border border-green-500/20 rounded-full px-2.5 py-0.5">
+            <CheckCircle2 className="h-3 w-3" />
+            Sistema online
+          </span>
+        )}
       </header>
 
+      {/* Tabs */}
+      <div className="border-b bg-card sticky top-0 z-10">
+        <div className="max-w-2xl mx-auto px-4 flex gap-1 overflow-x-auto">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                activeTab === tab.id
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <main className="max-w-2xl mx-auto p-6 space-y-6">
-        {/* Maintenance */}
-        <section className="rounded-lg border bg-card p-6 space-y-6">
-          <div className="flex items-center gap-3">
-            <Construction className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold text-lg">Modo Manutenção</h2>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium">Ativar manutenção</p>
-              <p className="text-sm text-muted-foreground">Bloqueia o acesso de todos os usuários</p>
+        {/* ABA: Manutenção */}
+        {activeTab === "manutencao" && (
+          <section className="rounded-lg border bg-card p-6 space-y-6">
+            <div className="flex items-center gap-3">
+              <Construction className="h-5 w-5 text-primary" />
+              <h2 className="font-semibold text-lg">Modo Manutenção</h2>
             </div>
-            <Switch checked={maintenanceEnabled} onCheckedChange={setMaintenanceEnabled} />
-          </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Mensagem exibida</label>
-            <Textarea
-              value={maintenanceMessage}
-              onChange={(e) => setMaintenanceMessage(e.target.value)}
-              placeholder="Sistema em manutenção..."
-              rows={3}
-            />
-          </div>
+            <div className="flex items-center justify-between rounded-lg border p-4 bg-muted/30">
+              <div>
+                <p className="font-medium">Ativar manutenção</p>
+                <p className="text-sm text-muted-foreground">Bloqueia o acesso de todos os usuários</p>
+              </div>
+              <Switch checked={maintenanceEnabled} onCheckedChange={setMaintenanceEnabled} />
+            </div>
 
-          <Button onClick={handleSaveMaintenance} disabled={isSaving} className="w-full">
-            {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Salvando...</> : "Salvar Configuração"}
-          </Button>
-        </section>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Mensagem exibida aos usuários</label>
+              <Textarea
+                value={maintenanceMessage}
+                onChange={(e) => setMaintenanceMessage(e.target.value)}
+                placeholder="Sistema em manutenção..."
+                rows={3}
+              />
+              {maintenanceMessage && (
+                <div className="rounded-md border border-dashed p-3 text-sm text-muted-foreground bg-muted/20">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground block mb-1">
+                    Prévia
+                  </span>
+                  {maintenanceMessage}
+                </div>
+              )}
+            </div>
 
-        {/* Import: Units */}
-        <ImportSection
-          title="Importar Pesquisa de Unidades"
-          description="Substitui a base de unidades com os dados da planilha. Alterações detectadas geram notificações automaticamente."
-          functionName="import-units"
-          icon={<Building2 className="h-5 w-5 text-primary" />}
-          expectedColumns="codigo; cidade; estado; endereco; aluguel; coordenador_nome; coordenador_telefone; coordenador_email; gerente_nome; gerente_telefone; gerente_email; universidade; responsavel_calendario; responsavel_rh; responsavel_cap"
-        />
-
-        {/* Edit individual units */}
-        <UnitEditor />
-
-        {/* Import: Dashboard */}
-        <ImportSection
-          title="Importar Dashboard Acadêmico"
-          description="Atualiza os dados de matrículas usados no dashboard."
-          functionName="import-dashboard"
-          showAppendOption
-          icon={<BarChart3 className="h-5 w-5 text-primary" />}
-          expectedColumns="cidade; unidade; turno; ies; curso; semestre; modalidade; enturmado; confirmado; pendente"
-        />
-
-        {/* Allowed Domains */}
-        <section className="rounded-lg border bg-card p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <Globe className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold text-lg">Domínios autorizados</h2>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            E-mails de domínios listados aqui podem fazer login no sistema.
-          </p>
-
-          <div className="flex gap-2">
-            <Input
-              placeholder="exemplo.com.br"
-              value={newDomain}
-              onChange={(e) => setNewDomain(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleAddDomain()}
-              disabled={busy}
-            />
-            <Button onClick={handleAddDomain} disabled={busy || !newDomain.trim()}>
-              <Plus className="h-4 w-4 mr-1" /> Adicionar
+            <Button onClick={handleSaveMaintenance} disabled={isSaving} className="w-full">
+              {isSaving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Salvando...
+                </>
+              ) : (
+                "Salvar Configuração"
+              )}
             </Button>
-          </div>
+          </section>
+        )}
 
-          <ul className="divide-y rounded-md border">
-            {domains.length === 0 && (
-              <li className="p-3 text-sm text-muted-foreground text-center">Nenhum domínio cadastrado</li>
-            )}
-            {domains.map((d) => (
-              <li key={d.id} className="flex items-center justify-between p-3">
-                <span className="font-mono text-sm">@{d.domain}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => callManage("remove", "domain", d.domain)}
+        {/* ABA: Unidades */}
+        {activeTab === "unidades" && <UnitEditor />}
+
+        {/* ABA: Importações */}
+        {activeTab === "importacoes" && (
+          <div className="space-y-6">
+            <ImportSection
+              title="Importar Pesquisa de Unidades"
+              description="Substitui a base de unidades com os dados da planilha. Alterações detectadas geram notificações automaticamente."
+              functionName="import-units"
+              icon={<Building2 className="h-5 w-5 text-primary" />}
+              expectedColumns="codigo; cidade; estado; endereco; aluguel; coordenador_nome; coordenador_telefone; coordenador_email; gerente_nome; gerente_telefone; gerente_email; universidade; responsavel_calendario; responsavel_rh; responsavel_cap"
+            />
+            <ImportSection
+              title="Importar Dashboard Acadêmico"
+              description="Atualiza os dados de matrículas usados no dashboard."
+              functionName="import-dashboard"
+              showAppendOption
+              icon={<BarChart3 className="h-5 w-5 text-primary" />}
+              expectedColumns="cidade; unidade; turno; ies; curso; semestre; modalidade; enturmado; confirmado; pendente"
+            />
+          </div>
+        )}
+
+        {/* ABA: Acessos */}
+        {activeTab === "acessos" && (
+          <div className="space-y-6">
+            {/* Domínios */}
+            <section className="rounded-lg border bg-card p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <Globe className="h-5 w-5 text-primary" />
+                <h2 className="font-semibold text-lg">Domínios autorizados</h2>
+                <span className="ml-auto text-xs font-medium bg-muted rounded-full px-2 py-0.5 text-muted-foreground">
+                  {domains.length}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                E-mails de domínios listados aqui podem fazer login no sistema.
+              </p>
+
+              <div className="flex gap-2">
+                <Input
+                  placeholder="exemplo.com.br"
+                  value={newDomain}
+                  onChange={(e) => setNewDomain(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAddDomain()}
                   disabled={busy}
-                  aria-label="Remover domínio"
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
+                />
+                <Button onClick={handleAddDomain} disabled={busy || !newDomain.trim()}>
+                  <Plus className="h-4 w-4 mr-1" /> Adicionar
                 </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+              </div>
 
-        {/* Admin emails */}
-        <section className="rounded-lg border bg-card p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <UserCog className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold text-lg">Administradores</h2>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Apenas estes e-mails podem acessar este painel administrativo.
-          </p>
+              <ul className="divide-y rounded-md border">
+                {domains.length === 0 && (
+                  <li className="p-3 text-sm text-muted-foreground text-center">Nenhum domínio cadastrado</li>
+                )}
+                {domains.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors">
+                    <span className="font-mono text-sm">@{d.domain}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => askRemoveDomain(d)}
+                      disabled={busy}
+                      aria-label="Remover domínio"
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          <div className="flex gap-2">
-            <Input
-              type="email"
-              placeholder="usuario@dominio.com"
-              value={newAdmin}
-              onChange={(e) => setNewAdmin(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleAddAdmin()}
-              disabled={busy}
-            />
-            <Button onClick={handleAddAdmin} disabled={busy || !newAdmin.trim()}>
-              <Plus className="h-4 w-4 mr-1" /> Adicionar
-            </Button>
-          </div>
+            {/* Admins */}
+            <section className="rounded-lg border bg-card p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <UserCog className="h-5 w-5 text-primary" />
+                <h2 className="font-semibold text-lg">Administradores</h2>
+                <span className="ml-auto text-xs font-medium bg-muted rounded-full px-2 py-0.5 text-muted-foreground">
+                  {admins.length}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Apenas estes e-mails podem acessar este painel administrativo.
+              </p>
 
-          <ul className="divide-y rounded-md border">
-            {admins.length === 0 && (
-              <li className="p-3 text-sm text-muted-foreground text-center">Nenhum administrador cadastrado</li>
-            )}
-            {admins.map((a) => (
-              <li key={a.id} className="flex items-center justify-between p-3">
-                <span className="text-sm">{a.email}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => callManage("remove", "admin", a.email)}
-                  disabled={busy || admins.length <= 1}
-                  aria-label="Remover administrador"
-                  title={admins.length <= 1 ? "Não é possível remover o último administrador" : ""}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
+              <div className="flex gap-2">
+                <Input
+                  type="email"
+                  placeholder="usuario@dominio.com"
+                  value={newAdmin}
+                  onChange={(e) => setNewAdmin(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAddAdmin()}
+                  disabled={busy}
+                />
+                <Button onClick={handleAddAdmin} disabled={busy || !newAdmin.trim()}>
+                  <Plus className="h-4 w-4 mr-1" /> Adicionar
                 </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+              </div>
+
+              <ul className="divide-y rounded-md border">
+                {admins.length === 0 && (
+                  <li className="p-3 text-sm text-muted-foreground text-center">Nenhum administrador cadastrado</li>
+                )}
+                {admins.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors">
+                    <span className="text-sm">{a.email}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => askRemoveAdmin(a)}
+                      disabled={busy || admins.length <= 1}
+                      aria-label="Remover administrador"
+                      title={admins.length <= 1 ? "Não é possível remover o último administrador" : ""}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        )}
       </main>
     </div>
   );
