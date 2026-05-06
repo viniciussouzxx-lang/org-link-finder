@@ -51,14 +51,19 @@ export const UnitEditor = () => {
   const [form, setForm] = useState<Partial<UnitRow>>({});
   const [saving, setSaving] = useState(false);
   const [historyId, setHistoryId] = useState<string | null>(null);
-  const [historyRows, setHistoryRows] = useState<Array<{
-    id: string; campo: string; valor_antigo: string | null; valor_novo: string | null;
-    alterado_por: string; created_at: string;
-  }>>([]);
+  const [historyRows, setHistoryRows] = useState<
+    Array<{
+      id: string;
+      campo: string;
+      valor_antigo: string | null;
+      valor_novo: string | null;
+      alterado_por: string;
+      created_at: string;
+    }>
+  >([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
-  const fieldLabel = (k: string) =>
-    FIELDS.find((f) => (f.key as string) === k)?.label ?? k;
+  const fieldLabel = (k: string) => FIELDS.find((f) => (f.key as string) === k)?.label ?? k;
 
   const openHistory = async (u: UnitRow) => {
     setHistoryId(u.id);
@@ -84,11 +89,7 @@ export const UnitEditor = () => {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("units")
-      .select("*")
-      .order("cidade", { ascending: true })
-      .limit(2000);
+    const { data, error } = await supabase.from("units").select("*").order("cidade", { ascending: true }).limit(2000);
     if (error) {
       toast({ title: "Erro ao carregar unidades", variant: "destructive" });
     } else {
@@ -97,13 +98,15 @@ export const UnitEditor = () => {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
     if (!q) return units;
     return units.filter((u) =>
-      [u.codigo, u.cidade, u.estado, u.universidade].some((v) => (v ?? "").toLowerCase().includes(q))
+      [u.codigo, u.cidade, u.estado, u.universidade].some((v) => (v ?? "").toLowerCase().includes(q)),
     );
   }, [units, search]);
 
@@ -117,20 +120,34 @@ export const UnitEditor = () => {
     setForm({});
   };
 
+  // ✅ FIXED: usando fetch direto para garantir que o header Authorization
+  // não seja sobrescrito pelo cliente Supabase
   const save = async () => {
     if (!editingId) return;
     setSaving(true);
     try {
       const updates: Record<string, string> = {};
       for (const f of FIELDS) updates[f.key as string] = (form[f.key] as string | null) ?? "";
+
       const token = localStorage.getItem("avp_auth_token");
-      const { data, error } = await supabase.functions.invoke("update-unit", {
-        body: { id: editingId, updates },
-        headers: { Authorization: `Bearer ${token}` },
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/update-unit`;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ id: editingId, updates }),
       });
-      if (error || (data as { error?: string })?.error) {
-        throw new Error((data as { error?: string })?.error ?? error?.message ?? "Erro");
+
+      const data = await res.json();
+
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error ?? "Erro ao salvar");
       }
+
       toast({ title: "Unidade atualizada" });
       await load();
       cancelEdit();
@@ -172,9 +189,7 @@ export const UnitEditor = () => {
       ) : (
         <div className="max-h-[480px] overflow-y-auto rounded-md border divide-y">
           {filtered.length === 0 && (
-            <div className="p-4 text-center text-sm text-muted-foreground">
-              Nenhuma unidade encontrada
-            </div>
+            <div className="p-4 text-center text-sm text-muted-foreground">Nenhuma unidade encontrada</div>
           )}
           {filtered.map((u) => (
             <div key={u.id} className="p-3">
@@ -186,9 +201,7 @@ export const UnitEditor = () => {
                         <Label className="text-xs">{f.label}</Label>
                         <Input
                           value={(form[f.key] as string | null) ?? ""}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, [f.key]: e.target.value }))
-                          }
+                          onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))}
                           disabled={saving}
                         />
                       </div>
@@ -199,11 +212,7 @@ export const UnitEditor = () => {
                       <X className="h-4 w-4 mr-1" /> Cancelar
                     </Button>
                     <Button size="sm" onClick={save} disabled={saving}>
-                      {saving ? (
-                        <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                      ) : (
-                        <Save className="h-4 w-4 mr-1" />
-                      )}
+                      {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
                       Salvar
                     </Button>
                   </div>
@@ -214,9 +223,7 @@ export const UnitEditor = () => {
                     <div className="font-medium truncate">
                       {u.codigo} — {u.cidade}/{u.estado}
                     </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {u.universidade || "—"}
-                    </div>
+                    <div className="text-xs text-muted-foreground truncate">{u.universidade || "—"}</div>
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" onClick={() => openHistory(u)}>
