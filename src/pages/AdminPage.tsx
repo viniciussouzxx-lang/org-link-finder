@@ -252,7 +252,7 @@ const AdminPage = () => {
 
       {/* Tabs */}
       <div className="border-b bg-card sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 flex gap-1 overflow-x-auto">
+        <div className="max-w-2xl mx-auto px-4 flex gap-1 overflow-x-auto justify-center">
           {TABS.map((tab) => (
             <button
               key={tab.id}
