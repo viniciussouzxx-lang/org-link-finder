@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Pencil, Loader2, Search, Save, X } from "lucide-react";
+import { Pencil, Loader2, Search, Save, X, History } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 interface UnitRow {
@@ -50,6 +50,37 @@ export const UnitEditor = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Partial<UnitRow>>({});
   const [saving, setSaving] = useState(false);
+  const [historyId, setHistoryId] = useState<string | null>(null);
+  const [historyRows, setHistoryRows] = useState<Array<{
+    id: string; campo: string; valor_antigo: string | null; valor_novo: string | null;
+    alterado_por: string; created_at: string;
+  }>>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  const fieldLabel = (k: string) =>
+    FIELDS.find((f) => (f.key as string) === k)?.label ?? k;
+
+  const openHistory = async (u: UnitRow) => {
+    setHistoryId(u.id);
+    setHistoryLoading(true);
+    const { data, error } = await supabase
+      .from("unit_audit_log")
+      .select("id, campo, valor_antigo, valor_novo, alterado_por, created_at")
+      .eq("unit_id", u.id)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) {
+      toast({ title: "Erro ao carregar histórico", variant: "destructive" });
+    } else {
+      setHistoryRows(data ?? []);
+    }
+    setHistoryLoading(false);
+  };
+
+  const closeHistory = () => {
+    setHistoryId(null);
+    setHistoryRows([]);
+  };
 
   const load = async () => {
     setLoading(true);
@@ -187,9 +218,54 @@ export const UnitEditor = () => {
                       {u.universidade || "—"}
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => startEdit(u)}>
-                    <Pencil className="h-4 w-4 mr-1" /> Editar
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => openHistory(u)}>
+                      <History className="h-4 w-4 mr-1" /> Histórico
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => startEdit(u)}>
+                      <Pencil className="h-4 w-4 mr-1" /> Editar
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {historyId === u.id && (
+                <div className="mt-3 rounded-md border bg-muted/30 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="text-sm font-medium flex items-center gap-2">
+                      <History className="h-4 w-4" /> Histórico de alterações
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={closeHistory}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  {historyLoading ? (
+                    <div className="flex justify-center py-4">
+                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    </div>
+                  ) : historyRows.length === 0 ? (
+                    <div className="text-xs text-muted-foreground py-2">
+                      Nenhuma alteração registrada para esta unidade.
+                    </div>
+                  ) : (
+                    <ul className="divide-y text-xs max-h-72 overflow-y-auto">
+                      {historyRows.map((h) => (
+                        <li key={h.id} className="py-2 space-y-1">
+                          <div className="flex justify-between gap-2 flex-wrap">
+                            <span className="font-medium">{fieldLabel(h.campo)}</span>
+                            <span className="text-muted-foreground">
+                              {new Date(h.created_at).toLocaleString("pt-BR")} — {h.alterado_por}
+                            </span>
+                          </div>
+                          <div className="text-muted-foreground">
+                            <span className="line-through opacity-70">{h.valor_antigo || "—"}</span>
+                            {" → "}
+                            <span className="text-foreground">{h.valor_novo || "—"}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
             </div>

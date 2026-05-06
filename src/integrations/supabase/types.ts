@@ -224,6 +224,42 @@ export type Database = {
         }
         Relationships: []
       }
+      unit_audit_log: {
+        Row: {
+          alterado_por: string
+          campo: string
+          cidade: string | null
+          codigo: string | null
+          created_at: string
+          id: string
+          unit_id: string
+          valor_antigo: string | null
+          valor_novo: string | null
+        }
+        Insert: {
+          alterado_por: string
+          campo: string
+          cidade?: string | null
+          codigo?: string | null
+          created_at?: string
+          id?: string
+          unit_id: string
+          valor_antigo?: string | null
+          valor_novo?: string | null
+        }
+        Update: {
+          alterado_por?: string
+          campo?: string
+          cidade?: string | null
+          codigo?: string | null
+          created_at?: string
+          id?: string
+          unit_id?: string
+          valor_antigo?: string | null
+          valor_novo?: string | null
+        }
+        Relationships: []
+      }
       unit_changes: {
         Row: {
           campo_alterado: string
