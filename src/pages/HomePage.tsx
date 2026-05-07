@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 
@@ -27,6 +27,13 @@ const navItems = [
     icon: BarChart3,
     path: "/dashboard",
     iconClass: "bg-home-purple-soft text-home-purple-strong",
+  },
+  {
+    title: "Calendário",
+    description: "Calendário escolar 2026.1 com turmas, feriados e entradas",
+    icon: Calendar,
+    path: "/calendario",
+    iconClass: "bg-home-green-soft text-home-green-strong",
   },
 ];
 
