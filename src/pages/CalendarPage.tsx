@@ -6,7 +6,7 @@ type DayCell = { day: number; label?: string; holiday?: boolean; carnival?: bool
 const months: { name: string; weekStart: number; days: DayCell[] }[] = [
   {
     name: "Fevereiro",
-    weekStart: 0, // 1 = Sunday (Dom)
+    weekStart: 0,
     days: [
       { day: 1 },
       { day: 2, label: "1" }, { day: 3, label: "1" }, { day: 4, label: "1" }, { day: 5, label: "1" },
@@ -23,7 +23,7 @@ const months: { name: string; weekStart: number; days: DayCell[] }[] = [
   },
   {
     name: "Março",
-    weekStart: 0, // 1 = Dom
+    weekStart: 0,
     days: [
       { day: 1 },
       { day: 2, label: "4" }, { day: 3, label: "4" }, { day: 4, label: "4" }, { day: 5, label: "4" },
@@ -39,7 +39,7 @@ const months: { name: string; weekStart: number; days: DayCell[] }[] = [
   },
   {
     name: "Abril",
-    weekStart: 3, // 1 = Qua
+    weekStart: 3,
     days: [
       { day: 1, label: "8" }, { day: 2, label: "8" }, { day: 3, label: "Fer", holiday: true }, { day: 4 },
       { day: 5 }, { day: 6, label: "9" }, { day: 7, label: "9" }, { day: 8, label: "9" }, { day: 9, label: "9" },
@@ -54,7 +54,7 @@ const months: { name: string; weekStart: number; days: DayCell[] }[] = [
   },
   {
     name: "Maio",
-    weekStart: 5, // 1 = Sex
+    weekStart: 5,
     days: [
       { day: 1, label: "Fer", holiday: true }, { day: 2 }, { day: 3 },
       { day: 4, label: "13" }, { day: 5, label: "13" }, { day: 6, label: "13" }, { day: 7, label: "13" },
@@ -69,7 +69,7 @@ const months: { name: string; weekStart: number; days: DayCell[] }[] = [
   },
   {
     name: "Junho",
-    weekStart: 1, // 1 = Seg
+    weekStart: 1,
     days: [
       { day: 1, label: "17" }, { day: 2, label: "17" }, { day: 3, label: "17" },
       { day: 4, label: "Fer", holiday: true }, { day: 5, label: "17" }, { day: 6 }, { day: 7 },
@@ -83,7 +83,7 @@ const months: { name: string; weekStart: number; days: DayCell[] }[] = [
   },
 ];
 
-const weekDays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const weekDays = ["D", "S", "T", "Q", "Q", "S", "S"];
 
 const turmas = [
   { dia: "Seg", periodo: "02/02 à 26/06" },
@@ -93,66 +93,92 @@ const turmas = [
   { dia: "Sex", periodo: "06/02 à 26/06" },
 ];
 
-const entradas = [
-  { label: "1ª. ENTRADA", data: "02/02/2026", encontros: "20 ENCONTROS" },
-  { label: "2ª. ENTRADA", data: "23/02/2026", encontros: "18 ENCONTROS" },
-  { label: "3ª. ENTRADA", data: "09/03/2026", encontros: "16 ENCONTROS" },
-  { label: "4ª. ENTRADA", data: "23/03/2026", encontros: "14 ENCONTROS" },
+const entradaColors = [
+  { bg: "#E6F1FB", color: "#185FA5", label: "1ª entrada", data: "02/02/2026", encontros: "20 encontros" },
+  { bg: "#EAF3DE", color: "#3B6D11", label: "2ª entrada", data: "23/02/2026", encontros: "18 encontros" },
+  { bg: "#FAEEDA", color: "#854F0B", label: "3ª entrada", data: "09/03/2026", encontros: "16 encontros" },
+  { bg: "#FBEAF0", color: "#993556", label: "4ª entrada", data: "23/03/2026", encontros: "14 encontros" },
 ];
 
+const entradaStarts: Record<string, { bg: string; color: string; label: string }> = {
+  "Fevereiro-2": entradaColors[0],
+  "Fevereiro-23": entradaColors[1],
+  "Março-9": entradaColors[2],
+  "Março-23": entradaColors[3],
+};
+
 const feriados = [
-  { mes: "Fevereiro", nome: "Carnaval", data: "16 à 20" },
+  { mes: "Fevereiro", nome: "Carnaval", data: "16 a 20" },
   { mes: "Abril", nome: "Sexta-feira Santa", data: "3" },
   { mes: "Abril", nome: "Tiradentes", data: "21" },
   { mes: "Maio", nome: "Dia do Trabalho", data: "1" },
   { mes: "Junho", nome: "Corpus Christi", data: "4" },
 ];
 
-const entradaStarts: Record<string, { bg: string; color: string; label: string }> = {
-  "Fevereiro-2": { bg: "#E6F1FB", color: "#185FA5", label: "1ª entrada" },
-  "Fevereiro-23": { bg: "#EAF3DE", color: "#3B6D11", label: "2ª entrada" },
-  "Março-9": { bg: "#FAEEDA", color: "#854F0B", label: "3ª entrada" },
-  "Março-23": { bg: "#FBEAF0", color: "#993556", label: "4ª entrada" },
-};
+const cardCls = "rounded-lg bg-white p-4";
+const cardStyle: React.CSSProperties = { border: "0.5px solid hsl(var(--border))" };
 
 const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
   const blanks = Array.from({ length: weekStart }, (_, i) => i);
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <h3 className="mb-3 text-center text-base font-semibold text-avp-blue">{name}</h3>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted-foreground">
-        {weekDays.map((d) => (
-          <div key={d} className="py-1">{d}</div>
+    <div className={cardCls} style={cardStyle}>
+      <h3
+        className="mb-3 text-center"
+        style={{ fontSize: 12, fontWeight: 500, color: "#185FA5", textTransform: "uppercase", letterSpacing: "0.07em" }}
+      >
+        {name}
+      </h3>
+      <div className="grid grid-cols-7 text-center" style={{ gap: 2 }}>
+        {weekDays.map((d, i) => (
+          <div
+            key={i}
+            style={{ fontSize: 10, textTransform: "uppercase", color: "hsl(var(--muted-foreground))", paddingBottom: 4 }}
+          >
+            {d}
+          </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[12px]">
-        {blanks.map((i) => (
-          <div key={`b-${i}`} />
-        ))}
+      <div className="grid grid-cols-7 text-center" style={{ gap: 2 }}>
+        {blanks.map((i) => <div key={`b-${i}`} />)}
         {days.map((d) => {
           const entrada = entradaStarts[`${name}-${d.day}`];
-          const useEntrada = entrada && !d.holiday && !d.carnival;
-          const bg = d.carnival
-            ? "bg-yellow-100 text-yellow-900"
-            : d.holiday
-              ? "bg-red-100 text-red-700 font-semibold"
-              : useEntrada
-                ? "font-semibold"
+          let style: React.CSSProperties = {
+            fontSize: 11,
+            minHeight: 22,
+            borderRadius: 5,
+            fontWeight: 400,
+            color: "hsl(var(--muted-foreground))",
+          };
+          let content: React.ReactNode = d.day;
+          if (d.holiday) {
+            style = { ...style, background: "#FCEBEB", color: "#A32D2D", fontWeight: 500 };
+          } else if (d.carnival) {
+            style = { ...style, background: "#FAEEDA", color: "#633806", fontWeight: 500 };
+          } else if (entrada) {
+            style = { ...style, background: entrada.bg, color: entrada.color, fontWeight: 700 };
+          } else if (d.label) {
+            style = { ...style, background: "#E6F1FB", color: "#185FA5", fontWeight: 500 };
+          }
+          const titleText = d.holiday
+            ? "Feriado"
+            : d.carnival
+              ? "Carnaval"
+              : entrada
+                ? `${entrada.label} • Aula ${d.label}`
                 : d.label
-                  ? "bg-home-blue-soft text-avp-blue font-semibold"
-                  : "bg-muted/40 text-foreground";
-          const inlineStyle = useEntrada ? { backgroundColor: entrada.bg, color: entrada.color } : undefined;
+                  ? `Aula ${d.label}`
+                  : undefined;
           return (
             <div
               key={d.day}
-              title={d.label && !d.holiday && !d.carnival ? `Aula ${d.label}` : d.label}
-              style={inlineStyle}
-              className={`group relative flex items-center justify-center rounded-md px-1 py-1.5 min-h-[44px] cursor-default ${bg}`}
+              title={titleText}
+              style={style}
+              className="group relative flex items-center justify-center cursor-default px-1 py-1"
             >
-              <span className="text-[12px] leading-none font-medium">{d.day}</span>
-              {d.label && (
-                <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 translate-x-3 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap z-10 ml-4">
-                  {d.holiday ? "Feriado" : d.carnival ? "Carnaval" : useEntrada ? `${entrada.label} • Aula ${d.label}` : `Aula ${d.label}`}
+              <span>{content}</span>
+              {titleText && (
+                <span className="pointer-events-none absolute left-1/2 -bottom-6 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap z-10">
+                  {titleText}
                 </span>
               )}
             </div>
@@ -162,6 +188,65 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
     </div>
   );
 };
+
+const SidePanel = () => (
+  <div className={cardCls} style={cardStyle}>
+    <h3
+      className="mb-1 text-center"
+      style={{ fontSize: 12, fontWeight: 500, color: "#185FA5", textTransform: "uppercase", letterSpacing: "0.07em" }}
+    >
+      Turmas de Fevereiro
+    </h3>
+    <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }} className="text-center mb-3">
+      Período: início e término
+    </p>
+    <div>
+      {turmas.map((t) => (
+        <div
+          key={t.dia}
+          className="flex justify-between py-1.5"
+          style={{ fontSize: 12, borderBottom: "0.5px solid hsl(var(--border))" }}
+        >
+          <span style={{ fontWeight: 500 }}>{t.dia}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))" }}>{t.periodo}</span>
+        </div>
+      ))}
+    </div>
+    <div className="mt-3 space-y-1.5">
+      {entradaColors.map((e) => (
+        <div
+          key={e.label}
+          className="rounded-md px-2.5 py-1.5 flex justify-between items-center"
+          style={{ background: e.bg, color: e.color, fontSize: 11 }}
+        >
+          <span style={{ fontWeight: 600 }}>{e.label}</span>
+          <span>{e.data} · {e.encontros}</span>
+        </div>
+      ))}
+    </div>
+    <div className="mt-3 pt-3" style={{ borderTop: "0.5px solid hsl(var(--border))" }}>
+      <p style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "hsl(var(--muted-foreground))" }} className="mb-2">
+        Legenda
+      </p>
+      <ul className="space-y-1" style={{ fontSize: 11 }}>
+        {entradaColors.map((e) => (
+          <li key={e.label} className="flex items-center gap-2">
+            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: e.bg, border: `1px solid ${e.color}` }} />
+            <span style={{ color: "hsl(var(--foreground))" }}>{e.label}</span>
+          </li>
+        ))}
+        <li className="flex items-center gap-2">
+          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#FCEBEB", border: "1px solid #A32D2D" }} />
+          Feriado
+        </li>
+        <li className="flex items-center gap-2">
+          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#185FA5" }} />
+          Evento
+        </li>
+      </ul>
+    </div>
+  </div>
+);
 
 const CalendarPage = () => {
   const navigate = useNavigate();
@@ -187,67 +272,45 @@ const CalendarPage = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-6">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {months.map((m) => (
-            <MonthGrid key={m.name} {...m} />
-          ))}
-
-          <div className="rounded-xl border border-border bg-card p-4">
-            <h3 className="mb-3 text-center text-base font-semibold text-avp-blue">Turmas de Fevereiro</h3>
-            <p className="text-[11px] text-muted-foreground mb-2">Período: Início e Término</p>
-            <table className="w-full text-[12px]">
-              <tbody>
-                {turmas.map((t) => (
-                  <tr key={t.dia} className="border-b border-border last:border-0">
-                    <td className="py-1.5 font-semibold">{t.dia}</td>
-                    <td className="py-1.5 text-right">{t.periodo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="mt-4 space-y-1.5">
-              {entradas.map((e, idx) => {
-                const colors = [
-                  { bg: "#E6F1FB", color: "#185FA5" },
-                  { bg: "#EAF3DE", color: "#3B6D11" },
-                  { bg: "#FAEEDA", color: "#854F0B" },
-                  { bg: "#FBEAF0", color: "#993556" },
-                ][idx];
-                return (
-                  <div key={e.label} className="flex justify-between text-[11.5px] rounded px-2 py-1.5" style={{ backgroundColor: colors.bg }}>
-                    <span className="font-semibold" style={{ color: colors.color }}>{e.label}: {e.data}</span>
-                    <span className="text-muted-foreground">{e.encontros}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-4 border-t border-border pt-3">
-              <p className="text-[11px] font-semibold text-muted-foreground mb-2">Legenda</p>
-              <ul className="space-y-1 text-[11.5px]">
-                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#E6F1FB", border: "1px solid #185FA5" }} /> 1ª entrada (02/02)</li>
-                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#EAF3DE", border: "1px solid #3B6D11" }} /> 2ª entrada (23/02)</li>
-                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#FAEEDA", border: "1px solid #854F0B" }} /> 3ª entrada (09/03)</li>
-                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#FBEAF0", border: "1px solid #993556" }} /> 4ª entrada (23/03)</li>
-                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm bg-red-100 border border-red-400" /> Feriado</li>
-                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm bg-foreground" /> Evento</li>
-              </ul>
-            </div>
-          </div>
+      <main className="mx-auto max-w-6xl" style={{ padding: "1.25rem" }}>
+        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 12 }}>
+          <MonthGrid {...months[0]} />
+          <MonthGrid {...months[1]} />
+          <MonthGrid {...months[2]} />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 mt-3" style={{ gap: 12 }}>
+          <MonthGrid {...months[3]} />
+          <MonthGrid {...months[4]} />
+          <SidePanel />
         </div>
 
-        <div className="mt-4 rounded-xl border border-border bg-card p-4">
-          <h3 className="mb-3 text-base font-semibold text-avp-blue">Feriados Nacionais</h3>
-          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className={`mt-3 ${cardCls}`} style={cardStyle}>
+          <h3 className="mb-3" style={{ fontSize: 13, fontWeight: 500, color: "#185FA5" }}>
+            Feriados Nacionais
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" style={{ gap: 8 }}>
             {feriados.map((f, i) => (
-              <div key={i} className="rounded-lg bg-red-50 border border-red-200 px-3 py-2">
-                <p className="text-[10px] uppercase font-semibold text-red-600">{f.mes}</p>
-                <p className="text-[13px] font-semibold text-red-900">{f.nome}</p>
-                <p className="text-[12px] text-red-700">Dia: {f.data}</p>
+              <div
+                key={i}
+                style={{
+                  background: "#FCEBEB",
+                  border: "0.5px solid #F7C1C1",
+                  borderRadius: 6,
+                  padding: "8px 10px",
+                }}
+              >
+                <p style={{ fontSize: 9, textTransform: "uppercase", color: "#A32D2D", letterSpacing: "0.06em" }}>
+                  {f.mes}
+                </p>
+                <p style={{ fontSize: 12, fontWeight: 500, color: "#791F1F" }}>{f.nome}</p>
+                <p style={{ fontSize: 11, color: "#A32D2D" }}>Dia: {f.data}</p>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[11px] italic text-muted-foreground">
+          <p
+            style={{ fontSize: 11, fontStyle: "italic", color: "hsl(var(--muted-foreground))" }}
+            className="mt-3"
+          >
             (*) As reposições de aula, em função dos feriados locais, deverão ser compensadas nas sextas-feiras.
           </p>
         </div>
