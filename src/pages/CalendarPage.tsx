@@ -175,9 +175,11 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
               style={style}
               className="group relative flex items-center justify-center cursor-default px-1 py-1"
             >
-              <span>{content}</span>
+              <span>{d.day}</span>
               {titleText && (
-                <span className="pointer-events-none absolute left-1/2 -bottom-6 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap z-10">
+                <span
+                  className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-1 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap z-20 shadow-md"
+                >
                   {titleText}
                 </span>
               )}
