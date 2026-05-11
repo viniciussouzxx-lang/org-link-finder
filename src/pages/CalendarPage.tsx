@@ -108,6 +108,13 @@ const feriados = [
   { mes: "Junho", nome: "Corpus Christi", data: "4" },
 ];
 
+const entradaStarts: Record<string, { bg: string; color: string; label: string }> = {
+  "Fevereiro-2": { bg: "#E6F1FB", color: "#185FA5", label: "1ª entrada" },
+  "Fevereiro-23": { bg: "#EAF3DE", color: "#3B6D11", label: "2ª entrada" },
+  "Março-9": { bg: "#FAEEDA", color: "#854F0B", label: "3ª entrada" },
+  "Março-23": { bg: "#FBEAF0", color: "#993556", label: "4ª entrada" },
+};
+
 const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
   const blanks = Array.from({ length: weekStart }, (_, i) => i);
   return (
@@ -123,23 +130,29 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
           <div key={`b-${i}`} />
         ))}
         {days.map((d) => {
+          const entrada = entradaStarts[`${name}-${d.day}`];
+          const useEntrada = entrada && !d.holiday && !d.carnival;
           const bg = d.carnival
             ? "bg-yellow-100 text-yellow-900"
             : d.holiday
               ? "bg-red-100 text-red-700 font-semibold"
-              : d.label
-                ? "bg-home-blue-soft text-avp-blue font-semibold"
-                : "bg-muted/40 text-foreground";
+              : useEntrada
+                ? "font-semibold"
+                : d.label
+                  ? "bg-home-blue-soft text-avp-blue font-semibold"
+                  : "bg-muted/40 text-foreground";
+          const inlineStyle = useEntrada ? { backgroundColor: entrada.bg, color: entrada.color } : undefined;
           return (
             <div
               key={d.day}
               title={d.label && !d.holiday && !d.carnival ? `Aula ${d.label}` : d.label}
+              style={inlineStyle}
               className={`group relative flex items-center justify-center rounded-md px-1 py-1.5 min-h-[44px] cursor-default ${bg}`}
             >
               <span className="text-[12px] leading-none font-medium">{d.day}</span>
               {d.label && (
                 <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 translate-x-3 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap z-10 ml-4">
-                  {d.holiday ? "Feriado" : d.carnival ? "Carnaval" : `Aula ${d.label}`}
+                  {d.holiday ? "Feriado" : d.carnival ? "Carnaval" : useEntrada ? `${entrada.label} • Aula ${d.label}` : `Aula ${d.label}`}
                 </span>
               )}
             </div>
@@ -194,12 +207,31 @@ const CalendarPage = () => {
               </tbody>
             </table>
             <div className="mt-4 space-y-1.5">
-              {entradas.map((e) => (
-                <div key={e.label} className="flex justify-between text-[11.5px] bg-home-blue-soft/40 rounded px-2 py-1.5">
-                  <span className="font-semibold text-avp-blue">{e.label}: {e.data}</span>
-                  <span className="text-muted-foreground">{e.encontros}</span>
-                </div>
-              ))}
+              {entradas.map((e, idx) => {
+                const colors = [
+                  { bg: "#E6F1FB", color: "#185FA5" },
+                  { bg: "#EAF3DE", color: "#3B6D11" },
+                  { bg: "#FAEEDA", color: "#854F0B" },
+                  { bg: "#FBEAF0", color: "#993556" },
+                ][idx];
+                return (
+                  <div key={e.label} className="flex justify-between text-[11.5px] rounded px-2 py-1.5" style={{ backgroundColor: colors.bg }}>
+                    <span className="font-semibold" style={{ color: colors.color }}>{e.label}: {e.data}</span>
+                    <span className="text-muted-foreground">{e.encontros}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="text-[11px] font-semibold text-muted-foreground mb-2">Legenda</p>
+              <ul className="space-y-1 text-[11.5px]">
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#E6F1FB", border: "1px solid #185FA5" }} /> 1ª entrada (02/02)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#EAF3DE", border: "1px solid #3B6D11" }} /> 2ª entrada (23/02)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#FAEEDA", border: "1px solid #854F0B" }} /> 3ª entrada (09/03)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#FBEAF0", border: "1px solid #993556" }} /> 4ª entrada (23/03)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm bg-red-100 border border-red-400" /> Feriado</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm bg-foreground" /> Evento</li>
+              </ul>
             </div>
           </div>
         </div>
