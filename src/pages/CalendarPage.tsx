@@ -150,7 +150,6 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
             fontWeight: 400,
             color: "hsl(var(--muted-foreground))",
           };
-          let content: React.ReactNode = d.day;
           if (d.holiday) {
             style = { ...style, background: "#FCEBEB", color: "#A32D2D", fontWeight: 500 };
           } else if (d.carnival) {
@@ -169,22 +168,23 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
                 : d.label
                   ? `Aula ${d.label}`
                   : undefined;
-          return (
+          const cell = (
             <div
-              key={d.day}
-              title={titleText}
               style={style}
-              className="group relative flex items-center justify-center cursor-default px-1 py-1"
+              className="flex items-center justify-center cursor-default px-1 py-1"
             >
               <span>{d.day}</span>
-              {titleText && (
-                <span
-                  className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-1 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap z-20 shadow-md"
-                >
-                  {titleText}
-                </span>
-              )}
             </div>
+          );
+          return titleText ? (
+            <Tooltip key={d.day} delayDuration={200}>
+              <TooltipTrigger asChild>{cell}</TooltipTrigger>
+              <TooltipContent side="right" sideOffset={4} className="text-[10px] font-semibold">
+                {titleText}
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <div key={d.day}>{cell}</div>
           );
         })}
       </div>
@@ -275,49 +275,51 @@ const CalendarPage = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl" style={{ padding: "1.25rem" }}>
-        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 12 }}>
-          <MonthGrid {...months[0]} />
-          <MonthGrid {...months[1]} />
-          <MonthGrid {...months[2]} />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 mt-3" style={{ gap: 12 }}>
-          <MonthGrid {...months[3]} />
-          <MonthGrid {...months[4]} />
-          <SidePanel />
-        </div>
-
-        <div className={`mt-3 ${cardCls}`} style={cardStyle}>
-          <h3 className="mb-3" style={{ fontSize: 13, fontWeight: 500, color: "#185FA5" }}>
-            Feriados Nacionais
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" style={{ gap: 8 }}>
-            {feriados.map((f, i) => (
-              <div
-                key={i}
-                style={{
-                  background: "#FCEBEB",
-                  border: "0.5px solid #F7C1C1",
-                  borderRadius: 6,
-                  padding: "8px 10px",
-                }}
-              >
-                <p style={{ fontSize: 9, textTransform: "uppercase", color: "#A32D2D", letterSpacing: "0.06em" }}>
-                  {f.mes}
-                </p>
-                <p style={{ fontSize: 12, fontWeight: 500, color: "#791F1F" }}>{f.nome}</p>
-                <p style={{ fontSize: 11, color: "#A32D2D" }}>Dia: {f.data}</p>
-              </div>
-            ))}
+      <TooltipProvider>
+        <main className="mx-auto max-w-6xl" style={{ padding: "1.25rem" }}>
+          <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 12 }}>
+            <MonthGrid {...months[0]} />
+            <MonthGrid {...months[1]} />
+            <MonthGrid {...months[2]} />
           </div>
-          <p
-            style={{ fontSize: 11, fontStyle: "italic", color: "hsl(var(--muted-foreground))" }}
-            className="mt-3"
-          >
-            (*) As reposições de aula, em função dos feriados locais, deverão ser compensadas nas sextas-feiras.
-          </p>
-        </div>
-      </main>
+          <div className="grid grid-cols-1 md:grid-cols-3 mt-3" style={{ gap: 12 }}>
+            <MonthGrid {...months[3]} />
+            <MonthGrid {...months[4]} />
+            <SidePanel />
+          </div>
+
+          <div className={`mt-3 ${cardCls}`} style={cardStyle}>
+            <h3 className="mb-3" style={{ fontSize: 13, fontWeight: 500, color: "#185FA5" }}>
+              Feriados Nacionais
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" style={{ gap: 8 }}>
+              {feriados.map((f, i) => (
+                <div
+                  key={i}
+                  style={{
+                    background: "#FCEBEB",
+                    border: "0.5px solid #F7C1C1",
+                    borderRadius: 6,
+                    padding: "8px 10px",
+                  }}
+                >
+                  <p style={{ fontSize: 9, textTransform: "uppercase", color: "#A32D2D", letterSpacing: "0.06em" }}>
+                    {f.mes}
+                  </p>
+                  <p style={{ fontSize: 12, fontWeight: 500, color: "#791F1F" }}>{f.nome}</p>
+                  <p style={{ fontSize: 11, color: "#A32D2D" }}>Dia: {f.data}</p>
+                </div>
+              ))}
+            </div>
+            <p
+              style={{ fontSize: 11, fontStyle: "italic", color: "hsl(var(--muted-foreground))" }}
+              className="mt-3"
+            >
+              (*) As reposições de aula, em função dos feriados locais, deverão ser compensadas nas sextas-feiras.
+            </p>
+          </div>
+        </main>
+      </TooltipProvider>
     </div>
   );
 };
