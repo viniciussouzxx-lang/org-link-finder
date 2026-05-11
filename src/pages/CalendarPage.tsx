@@ -108,6 +108,13 @@ const feriados = [
   { mes: "Junho", nome: "Corpus Christi", data: "4" },
 ];
 
+const entradaStarts: Record<string, { bg: string; color: string; label: string }> = {
+  "Fevereiro-2": { bg: "#E6F1FB", color: "#185FA5", label: "1ª entrada" },
+  "Fevereiro-23": { bg: "#EAF3DE", color: "#3B6D11", label: "2ª entrada" },
+  "Março-9": { bg: "#FAEEDA", color: "#854F0B", label: "3ª entrada" },
+  "Março-23": { bg: "#FBEAF0", color: "#993556", label: "4ª entrada" },
+};
+
 const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
   const blanks = Array.from({ length: weekStart }, (_, i) => i);
   return (
