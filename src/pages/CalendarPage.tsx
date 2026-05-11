@@ -207,12 +207,31 @@ const CalendarPage = () => {
               </tbody>
             </table>
             <div className="mt-4 space-y-1.5">
-              {entradas.map((e) => (
-                <div key={e.label} className="flex justify-between text-[11.5px] bg-home-blue-soft/40 rounded px-2 py-1.5">
-                  <span className="font-semibold text-avp-blue">{e.label}: {e.data}</span>
-                  <span className="text-muted-foreground">{e.encontros}</span>
-                </div>
-              ))}
+              {entradas.map((e, idx) => {
+                const colors = [
+                  { bg: "#E6F1FB", color: "#185FA5" },
+                  { bg: "#EAF3DE", color: "#3B6D11" },
+                  { bg: "#FAEEDA", color: "#854F0B" },
+                  { bg: "#FBEAF0", color: "#993556" },
+                ][idx];
+                return (
+                  <div key={e.label} className="flex justify-between text-[11.5px] rounded px-2 py-1.5" style={{ backgroundColor: colors.bg }}>
+                    <span className="font-semibold" style={{ color: colors.color }}>{e.label}: {e.data}</span>
+                    <span className="text-muted-foreground">{e.encontros}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="text-[11px] font-semibold text-muted-foreground mb-2">Legenda</p>
+              <ul className="space-y-1 text-[11.5px]">
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#E6F1FB", border: "1px solid #185FA5" }} /> 1ª entrada (02/02)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#EAF3DE", border: "1px solid #3B6D11" }} /> 2ª entrada (23/02)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#FAEEDA", border: "1px solid #854F0B" }} /> 3ª entrada (09/03)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#FBEAF0", border: "1px solid #993556" }} /> 4ª entrada (23/03)</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm bg-red-100 border border-red-400" /> Feriado</li>
+                <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-sm bg-foreground" /> Evento</li>
+              </ul>
             </div>
           </div>
         </div>
