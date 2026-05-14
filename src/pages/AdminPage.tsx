@@ -91,8 +91,11 @@ const AdminPage = () => {
 
   const [domains, setDomains] = useState<DomainRow[]>([]);
   const [admins, setAdmins] = useState<AdminRow[]>([]);
+  const [emails, setEmails] = useState<EmailRow[]>([]);
   const [newDomain, setNewDomain] = useState("");
   const [newAdmin, setNewAdmin] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailFilter, setEmailFilter] = useState("");
   const [busy, setBusy] = useState(false);
 
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
