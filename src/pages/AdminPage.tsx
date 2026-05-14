@@ -34,6 +34,10 @@ interface AdminRow {
   id: string;
   email: string;
 }
+interface EmailRow {
+  id: string;
+  email: string;
+}
 
 type Tab = "manutencao" | "unidades" | "importacoes" | "acessos";
 
