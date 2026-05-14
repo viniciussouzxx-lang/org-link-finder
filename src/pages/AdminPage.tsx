@@ -508,6 +508,67 @@ const AdminPage = () => {
                 ))}
               </ul>
             </section>
+
+            {/* Controle de Acesso (e-mails autorizados) */}
+            <section className="rounded-lg border bg-card p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <Mail className="h-5 w-5 text-primary" />
+                <h2 className="font-semibold text-lg">Controle de Acesso</h2>
+                <span className="ml-auto text-xs font-medium bg-muted rounded-full px-2 py-0.5 text-muted-foreground">
+                  {emails.length}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Apenas e-mails desta lista podem fazer login no sistema. E-mails fora da lista verão a mensagem de
+                "não autorizado" ao tentar entrar.
+              </p>
+
+              <div className="space-y-2">
+                <Textarea
+                  placeholder="usuario@dominio.com&#10;Cole vários e-mails (separados por vírgula, espaço ou linha)"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  rows={3}
+                  disabled={busy}
+                  className="font-mono text-sm"
+                />
+                <Button onClick={handleAddEmail} disabled={busy || !newEmail.trim()} className="w-full">
+                  <Plus className="h-4 w-4 mr-1" /> Adicionar e-mail(s)
+                </Button>
+              </div>
+
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar e-mail..."
+                  value={emailFilter}
+                  onChange={(e) => setEmailFilter(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+
+              <ul className="divide-y rounded-md border max-h-96 overflow-y-auto">
+                {filteredEmails.length === 0 && (
+                  <li className="p-3 text-sm text-muted-foreground text-center">
+                    {emails.length === 0 ? "Nenhum e-mail cadastrado" : "Nenhum e-mail corresponde ao filtro"}
+                  </li>
+                )}
+                {filteredEmails.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors">
+                    <span className="text-sm">{e.email}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => askRemoveEmail(e)}
+                      disabled={busy}
+                      aria-label="Remover e-mail"
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         )}
       </main>
