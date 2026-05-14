@@ -129,9 +129,24 @@ const AdminPage = () => {
     setEmails((e as EmailRow[]) ?? []);
   };
 
+  const loadLoginAttempts = async () => {
+    setAuditLoading(true);
+    const { data } = await supabase
+      .from("login_attempts_log")
+      .select("id, email, reason, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    setLoginAttempts((data as LoginAttemptRow[]) ?? []);
+    setAuditLoading(false);
+  };
+
   useEffect(() => {
     if (isAdmin) loadLists();
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin && activeTab === "auditoria") loadLoginAttempts();
+  }, [isAdmin, activeTab]);
 
   if (adminLoading || maintenanceLoading) {
     return (
