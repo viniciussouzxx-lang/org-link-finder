@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { action, type, value } = body as {
       action: "add" | "remove";
-      type: "domain" | "admin";
+      type: "domain" | "admin" | "email";
       value: string;
     };
 
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-    } else if (type === "admin") {
+    } else if (type === "admin" || type === "email") {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
         return new Response(JSON.stringify({ error: "E-mail inválido" }), {
           status: 400,
@@ -61,7 +61,8 @@ Deno.serve(async (req) => {
 
     const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-    const table = type === "domain" ? "allowed_domains" : "admin_emails";
+    const table =
+      type === "domain" ? "allowed_domains" : type === "admin" ? "admin_emails" : "allowed_emails";
     const column = type === "domain" ? "domain" : "email";
 
     if (action === "add") {
