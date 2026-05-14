@@ -21,6 +21,8 @@ import {
   AlertTriangle,
   X,
   CheckCircle2,
+  Mail,
+  Search,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
@@ -31,6 +33,10 @@ interface DomainRow {
   domain: string;
 }
 interface AdminRow {
+  id: string;
+  email: string;
+}
+interface EmailRow {
   id: string;
   email: string;
 }
@@ -87,8 +93,11 @@ const AdminPage = () => {
 
   const [domains, setDomains] = useState<DomainRow[]>([]);
   const [admins, setAdmins] = useState<AdminRow[]>([]);
+  const [emails, setEmails] = useState<EmailRow[]>([]);
   const [newDomain, setNewDomain] = useState("");
   const [newAdmin, setNewAdmin] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailFilter, setEmailFilter] = useState("");
   const [busy, setBusy] = useState(false);
 
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
@@ -99,12 +108,14 @@ const AdminPage = () => {
   }, [enabled, message]);
 
   const loadLists = async () => {
-    const [{ data: d }, { data: a }] = await Promise.all([
+    const [{ data: d }, { data: a }, { data: e }] = await Promise.all([
       supabase.from("allowed_domains").select("id, domain").order("domain"),
       supabase.from("admin_emails").select("id, email").order("email"),
+      supabase.from("allowed_emails").select("id, email").order("email"),
     ]);
     setDomains((d as DomainRow[]) ?? []);
     setAdmins((a as AdminRow[]) ?? []);
+    setEmails((e as EmailRow[]) ?? []);
   };
 
   useEffect(() => {
@@ -158,7 +169,7 @@ const AdminPage = () => {
     }
   };
 
-  const callManage = async (action: "add" | "remove", type: "domain" | "admin", value: string) => {
+  const callManage = async (action: "add" | "remove", type: "domain" | "admin" | "email", value: string) => {
     setBusy(true);
     try {
       const token = localStorage.getItem("avp_auth_token");
@@ -222,6 +233,64 @@ const AdminPage = () => {
       },
     });
   };
+
+  const handleAddEmail = async () => {
+    const raw = newEmail.trim();
+    if (!raw) return;
+    // Suporta colar vários e-mails (separados por vírgula, ponto-e-vírgula, espaço ou quebra de linha)
+    const list = Array.from(
+      new Set(
+        raw
+          .split(/[\s,;]+/)
+          .map((v) => v.toLowerCase().trim())
+          .filter(Boolean),
+      ),
+    );
+    if (list.length === 0) return;
+    setBusy(true);
+    let added = 0;
+    let failed = 0;
+    for (const v of list) {
+      try {
+        const token = localStorage.getItem("avp_auth_token");
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-access`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ action: "add", type: "email", value: v }),
+        });
+        if (res.ok) added++;
+        else failed++;
+      } catch {
+        failed++;
+      }
+    }
+    await loadLists();
+    setBusy(false);
+    setNewEmail("");
+    toast({
+      title: `${added} adicionado(s)`,
+      description: failed > 0 ? `${failed} ignorado(s) (já cadastrado ou inválido)` : undefined,
+    });
+  };
+
+  const askRemoveEmail = (e: EmailRow) => {
+    setConfirm({
+      message: `Remover ${e.email} da lista de acesso? Este e-mail não poderá mais fazer login.`,
+      onConfirm: async () => {
+        setConfirm(null);
+        await callManage("remove", "email", e.email);
+      },
+    });
+  };
+
+  const filteredEmails = emails.filter((e) =>
+    emailFilter.trim() ? e.email.toLowerCase().includes(emailFilter.toLowerCase().trim()) : true,
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -432,6 +501,67 @@ const AdminPage = () => {
                       disabled={busy || admins.length <= 1}
                       aria-label="Remover administrador"
                       title={admins.length <= 1 ? "Não é possível remover o último administrador" : ""}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Controle de Acesso (e-mails autorizados) */}
+            <section className="rounded-lg border bg-card p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <Mail className="h-5 w-5 text-primary" />
+                <h2 className="font-semibold text-lg">Controle de Acesso</h2>
+                <span className="ml-auto text-xs font-medium bg-muted rounded-full px-2 py-0.5 text-muted-foreground">
+                  {emails.length}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Apenas e-mails desta lista podem fazer login no sistema. E-mails fora da lista verão a mensagem de
+                "não autorizado" ao tentar entrar.
+              </p>
+
+              <div className="space-y-2">
+                <Textarea
+                  placeholder="usuario@dominio.com&#10;Cole vários e-mails (separados por vírgula, espaço ou linha)"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  rows={3}
+                  disabled={busy}
+                  className="font-mono text-sm"
+                />
+                <Button onClick={handleAddEmail} disabled={busy || !newEmail.trim()} className="w-full">
+                  <Plus className="h-4 w-4 mr-1" /> Adicionar e-mail(s)
+                </Button>
+              </div>
+
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar e-mail..."
+                  value={emailFilter}
+                  onChange={(e) => setEmailFilter(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+
+              <ul className="divide-y rounded-md border max-h-96 overflow-y-auto">
+                {filteredEmails.length === 0 && (
+                  <li className="p-3 text-sm text-muted-foreground text-center">
+                    {emails.length === 0 ? "Nenhum e-mail cadastrado" : "Nenhum e-mail corresponde ao filtro"}
+                  </li>
+                )}
+                {filteredEmails.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors">
+                    <span className="text-sm">{e.email}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => askRemoveEmail(e)}
+                      disabled={busy}
+                      aria-label="Remover e-mail"
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
