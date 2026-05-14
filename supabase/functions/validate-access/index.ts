@@ -72,6 +72,14 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const logDenied = async (reason: string) => {
+      try {
+        await supabaseDomainCheck.from("login_attempts_log").insert({ email: emailLower, reason });
+      } catch (e) {
+        console.error("Failed to log denied attempt:", e);
+      }
+    };
+
     const { data: domainRecord } = await supabaseDomainCheck
       .from("allowed_domains")
       .select("domain")
