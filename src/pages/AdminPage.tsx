@@ -167,7 +167,7 @@ const AdminPage = () => {
     }
   };
 
-  const callManage = async (action: "add" | "remove", type: "domain" | "admin", value: string) => {
+  const callManage = async (action: "add" | "remove", type: "domain" | "admin" | "email", value: string) => {
     setBusy(true);
     try {
       const token = localStorage.getItem("avp_auth_token");
