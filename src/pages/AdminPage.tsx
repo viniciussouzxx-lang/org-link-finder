@@ -106,6 +106,9 @@ const AdminPage = () => {
   const [newAdmin, setNewAdmin] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [emailFilter, setEmailFilter] = useState("");
+  const [loginAttempts, setLoginAttempts] = useState<LoginAttemptRow[]>([]);
+  const [auditFilter, setAuditFilter] = useState("");
+  const [auditLoading, setAuditLoading] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
