@@ -85,6 +85,20 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Verifica se o e-mail está na lista de e-mails autorizados (controle de acesso)
+    const { data: emailRecord } = await supabaseDomainCheck
+      .from("allowed_emails")
+      .select("email")
+      .eq("email", emailLower)
+      .maybeSingle();
+
+    if (!emailRecord) {
+      return new Response(
+        JSON.stringify({ error: "Este e-mail não tem autorização para acessar o sistema." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const ACCESS_PASSWORD = Deno.env.get("ACCESS_PASSWORD");
     if (!ACCESS_PASSWORD) {
       console.error("ACCESS_PASSWORD secret not configured");
