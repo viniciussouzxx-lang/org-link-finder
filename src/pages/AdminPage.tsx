@@ -86,6 +86,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "unidades", label: "Unidades", icon: <Building2 className="h-4 w-4" /> },
   { id: "importacoes", label: "Importações", icon: <BarChart3 className="h-4 w-4" /> },
   { id: "acessos", label: "Acessos", icon: <Shield className="h-4 w-4" /> },
+  { id: "auditoria", label: "Auditoria", icon: <ClipboardList className="h-4 w-4" /> },
 ];
 
 const AdminPage = () => {
