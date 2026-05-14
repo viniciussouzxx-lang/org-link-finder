@@ -106,12 +106,14 @@ const AdminPage = () => {
   }, [enabled, message]);
 
   const loadLists = async () => {
-    const [{ data: d }, { data: a }] = await Promise.all([
+    const [{ data: d }, { data: a }, { data: e }] = await Promise.all([
       supabase.from("allowed_domains").select("id, domain").order("domain"),
       supabase.from("admin_emails").select("id, email").order("email"),
+      supabase.from("allowed_emails").select("id, email").order("email"),
     ]);
     setDomains((d as DomainRow[]) ?? []);
     setAdmins((a as AdminRow[]) ?? []);
+    setEmails((e as EmailRow[]) ?? []);
   };
 
   useEffect(() => {
