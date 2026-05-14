@@ -87,6 +87,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!domainRecord) {
+      await logDenied("Domínio não autorizado");
       return new Response(
         JSON.stringify({ error: "Domínio de e-mail não autorizado" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -101,6 +102,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!emailRecord) {
+      await logDenied("E-mail não autorizado");
       return new Response(
         JSON.stringify({ error: "Este e-mail não tem autorização para acessar o sistema." }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -117,6 +119,7 @@ Deno.serve(async (req) => {
     }
 
     if (password !== ACCESS_PASSWORD) {
+      await logDenied("Senha incorreta");
       return new Response(JSON.stringify({ error: "Senha incorreta" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
