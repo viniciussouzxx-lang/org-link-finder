@@ -41,8 +41,14 @@ interface EmailRow {
   id: string;
   email: string;
 }
+interface LoginAttemptRow {
+  id: string;
+  email: string;
+  reason: string;
+  created_at: string;
+}
 
-type Tab = "manutencao" | "unidades" | "importacoes" | "acessos";
+type Tab = "manutencao" | "unidades" | "importacoes" | "acessos" | "auditoria";
 
 // Dialogo de confirmação simples inline
 const ConfirmDialog = ({
