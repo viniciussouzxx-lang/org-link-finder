@@ -218,6 +218,27 @@ export type Database = {
         }
         Relationships: []
       }
+      login_attempts_log: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          reason?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Mail,
   Search,
+  ClipboardList,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
@@ -40,8 +41,14 @@ interface EmailRow {
   id: string;
   email: string;
 }
+interface LoginAttemptRow {
+  id: string;
+  email: string;
+  reason: string;
+  created_at: string;
+}
 
-type Tab = "manutencao" | "unidades" | "importacoes" | "acessos";
+type Tab = "manutencao" | "unidades" | "importacoes" | "acessos" | "auditoria";
 
 // Dialogo de confirmação simples inline
 const ConfirmDialog = ({
@@ -79,6 +86,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "unidades", label: "Unidades", icon: <Building2 className="h-4 w-4" /> },
   { id: "importacoes", label: "Importações", icon: <BarChart3 className="h-4 w-4" /> },
   { id: "acessos", label: "Acessos", icon: <Shield className="h-4 w-4" /> },
+  { id: "auditoria", label: "Auditoria", icon: <ClipboardList className="h-4 w-4" /> },
 ];
 
 const AdminPage = () => {
@@ -98,6 +106,9 @@ const AdminPage = () => {
   const [newAdmin, setNewAdmin] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [emailFilter, setEmailFilter] = useState("");
+  const [loginAttempts, setLoginAttempts] = useState<LoginAttemptRow[]>([]);
+  const [auditFilter, setAuditFilter] = useState("");
+  const [auditLoading, setAuditLoading] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
@@ -118,9 +129,24 @@ const AdminPage = () => {
     setEmails((e as EmailRow[]) ?? []);
   };
 
+  const loadLoginAttempts = async () => {
+    setAuditLoading(true);
+    const { data } = await supabase
+      .from("login_attempts_log")
+      .select("id, email, reason, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    setLoginAttempts((data as LoginAttemptRow[]) ?? []);
+    setAuditLoading(false);
+  };
+
   useEffect(() => {
     if (isAdmin) loadLists();
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin && activeTab === "auditoria") loadLoginAttempts();
+  }, [isAdmin, activeTab]);
 
   if (adminLoading || maintenanceLoading) {
     return (
@@ -570,6 +596,90 @@ const AdminPage = () => {
               </ul>
             </section>
           </div>
+        )}
+
+        {/* ABA: Auditoria */}
+        {activeTab === "auditoria" && (
+          <section className="rounded-lg border bg-card p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <ClipboardList className="h-5 w-5 text-primary" />
+              <h2 className="font-semibold text-lg">Tentativas de login negadas</h2>
+              <span className="ml-auto text-xs font-medium bg-muted rounded-full px-2 py-0.5 text-muted-foreground">
+                {loginAttempts.length}
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Registro das últimas 500 tentativas de login que foram bloqueadas (domínio não autorizado, e-mail não
+              autorizado, senha incorreta ou acesso bloqueado).
+            </p>
+
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar por e-mail ou motivo..."
+                  value={auditFilter}
+                  onChange={(ev) => setAuditFilter(ev.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <Button variant="outline" onClick={loadLoginAttempts} disabled={auditLoading}>
+                {auditLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Atualizar"}
+              </Button>
+            </div>
+
+            <div className="rounded-md border max-h-[32rem] overflow-y-auto">
+              {auditLoading ? (
+                <div className="p-6 text-center text-sm text-muted-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
+                  Carregando...
+                </div>
+              ) : (
+                (() => {
+                  const filtered = loginAttempts.filter((a) => {
+                    const f = auditFilter.toLowerCase().trim();
+                    if (!f) return true;
+                    return a.email.toLowerCase().includes(f) || a.reason.toLowerCase().includes(f);
+                  });
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="p-6 text-center text-sm text-muted-foreground">
+                        {loginAttempts.length === 0
+                          ? "Nenhuma tentativa registrada"
+                          : "Nenhum registro corresponde ao filtro"}
+                      </div>
+                    );
+                  }
+                  return (
+                    <table className="w-full text-sm">
+                      <thead className="sticky top-0 bg-muted/50 backdrop-blur">
+                        <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                          <th className="px-3 py-2">Data/Hora</th>
+                          <th className="px-3 py-2">E-mail</th>
+                          <th className="px-3 py-2">Motivo</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {filtered.map((a) => (
+                          <tr key={a.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="px-3 py-2 whitespace-nowrap text-muted-foreground tabular-nums">
+                              {new Date(a.created_at).toLocaleString("pt-BR")}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">{a.email}</td>
+                            <td className="px-3 py-2">
+                              <span className="inline-flex items-center text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20 rounded-full px-2 py-0.5">
+                                {a.reason}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  );
+                })()
+              )}
+            </div>
+          </section>
         )}
       </main>
     </div>

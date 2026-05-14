@@ -72,6 +72,14 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const logDenied = async (reason: string) => {
+      try {
+        await supabaseDomainCheck.from("login_attempts_log").insert({ email: emailLower, reason });
+      } catch (e) {
+        console.error("Failed to log denied attempt:", e);
+      }
+    };
+
     const { data: domainRecord } = await supabaseDomainCheck
       .from("allowed_domains")
       .select("domain")
@@ -79,6 +87,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!domainRecord) {
+      await logDenied("Domínio não autorizado");
       return new Response(
         JSON.stringify({ error: "Domínio de e-mail não autorizado" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -93,6 +102,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!emailRecord) {
+      await logDenied("E-mail não autorizado");
       return new Response(
         JSON.stringify({ error: "Este e-mail não tem autorização para acessar o sistema." }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -109,6 +119,7 @@ Deno.serve(async (req) => {
     }
 
     if (password !== ACCESS_PASSWORD) {
+      await logDenied("Senha incorreta");
       return new Response(JSON.stringify({ error: "Senha incorreta" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -132,6 +143,7 @@ Deno.serve(async (req) => {
     }
 
     if (accessRecord?.is_blocked) {
+      await logDenied("Acesso bloqueado");
       return new Response(JSON.stringify({ error: "Acesso bloqueado. Entre em contato com o administrador." }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
