@@ -22,9 +22,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const token = localStorage.getItem(STORAGE_KEY);
     const storedEmail = localStorage.getItem(EMAIL_KEY);
-    if (token && storedEmail) {
+
+    // Detect legacy tokens (pre-HMAC format: base64 of "email:timestamp")
+    // and clear them so the user is forced to log in again with the new signed format.
+    const isValidNewToken = (() => {
+      if (!token) return false;
+      try {
+        const decoded = JSON.parse(atob(token));
+        return !!(decoded && decoded.email && decoded.timestamp && decoded.sig);
+      } catch {
+        return false;
+      }
+    })();
+
+    if (token && storedEmail && isValidNewToken) {
       setEmail(storedEmail);
       setIsAuthenticated(true);
+    } else if (token || storedEmail) {
+      // Clean up stale/legacy auth state
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(EMAIL_KEY);
     }
     setIsLoading(false);
   }, []);
