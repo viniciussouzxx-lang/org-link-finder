@@ -21,6 +21,8 @@ import {
   AlertTriangle,
   X,
   CheckCircle2,
+  Mail,
+  Search,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
