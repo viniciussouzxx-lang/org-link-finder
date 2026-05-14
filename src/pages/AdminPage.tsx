@@ -232,6 +232,64 @@ const AdminPage = () => {
     });
   };
 
+  const handleAddEmail = async () => {
+    const raw = newEmail.trim();
+    if (!raw) return;
+    // Suporta colar vários e-mails (separados por vírgula, ponto-e-vírgula, espaço ou quebra de linha)
+    const list = Array.from(
+      new Set(
+        raw
+          .split(/[\s,;]+/)
+          .map((v) => v.toLowerCase().trim())
+          .filter(Boolean),
+      ),
+    );
+    if (list.length === 0) return;
+    setBusy(true);
+    let added = 0;
+    let failed = 0;
+    for (const v of list) {
+      try {
+        const token = localStorage.getItem("avp_auth_token");
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-access`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ action: "add", type: "email", value: v }),
+        });
+        if (res.ok) added++;
+        else failed++;
+      } catch {
+        failed++;
+      }
+    }
+    await loadLists();
+    setBusy(false);
+    setNewEmail("");
+    toast({
+      title: `${added} adicionado(s)`,
+      description: failed > 0 ? `${failed} ignorado(s) (já cadastrado ou inválido)` : undefined,
+    });
+  };
+
+  const askRemoveEmail = (e: EmailRow) => {
+    setConfirm({
+      message: `Remover ${e.email} da lista de acesso? Este e-mail não poderá mais fazer login.`,
+      onConfirm: async () => {
+        setConfirm(null);
+        await callManage("remove", "email", e.email);
+      },
+    });
+  };
+
+  const filteredEmails = emails.filter((e) =>
+    emailFilter.trim() ? e.email.toLowerCase().includes(emailFilter.toLowerCase().trim()) : true,
+  );
+
   return (
     <div className="min-h-screen bg-background">
       {confirm && (
