@@ -143,6 +143,7 @@ Deno.serve(async (req) => {
     }
 
     if (accessRecord?.is_blocked) {
+      await logDenied("Acesso bloqueado");
       return new Response(JSON.stringify({ error: "Acesso bloqueado. Entre em contato com o administrador." }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
