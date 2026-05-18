@@ -64,7 +64,7 @@ const getInitials = (name: string) => {
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const { email } = useAuth();
+  const { email, signOut } = useAuth();
   const { isAdmin } = useAdmin();
   const [userName, setUserName] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
