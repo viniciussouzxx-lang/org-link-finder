@@ -311,12 +311,6 @@ const CalendarPage = () => {
                 </div>
               ))}
             </div>
-            <p
-              style={{ fontSize: 11, fontStyle: "italic", color: "hsl(var(--muted-foreground))" }}
-              className="mt-3"
-            >
-              (*) As reposições de aula, em função dos feriados locais, deverão ser compensadas nas sextas-feiras.
-            </p>
           </div>
         </main>
       </TooltipProvider>
