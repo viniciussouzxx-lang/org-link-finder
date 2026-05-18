@@ -189,57 +189,53 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
 };
 
 const SidePanel = () => (
-  <div className={cardCls} style={cardStyle}>
-    <h3
-      className="mb-1 text-center"
-      style={{ fontSize: 12, fontWeight: 500, color: "#185FA5", textTransform: "uppercase", letterSpacing: "0.07em" }}
-    >
+  <div className={cardCls}>
+    <h3 className="mb-1 text-center text-[13px] font-semibold uppercase tracking-[0.08em] text-avp-blue font-display">
       Turmas de Fevereiro
     </h3>
-    <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }} className="text-center mb-3">
+    <p className="text-[11px] text-muted-foreground text-center mb-4">
       Período: início e término
     </p>
     <div>
       {turmas.map((t) => (
         <div
           key={t.dia}
-          className="flex justify-between py-1.5"
-          style={{ fontSize: 12, borderBottom: "0.5px solid hsl(var(--border))" }}
+          className="flex justify-between py-2 text-[12px] border-b border-border last:border-0"
         >
-          <span style={{ fontWeight: 500 }}>{t.dia}</span>
-          <span style={{ color: "hsl(var(--muted-foreground))" }}>{t.periodo}</span>
+          <span className="font-medium">{t.dia}</span>
+          <span className="text-muted-foreground">{t.periodo}</span>
         </div>
       ))}
     </div>
-    <div className="mt-3 space-y-1.5">
+    <div className="mt-4 space-y-1.5">
       {entradaColors.map((e) => (
         <div
           key={e.label}
-          className="rounded-md px-2.5 py-1.5 flex justify-between items-center"
-          style={{ background: e.bg, color: e.color, fontSize: 11 }}
+          className="rounded-md px-2.5 py-1.5 flex justify-between items-center text-[11px]"
+          style={{ background: e.bg, color: e.color }}
         >
-          <span style={{ fontWeight: 600 }}>{e.label}</span>
+          <span className="font-semibold">{e.label}</span>
           <span>{e.data} · {e.encontros}</span>
         </div>
       ))}
     </div>
-    <div className="mt-3 pt-3" style={{ borderTop: "0.5px solid hsl(var(--border))" }}>
-      <p style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "hsl(var(--muted-foreground))" }} className="mb-2">
+    <div className="mt-4 pt-4 border-t border-border">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground mb-2">
         Legenda
       </p>
-      <ul className="space-y-1" style={{ fontSize: 11 }}>
+      <ul className="space-y-1.5 text-[11px]">
         {entradaColors.map((e) => (
           <li key={e.label} className="flex items-center gap-2">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: e.bg, border: `1px solid ${e.color}` }} />
-            <span style={{ color: "hsl(var(--foreground))" }}>{e.label}</span>
+            <span className="text-foreground">{e.label}</span>
           </li>
         ))}
         <li className="flex items-center gap-2">
-          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#FCEBEB", border: "1px solid #A32D2D" }} />
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-destructive/10 border border-destructive" />
           Feriado
         </li>
         <li className="flex items-center gap-2">
-          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#185FA5" }} />
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-avp-blue" />
           Evento
         </li>
       </ul>
