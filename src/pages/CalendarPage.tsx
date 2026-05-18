@@ -116,48 +116,44 @@ const feriados = [
   { mes: "Junho", nome: "Corpus Christi", data: "4" },
 ];
 
-const cardCls = "rounded-lg bg-white p-4";
-const cardStyle: React.CSSProperties = { border: "0.5px solid hsl(var(--border))" };
+const cardCls = "rounded-xl bg-card p-5 border border-border shadow-sm";
 
 const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
   const blanks = Array.from({ length: weekStart }, (_, i) => i);
   return (
-    <div className={cardCls} style={cardStyle}>
-      <h3
-        className="mb-3 text-center"
-        style={{ fontSize: 12, fontWeight: 500, color: "#185FA5", textTransform: "uppercase", letterSpacing: "0.07em" }}
-      >
+    <div className={cardCls}>
+      <h3 className="mb-4 text-center text-[13px] font-semibold uppercase tracking-[0.08em] text-avp-blue font-display">
         {name}
       </h3>
-      <div className="grid grid-cols-7 text-center" style={{ gap: 2 }}>
+      <div className="grid grid-cols-7 text-center gap-1">
         {weekDays.map((d, i) => (
           <div
             key={i}
-            style={{ fontSize: 10, textTransform: "uppercase", color: "hsl(var(--muted-foreground))", paddingBottom: 4 }}
+            className="text-[10px] uppercase font-medium text-muted-foreground pb-1.5 tracking-wider"
           >
             {d}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 text-center" style={{ gap: 2 }}>
+      <div className="grid grid-cols-7 text-center gap-1">
         {blanks.map((i) => <div key={`b-${i}`} />)}
         {days.map((d) => {
           const entrada = entradaStarts[`${name}-${d.day}`];
           let style: React.CSSProperties = {
             fontSize: 11,
-            minHeight: 22,
-            borderRadius: 5,
+            minHeight: 26,
+            borderRadius: 6,
             fontWeight: 400,
             color: "hsl(var(--muted-foreground))",
           };
           if (d.holiday) {
-            style = { ...style, background: "#FCEBEB", color: "#A32D2D", fontWeight: 500 };
+            style = { ...style, background: "hsl(var(--destructive) / 0.1)", color: "hsl(var(--destructive))", fontWeight: 600 };
           } else if (d.carnival) {
-            style = { ...style, background: "#FAEEDA", color: "#633806", fontWeight: 500 };
+            style = { ...style, background: "hsl(var(--course-pill))", color: "hsl(var(--course-pill-foreground))", fontWeight: 600 };
           } else if (entrada) {
             style = { ...style, background: entrada.bg, color: entrada.color, fontWeight: 700 };
           } else if (d.label) {
-            style = { ...style, background: "#E6F1FB", color: "#185FA5", fontWeight: 500 };
+            style = { ...style, background: "hsl(var(--home-blue-soft))", color: "hsl(var(--avp-blue))", fontWeight: 500 };
           }
           const titleText = d.holiday
             ? "Feriado"
@@ -171,7 +167,7 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
           const cell = (
             <div
               style={style}
-              className="flex items-center justify-center cursor-default px-1 py-1"
+              className="flex items-center justify-center cursor-default px-1 py-1 transition-colors hover:brightness-95"
             >
               <span>{d.day}</span>
             </div>
@@ -193,57 +189,53 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
 };
 
 const SidePanel = () => (
-  <div className={cardCls} style={cardStyle}>
-    <h3
-      className="mb-1 text-center"
-      style={{ fontSize: 12, fontWeight: 500, color: "#185FA5", textTransform: "uppercase", letterSpacing: "0.07em" }}
-    >
+  <div className={cardCls}>
+    <h3 className="mb-1 text-center text-[13px] font-semibold uppercase tracking-[0.08em] text-avp-blue font-display">
       Turmas de Fevereiro
     </h3>
-    <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }} className="text-center mb-3">
+    <p className="text-[11px] text-muted-foreground text-center mb-4">
       Período: início e término
     </p>
     <div>
       {turmas.map((t) => (
         <div
           key={t.dia}
-          className="flex justify-between py-1.5"
-          style={{ fontSize: 12, borderBottom: "0.5px solid hsl(var(--border))" }}
+          className="flex justify-between py-2 text-[12px] border-b border-border last:border-0"
         >
-          <span style={{ fontWeight: 500 }}>{t.dia}</span>
-          <span style={{ color: "hsl(var(--muted-foreground))" }}>{t.periodo}</span>
+          <span className="font-medium">{t.dia}</span>
+          <span className="text-muted-foreground">{t.periodo}</span>
         </div>
       ))}
     </div>
-    <div className="mt-3 space-y-1.5">
+    <div className="mt-4 space-y-1.5">
       {entradaColors.map((e) => (
         <div
           key={e.label}
-          className="rounded-md px-2.5 py-1.5 flex justify-between items-center"
-          style={{ background: e.bg, color: e.color, fontSize: 11 }}
+          className="rounded-md px-2.5 py-1.5 flex justify-between items-center text-[11px]"
+          style={{ background: e.bg, color: e.color }}
         >
-          <span style={{ fontWeight: 600 }}>{e.label}</span>
+          <span className="font-semibold">{e.label}</span>
           <span>{e.data} · {e.encontros}</span>
         </div>
       ))}
     </div>
-    <div className="mt-3 pt-3" style={{ borderTop: "0.5px solid hsl(var(--border))" }}>
-      <p style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "hsl(var(--muted-foreground))" }} className="mb-2">
+    <div className="mt-4 pt-4 border-t border-border">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground mb-2">
         Legenda
       </p>
-      <ul className="space-y-1" style={{ fontSize: 11 }}>
+      <ul className="space-y-1.5 text-[11px]">
         {entradaColors.map((e) => (
           <li key={e.label} className="flex items-center gap-2">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: e.bg, border: `1px solid ${e.color}` }} />
-            <span style={{ color: "hsl(var(--foreground))" }}>{e.label}</span>
+            <span className="text-foreground">{e.label}</span>
           </li>
         ))}
         <li className="flex items-center gap-2">
-          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#FCEBEB", border: "1px solid #A32D2D" }} />
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-destructive/10 border border-destructive" />
           Feriado
         </li>
         <li className="flex items-center gap-2">
-          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#185FA5" }} />
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-avp-blue" />
           Evento
         </li>
       </ul>
@@ -276,38 +268,33 @@ const CalendarPage = () => {
       </header>
 
       <TooltipProvider>
-        <main className="mx-auto max-w-6xl" style={{ padding: "1.25rem" }}>
-          <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 12 }}>
+        <main className="mx-auto max-w-6xl p-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <MonthGrid {...months[0]} />
             <MonthGrid {...months[1]} />
             <MonthGrid {...months[2]} />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 mt-3" style={{ gap: 12 }}>
+          <div className="grid grid-cols-1 md:grid-cols-3 mt-4 gap-4">
             <MonthGrid {...months[3]} />
             <MonthGrid {...months[4]} />
             <SidePanel />
           </div>
 
-          <div className={`mt-3 ${cardCls}`} style={cardStyle}>
-            <h3 className="mb-3" style={{ fontSize: 13, fontWeight: 500, color: "#185FA5" }}>
+          <div className={`mt-4 ${cardCls}`}>
+            <h3 className="mb-4 text-[14px] font-semibold text-avp-blue font-display">
               Feriados Nacionais
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" style={{ gap: 8 }}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
               {feriados.map((f, i) => (
                 <div
                   key={i}
-                  style={{
-                    background: "#FCEBEB",
-                    border: "0.5px solid #F7C1C1",
-                    borderRadius: 6,
-                    padding: "8px 10px",
-                  }}
+                  className="rounded-md px-3 py-2 bg-destructive/10 border border-destructive/20"
                 >
-                  <p style={{ fontSize: 9, textTransform: "uppercase", color: "#A32D2D", letterSpacing: "0.06em" }}>
+                  <p className="text-[9px] uppercase tracking-[0.06em] text-destructive font-semibold">
                     {f.mes}
                   </p>
-                  <p style={{ fontSize: 12, fontWeight: 500, color: "#791F1F" }}>{f.nome}</p>
-                  <p style={{ fontSize: 11, color: "#A32D2D" }}>Dia: {f.data}</p>
+                  <p className="text-[12px] font-semibold text-destructive">{f.nome}</p>
+                  <p className="text-[11px] text-destructive/80">Dia: {f.data}</p>
                 </div>
               ))}
             </div>

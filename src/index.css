@@ -2,13 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap");
-
-@import url("https://fonts.googleapis.com/css2?family=Source+Serif+Pro:wght@400;600;700&display=swap");
-
-@import url("https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap");
 
 /* Design System - Professional Corporate Theme */
 
@@ -23,56 +18,56 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 15%;
 
-    --primary: 24 95% 53%;
+    --primary: 22 80% 54%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 15%;
+    --secondary: 217 30% 96%;
+    --secondary-foreground: 213 52% 22%;
 
-    --muted: 0 0% 90%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 217 20% 92%;
+    --muted-foreground: 215 16% 45%;
 
-    --accent: 208 75% 37%;
+    --accent: 213 52% 25%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 85%;
-    --input: 0 0% 85%;
-    --ring: 24 95% 53%;
+    --border: 217 20% 90%;
+    --input: 217 20% 88%;
+    --ring: 213 52% 25%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
     /* Custom tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(208 75% 37%) 0%, hsl(208 75% 32%) 100%);
-    --gradient-hero: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 98%) 100%);
-    --shadow-card: 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-    --shadow-card-hover: 0 8px 16px -4px hsl(0 0% 0% / 0.15);
+    --gradient-primary: linear-gradient(135deg, hsl(213 52% 25%) 0%, hsl(224 61% 18%) 100%);
+    --gradient-hero: linear-gradient(180deg, hsl(217 30% 98%) 0%, hsl(217 25% 95%) 100%);
+    --shadow-card: 0 1px 2px 0 hsl(213 52% 15% / 0.04), 0 1px 3px 0 hsl(213 52% 15% / 0.06);
+    --shadow-card-hover: 0 4px 12px -2px hsl(213 52% 15% / 0.12);
     --whatsapp: 142 70% 45%;
-    --avp-orange: 24 95% 53%;
-    --avp-blue: 208 75% 37%;
-    --header-subtitle: 211 72% 72%;
-    --header-badge: 209 82% 27%;
-    --header-badge-foreground: 211 74% 83%;
-    --course-pill: 24 100% 95%;
-    --course-pill-foreground: 33 85% 28%;
-    --course-row-border: 220 13% 91%;
-    --course-row-hover: 33 100% 96%;
-    --course-row-active: 209 72% 94%;
-    --neutral-badge: 47 24% 93%;
-    --neutral-badge-foreground: 48 3% 36%;
-    --home-surface: 220 23% 97%;
-    --home-border-light: 220 13% 96%;
-    --home-blue-soft: 209 72% 94%;
-    --home-blue-badge: 209 82% 27%;
-    --home-orange-soft: 24 100% 95%;
-    --home-orange-strong: 16 85% 40%;
-    --home-purple-soft: 242 78% 96%;
-    --home-purple-strong: 244 42% 50%;
-    --home-green-soft: 85 46% 91%;
-    --home-green-strong: 93 73% 25%;
-    --home-date-foreground: 217 19% 27%;
+    --avp-orange: 22 80% 54%;
+    --avp-blue: 213 52% 25%;
+    --header-subtitle: 213 35% 70%;
+    --header-badge: 213 52% 25%;
+    --header-badge-foreground: 217 35% 92%;
+    --course-pill: 22 80% 95%;
+    --course-pill-foreground: 22 80% 32%;
+    --course-row-border: 217 20% 90%;
+    --course-row-hover: 22 80% 97%;
+    --course-row-active: 213 40% 94%;
+    --neutral-badge: 217 20% 94%;
+    --neutral-badge-foreground: 215 16% 35%;
+    --home-surface: 217 30% 97%;
+    --home-border-light: 217 20% 94%;
+    --home-blue-soft: 213 40% 94%;
+    --home-blue-badge: 213 52% 25%;
+    --home-orange-soft: 22 80% 95%;
+    --home-orange-strong: 22 75% 42%;
+    --home-purple-soft: 230 40% 95%;
+    --home-purple-strong: 230 45% 45%;
+    --home-green-soft: 150 30% 93%;
+    --home-green-strong: 150 50% 28%;
+    --home-date-foreground: 215 25% 25%;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 15%;
@@ -88,9 +83,10 @@
     --chart-4: 0 72% 60%;
     --chart-5: 0 0% 45%;
     --sidebar: 0 0% 100%;
-    --font-sans: 'Source Sans Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-    --font-serif: 'Source Serif Pro', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-    --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
     --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
     --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
     --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
@@ -164,7 +160,13 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 }
 
