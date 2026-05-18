@@ -116,48 +116,44 @@ const feriados = [
   { mes: "Junho", nome: "Corpus Christi", data: "4" },
 ];
 
-const cardCls = "rounded-lg bg-white p-4";
-const cardStyle: React.CSSProperties = { border: "0.5px solid hsl(var(--border))" };
+const cardCls = "rounded-xl bg-card p-5 border border-border shadow-sm";
 
 const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
   const blanks = Array.from({ length: weekStart }, (_, i) => i);
   return (
-    <div className={cardCls} style={cardStyle}>
-      <h3
-        className="mb-3 text-center"
-        style={{ fontSize: 12, fontWeight: 500, color: "#185FA5", textTransform: "uppercase", letterSpacing: "0.07em" }}
-      >
+    <div className={cardCls}>
+      <h3 className="mb-4 text-center text-[13px] font-semibold uppercase tracking-[0.08em] text-avp-blue font-display">
         {name}
       </h3>
-      <div className="grid grid-cols-7 text-center" style={{ gap: 2 }}>
+      <div className="grid grid-cols-7 text-center gap-1">
         {weekDays.map((d, i) => (
           <div
             key={i}
-            style={{ fontSize: 10, textTransform: "uppercase", color: "hsl(var(--muted-foreground))", paddingBottom: 4 }}
+            className="text-[10px] uppercase font-medium text-muted-foreground pb-1.5 tracking-wider"
           >
             {d}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 text-center" style={{ gap: 2 }}>
+      <div className="grid grid-cols-7 text-center gap-1">
         {blanks.map((i) => <div key={`b-${i}`} />)}
         {days.map((d) => {
           const entrada = entradaStarts[`${name}-${d.day}`];
           let style: React.CSSProperties = {
             fontSize: 11,
-            minHeight: 22,
-            borderRadius: 5,
+            minHeight: 26,
+            borderRadius: 6,
             fontWeight: 400,
             color: "hsl(var(--muted-foreground))",
           };
           if (d.holiday) {
-            style = { ...style, background: "#FCEBEB", color: "#A32D2D", fontWeight: 500 };
+            style = { ...style, background: "hsl(var(--destructive) / 0.1)", color: "hsl(var(--destructive))", fontWeight: 600 };
           } else if (d.carnival) {
-            style = { ...style, background: "#FAEEDA", color: "#633806", fontWeight: 500 };
+            style = { ...style, background: "hsl(var(--course-pill))", color: "hsl(var(--course-pill-foreground))", fontWeight: 600 };
           } else if (entrada) {
             style = { ...style, background: entrada.bg, color: entrada.color, fontWeight: 700 };
           } else if (d.label) {
-            style = { ...style, background: "#E6F1FB", color: "#185FA5", fontWeight: 500 };
+            style = { ...style, background: "hsl(var(--home-blue-soft))", color: "hsl(var(--avp-blue))", fontWeight: 500 };
           }
           const titleText = d.holiday
             ? "Feriado"
@@ -171,7 +167,7 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
           const cell = (
             <div
               style={style}
-              className="flex items-center justify-center cursor-default px-1 py-1"
+              className="flex items-center justify-center cursor-default px-1 py-1 transition-colors hover:brightness-95"
             >
               <span>{d.day}</span>
             </div>
