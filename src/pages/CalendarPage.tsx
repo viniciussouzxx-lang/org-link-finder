@@ -268,38 +268,33 @@ const CalendarPage = () => {
       </header>
 
       <TooltipProvider>
-        <main className="mx-auto max-w-6xl" style={{ padding: "1.25rem" }}>
-          <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 12 }}>
+        <main className="mx-auto max-w-6xl p-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <MonthGrid {...months[0]} />
             <MonthGrid {...months[1]} />
             <MonthGrid {...months[2]} />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 mt-3" style={{ gap: 12 }}>
+          <div className="grid grid-cols-1 md:grid-cols-3 mt-4 gap-4">
             <MonthGrid {...months[3]} />
             <MonthGrid {...months[4]} />
             <SidePanel />
           </div>
 
-          <div className={`mt-3 ${cardCls}`} style={cardStyle}>
-            <h3 className="mb-3" style={{ fontSize: 13, fontWeight: 500, color: "#185FA5" }}>
+          <div className={`mt-4 ${cardCls}`}>
+            <h3 className="mb-4 text-[14px] font-semibold text-avp-blue font-display">
               Feriados Nacionais
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" style={{ gap: 8 }}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
               {feriados.map((f, i) => (
                 <div
                   key={i}
-                  style={{
-                    background: "#FCEBEB",
-                    border: "0.5px solid #F7C1C1",
-                    borderRadius: 6,
-                    padding: "8px 10px",
-                  }}
+                  className="rounded-md px-3 py-2 bg-destructive/10 border border-destructive/20"
                 >
-                  <p style={{ fontSize: 9, textTransform: "uppercase", color: "#A32D2D", letterSpacing: "0.06em" }}>
+                  <p className="text-[9px] uppercase tracking-[0.06em] text-destructive font-semibold">
                     {f.mes}
                   </p>
-                  <p style={{ fontSize: 12, fontWeight: 500, color: "#791F1F" }}>{f.nome}</p>
-                  <p style={{ fontSize: 11, color: "#A32D2D" }}>Dia: {f.data}</p>
+                  <p className="text-[12px] font-semibold text-destructive">{f.nome}</p>
+                  <p className="text-[11px] text-destructive/80">Dia: {f.data}</p>
                 </div>
               ))}
             </div>
