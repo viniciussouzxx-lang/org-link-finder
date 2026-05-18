@@ -134,6 +134,14 @@ const HomePage = () => {
               </div>
               <span className="hidden text-[13px] font-medium sm:inline">{displayName}</span>
             </div>
+            <button
+              onClick={signOut}
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              title="Sair"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Sair</span>
+            </button>
           </div>
         </div>
       </header>
