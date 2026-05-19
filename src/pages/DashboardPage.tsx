@@ -11,6 +11,7 @@ import { DashboardBarChart } from "@/components/dashboard/DashboardBarChart";
 import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
 import { DashboardExportButtons } from "@/components/dashboard/DashboardExportButtons";
 import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
+import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
