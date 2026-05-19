@@ -11,6 +11,7 @@ import { DashboardBarChart } from "@/components/dashboard/DashboardBarChart";
 import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
 import { DashboardExportButtons } from "@/components/dashboard/DashboardExportButtons";
 import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
+import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
@@ -341,6 +342,9 @@ const DashboardPage = () => {
       </header>
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
+        <div className="flex items-center justify-end print:hidden">
+          <CustomReportDialog />
+        </div>
         {/* City selectors + modo toggles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
           <div>
