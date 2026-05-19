@@ -342,6 +342,9 @@ const DashboardPage = () => {
       </header>
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
+        <div className="flex items-center justify-end print:hidden">
+          <CustomReportDialog />
+        </div>
         {/* City selectors + modo toggles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
           <div>
