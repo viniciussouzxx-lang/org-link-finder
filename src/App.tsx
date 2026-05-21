@@ -13,6 +13,7 @@ import AdminPage from "./pages/AdminPage";
 import CoursesPage from "./pages/CoursesPage";
 import DisciplinasPage from "./pages/DisciplinasPage";
 import DashboardPage from "./pages/DashboardPage";
+import ClassCountsPage from "./pages/ClassCountsPage";
 import CalendarPage from "./pages/CalendarPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import NotFound from "./pages/NotFound";
@@ -91,6 +92,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/contagem-turmas"
+              element={
+                <ProtectedRoute>
+                  <ClassCountsPage />
                 </ProtectedRoute>
               }
             />
