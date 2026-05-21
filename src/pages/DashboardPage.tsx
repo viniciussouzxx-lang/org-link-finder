@@ -342,7 +342,23 @@ const DashboardPage = () => {
       </header>
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
-        <div className="flex items-center justify-end print:hidden">
+        <div className="flex items-center justify-end gap-2 print:hidden">
+          {tipo === "PRESENCIAL" && email?.toLowerCase().trim() === "roberto.ferreira@grupoavp.com.br" && (
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard/contagem-turmas")}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+                border: "1px solid #185FA5", background: "#185FA5", color: "#fff",
+                cursor: "pointer",
+              }}
+              title="Contagem de Turmas"
+            >
+              <Layers size={14} />
+              Contagem de Turmas
+            </button>
+          )}
           <CustomReportDialog />
         </div>
         {/* City selectors + modo toggles */}
