@@ -256,8 +256,8 @@ const DashboardPage = () => {
           </p>
           <div style={{ display: "flex", gap: 24 }}>
             {([
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", icon: Building2, color: "#185FA5" },
-              { key: "VIRTUAL" as TipoDashboard, label: "Virtual", icon: Wifi, color: "#8b5cf6" },
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: "#185FA5" },
+              { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", icon: Wifi, color: "#8b5cf6" },
             ]).map(({ key, label, icon: Icon, color }) => (
               <button
                 key={key}
@@ -306,8 +306,8 @@ const DashboardPage = () => {
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             {([
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial", color: "#185FA5" },
-              { key: "VIRTUAL" as TipoDashboard, label: "Virtual", color: "#8b5cf6" },
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", color: "#185FA5" },
+              { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", color: "#8b5cf6" },
             ]).map(({ key, label, color }) => (
               <button
                 key={key}
