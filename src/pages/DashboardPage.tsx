@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
 import { useCidades, useDashboardData, useDashboardLastUpdate, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
-import { BarChart3, Building2, Wifi, Home } from "lucide-react";
+import { BarChart3, Building2, Wifi, Home, Layers } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { DashboardTotalCard } from "@/components/dashboard/DashboardTotalCard";
 import { DashboardRanking } from "@/components/dashboard/DashboardRanking";
