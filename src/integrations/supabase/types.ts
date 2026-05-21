@@ -119,6 +119,33 @@ export type Database = {
         }
         Relationships: []
       }
+      class_counts: {
+        Row: {
+          cidade: string
+          created_at: string
+          curso: string
+          id: string
+          qtd_turmas: number
+          turno: string
+        }
+        Insert: {
+          cidade: string
+          created_at?: string
+          curso: string
+          id?: string
+          qtd_turmas?: number
+          turno: string
+        }
+        Update: {
+          cidade?: string
+          created_at?: string
+          curso?: string
+          id?: string
+          qtd_turmas?: number
+          turno?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           cidade: string
