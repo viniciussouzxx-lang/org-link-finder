@@ -96,6 +96,14 @@ const App = () => (
               }
             />
             <Route
+              path="/dashboard/contagem-turmas"
+              element={
+                <ProtectedRoute>
+                  <ClassCountsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/calendario"
               element={
                 <ProtectedRoute>
