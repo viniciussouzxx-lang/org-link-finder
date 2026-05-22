@@ -12,6 +12,7 @@ import { useRoomCities, useRoomData } from "@/hooks/useRoomData";
 
 const COLOR_PRIMARY = "#185FA5";
 const COLOR_ACCENT = "#10b981";
+const COLOR_ORANGE = "#f97316";
 const TURNO_COLORS = [
   "#185FA5",
   "#2563eb",
@@ -37,8 +38,25 @@ const ClassCountsPage = () => {
   const totalSalas = data?.totalSalas ?? 0;
   const usage = data?.usage ?? [];
 
-  // "Total Disponíveis" = total de salas - pico de salas usadas em um único turno
-  const peakUsage = useMemo(() => usage.reduce((m, u) => Math.max(m, u.salas_usadas), 0), [usage]);
+  const peakUsage = useMemo(() => {
+    const get = (turno: string) => usage.find((u) => u.turno === turno)?.salas_usadas ?? 0;
+
+    const noiteGeral = get("Noite");
+
+    const par1 = get("Noite N1") + get("Noite AB");
+    const par2 = get("Noite N2") + get("Noite CD");
+    const par3 = get("Noite N3") + get("Noite EF");
+
+    const maiorPar = Math.max(par1, par2, par3);
+    const picoNoturno = maiorPar + noiteGeral;
+
+    const picoManha = Math.max(get("Manhã M1"), get("Manhã M2"), get("Manhã"));
+    const picoTarde = Math.max(get("Tarde T1"), get("Tarde T2"), get("Tarde"));
+
+    return Math.max(picoNoturno, picoManha, picoTarde);
+  }, [usage]);
+
+  const totalUtilizadas = peakUsage;
   const totalDisponiveis = Math.max(0, totalSalas - peakUsage);
 
   const chartData = useMemo(
@@ -57,7 +75,11 @@ const ClassCountsPage = () => {
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.text(`Gerado em: ${now}`, 14, 24);
-    doc.text(`Total de Salas: ${totalSalas}  ·  Total Disponíveis: ${totalDisponiveis}`, 14, 30);
+    doc.text(
+      `Total de Salas: ${totalSalas}  ·  Utilizadas: ${totalUtilizadas}  ·  Disponíveis: ${totalDisponiveis}`,
+      14,
+      30,
+    );
 
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
@@ -102,6 +124,7 @@ const ClassCountsPage = () => {
     ws1.getRow(1).font = { bold: true };
     ws1.addRow({ k: "Cidade", v: cidade });
     ws1.addRow({ k: "Total de Salas", v: totalSalas });
+    ws1.addRow({ k: "Total de Salas Utilizadas", v: totalUtilizadas });
     ws1.addRow({ k: "Total Disponíveis", v: totalDisponiveis });
 
     const ws2 = wb.addWorksheet("Salas usadas por Turno");
@@ -145,7 +168,7 @@ const ClassCountsPage = () => {
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             <button
               onClick={() => navigate("/dashboard")}
-              className="px-3 py-1.5 rounded text-xs font-semibold hover:bg-white/10 transition-colors border border-white/30"
+              className="px-3 py1.5 rounded text-xs font-semibold hover:bg-white/10 transition-colors border border-white/30"
             >
               ← Dashboard
             </button>
@@ -197,9 +220,10 @@ const ClassCountsPage = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { label: "Total de Salas", value: totalSalas, color: COLOR_PRIMARY },
+                { label: "Total de Salas Utilizadas", value: totalUtilizadas, color: COLOR_ORANGE },
                 { label: "Total Disponíveis", value: totalDisponiveis, color: COLOR_ACCENT },
               ].map((c) => (
                 <div
