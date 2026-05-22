@@ -290,6 +290,54 @@ export type Database = {
         }
         Relationships: []
       }
+      room_counts: {
+        Row: {
+          cidade: string
+          created_at: string
+          id: string
+          total_salas: number
+          updated_at: string
+        }
+        Insert: {
+          cidade: string
+          created_at?: string
+          id?: string
+          total_salas?: number
+          updated_at?: string
+        }
+        Update: {
+          cidade?: string
+          created_at?: string
+          id?: string
+          total_salas?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      room_usage: {
+        Row: {
+          cidade: string
+          created_at: string
+          id: string
+          salas_usadas: number
+          turno: string
+        }
+        Insert: {
+          cidade: string
+          created_at?: string
+          id?: string
+          salas_usadas?: number
+          turno: string
+        }
+        Update: {
+          cidade?: string
+          created_at?: string
+          id?: string
+          salas_usadas?: number
+          turno?: string
+        }
+        Relationships: []
+      }
       unit_audit_log: {
         Row: {
           alterado_por: string
