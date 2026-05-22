@@ -1,7 +1,18 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BarChart3, Home, FileDown, Printer, FileText, Layers } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  LabelList,
+  Legend,
+} from "recharts";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
@@ -13,21 +24,6 @@ import { useRoomCities, useRoomData } from "@/hooks/useRoomData";
 const COLOR_PRIMARY = "#185FA5";
 const COLOR_ACCENT = "#10b981";
 const COLOR_ORANGE = "#f97316";
-const TURNO_COLORS = [
-  "#185FA5",
-  "#2563eb",
-  "#3b82f6",
-  "#f97316",
-  "#fb923c",
-  "#fdba74",
-  "#8b5cf6",
-  "#a78bfa",
-  "#c4b5fd",
-  "#7c3aed",
-  "#10b981",
-  "#34d399",
-  "#6ee7b7",
-];
 
 const ClassCountsPage = () => {
   const navigate = useNavigate();
@@ -38,31 +34,95 @@ const ClassCountsPage = () => {
   const totalSalas = data?.totalSalas ?? 0;
   const usage = data?.usage ?? [];
 
+  const get = (turno: string) => usage.find((u) => u.turno === turno)?.salas_usadas ?? 0;
+
   const peakUsage = useMemo(() => {
-    const get = (turno: string) => usage.find((u) => u.turno === turno)?.salas_usadas ?? 0;
-
     const noiteGeral = get("Noite");
-
     const par1 = get("Noite N1") + get("Noite AB");
     const par2 = get("Noite N2") + get("Noite CD");
     const par3 = get("Noite N3") + get("Noite EF");
-
     const maiorPar = Math.max(par1, par2, par3);
     const picoNoturno = maiorPar + noiteGeral;
-
     const picoManha = Math.max(get("Manhã M1"), get("Manhã M2"), get("Manhã"));
     const picoTarde = Math.max(get("Tarde T1"), get("Tarde T2"), get("Tarde"));
-
     return Math.max(picoNoturno, picoManha, picoTarde);
   }, [usage]);
 
   const totalUtilizadas = peakUsage;
   const totalDisponiveis = Math.max(0, totalSalas - peakUsage);
 
-  const chartData = useMemo(
-    () => usage.map((u) => ({ turno: u.turno, qtd: u.salas_usadas })).filter((u) => u.qtd > 0),
-    [usage],
-  );
+  // Monta chart data separando turnos simples dos pares noturnos
+  const chartData = useMemo(() => {
+    const rows: { turno: string; base?: number; extra?: number; single?: number }[] = [];
+
+    // Turnos simples (manhã e tarde) — só mostra se > 0
+    const simples = ["Manhã M1", "Manhã M2", "Manhã", "Tarde T1", "Tarde T2", "Tarde", "Noite"];
+    simples.forEach((t) => {
+      const v = get(t);
+      if (v > 0) rows.push({ turno: t, single: v });
+    });
+
+    // Pares noturnos empilhados
+    const pares = [
+      { label: "Noite N1 + AB", base: get("Noite N1"), extra: get("Noite AB") },
+      { label: "Noite N2 + CD", base: get("Noite N2"), extra: get("Noite CD") },
+      { label: "Noite N3 + EF", base: get("Noite N3"), extra: get("Noite EF") },
+    ];
+    pares.forEach((p) => {
+      if (p.base + p.extra > 0) rows.push({ turno: p.label, base: p.base, extra: p.extra });
+    });
+
+    return rows;
+  }, [usage]);
+
+  // Tooltip customizado para mostrar detalhes dos pares
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (!active || !payload?.length) return null;
+    const isSingle = payload[0]?.name === "single";
+    return (
+      <div
+        style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 8, padding: "8px 12px", fontSize: 12 }}
+      >
+        <p style={{ fontWeight: 700, marginBottom: 4 }}>{label}</p>
+        {isSingle ? (
+          <p style={{ color: "#374151" }}>
+            Salas: <strong>{payload[0]?.value}</strong>
+          </p>
+        ) : (
+          <>
+            <p style={{ color: "#185FA5" }}>
+              {label.includes("N1") ? "Noite N1" : label.includes("N2") ? "Noite N2" : "Noite N3"}:{" "}
+              <strong>{payload.find((p: any) => p.name === "base")?.value ?? 0}</strong>
+            </p>
+            <p style={{ color: "#7c3aed" }}>
+              {label.includes("AB") ? "Noite AB" : label.includes("CD") ? "Noite CD" : "Noite EF"}:{" "}
+              <strong>{payload.find((p: any) => p.name === "extra")?.value ?? 0}</strong>
+            </p>
+            <p style={{ color: "#111827", borderTop: "1px solid #e5e7eb", marginTop: 4, paddingTop: 4 }}>
+              Total:{" "}
+              <strong>
+                {(payload.find((p: any) => p.name === "base")?.value ?? 0) +
+                  (payload.find((p: any) => p.name === "extra")?.value ?? 0)}
+              </strong>
+            </p>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  // Label no topo da barra (soma base + extra ou single)
+  const renderTopLabel = (props: any) => {
+    const { x, y, width, value, index } = props;
+    const row = chartData[index];
+    const total = row.single !== undefined ? row.single : (row.base ?? 0) + (row.extra ?? 0);
+    if (!total) return null;
+    return (
+      <text x={x + width / 2} y={y - 4} textAnchor="middle" fontSize={11} fill="#374151" fontWeight={600}>
+        {total}
+      </text>
+    );
+  };
 
   // -------- EXPORTS --------
   const handlePDF = () => {
@@ -80,19 +140,17 @@ const ClassCountsPage = () => {
       14,
       30,
     );
-
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
     doc.text("Salas usadas por Turno", 14, 40);
     autoTable(doc, {
       startY: 44,
       head: [["Turno", "Salas Usadas"]],
-      body: chartData.map((r) => [r.turno, String(r.qtd)]),
+      body: chartData.map((r) => [r.turno, String(r.single !== undefined ? r.single : (r.base ?? 0) + (r.extra ?? 0))]),
       styles: { fontSize: 10 },
       headStyles: { fillColor: [24, 95, 165] },
       margin: { left: 14, right: 14 },
     });
-
     const totalPages = doc.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
@@ -115,7 +173,6 @@ const ClassCountsPage = () => {
   const handleExcel = async () => {
     if (!cidade) return;
     const wb = new ExcelJS.Workbook();
-
     const ws1 = wb.addWorksheet("Resumo");
     ws1.columns = [
       { header: "Métrica", key: "k", width: 24 },
@@ -126,15 +183,15 @@ const ClassCountsPage = () => {
     ws1.addRow({ k: "Total de Salas", v: totalSalas });
     ws1.addRow({ k: "Total de Salas Utilizadas", v: totalUtilizadas });
     ws1.addRow({ k: "Total Disponíveis", v: totalDisponiveis });
-
     const ws2 = wb.addWorksheet("Salas usadas por Turno");
     ws2.columns = [
       { header: "Turno", key: "turno", width: 22 },
       { header: "Salas Usadas", key: "qtd", width: 16 },
     ];
     ws2.getRow(1).font = { bold: true };
-    chartData.forEach((c) => ws2.addRow({ turno: c.turno, qtd: c.qtd }));
-
+    chartData.forEach((r) =>
+      ws2.addRow({ turno: r.turno, qtd: r.single !== undefined ? r.single : (r.base ?? 0) + (r.extra ?? 0) }),
+    );
     const buf = await wb.xlsx.writeBuffer();
     saveAs(
       new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
@@ -168,7 +225,7 @@ const ClassCountsPage = () => {
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             <button
               onClick={() => navigate("/dashboard")}
-              className="px-3 py1.5 rounded text-xs font-semibold hover:bg-white/10 transition-colors border border-white/30"
+              className="px-3 py-1.5 rounded text-xs font-semibold hover:bg-white/10 transition-colors border border-white/30"
             >
               ← Dashboard
             </button>
@@ -258,8 +315,8 @@ const ClassCountsPage = () => {
               <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>
                 Salas usadas por Turno
               </h3>
-              <ResponsiveContainer width="100%" height={340}>
-                <BarChart data={chartData} margin={{ top: 16, right: 16, bottom: 8, left: 0 }}>
+              <ResponsiveContainer width="100%" height={360}>
+                <BarChart data={chartData} margin={{ top: 20, right: 16, bottom: 8, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                   <XAxis
                     dataKey="turno"
@@ -270,17 +327,29 @@ const ClassCountsPage = () => {
                     interval={0}
                   />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip />
-                  <Bar dataKey="qtd" name="Salas Usadas" radius={[6, 6, 0, 0]}>
-                    {chartData.map((_, i) => (
-                      <Cell key={i} fill={TURNO_COLORS[i % TURNO_COLORS.length]} />
-                    ))}
-                    <LabelList
-                      dataKey="qtd"
-                      position="top"
-                      style={{ fontSize: 11, fill: "#374151", fontWeight: 600 }}
-                    />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend
+                    verticalAlign="top"
+                    formatter={(value) =>
+                      value === "base" ? "Nx (N1/N2/N3)" : value === "extra" ? "Letra (AB/CD/EF)" : "Salas"
+                    }
+                  />
+                  {/* Barra base (N1/N2/N3 ou single) */}
+                  <Bar
+                    dataKey="single"
+                    name="single"
+                    stackId="a"
+                    fill="#185FA5"
+                    radius={[0, 0, 0, 0]}
+                    legendType="none"
+                  >
+                    <LabelList content={renderTopLabel} />
                   </Bar>
+                  <Bar dataKey="base" name="base" stackId="a" fill="#185FA5" radius={[0, 0, 0, 0]}>
+                    <LabelList content={renderTopLabel} />
+                  </Bar>
+                  {/* Barra extra empilhada (AB/CD/EF) */}
+                  <Bar dataKey="extra" name="extra" stackId="a" fill="#7c3aed" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -290,5 +359,3 @@ const ClassCountsPage = () => {
     </div>
   );
 };
-
-export default ClassCountsPage;
