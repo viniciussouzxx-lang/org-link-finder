@@ -185,7 +185,6 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
 
   const totalUtilizadas = Math.max(picoNoturno, picoManha, picoTarde);
   const totalDisponiveis = Math.max(0, totalSalas - totalUtilizadas);
-  const hasRoomOverflow = totalUtilizadas > totalSalas;
 
   const cards = [
     { label: "Total de Salas", value: totalSalas, color: COLOR_PRIMARY },
@@ -207,23 +206,6 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
       >
         Os cards de salas consideram apenas o filtro de turno.
       </div>
-
-      {hasRoomOverflow && (
-        <div
-          style={{
-            fontSize: 12,
-            color: "#991b1b",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
-            borderRadius: 8,
-            padding: "8px 10px",
-            fontWeight: 600,
-          }}
-        >
-          Atenção: as salas utilizadas ({totalUtilizadas.toLocaleString("pt-BR")}) são maiores que o total de salas da
-          cidade ({totalSalas.toLocaleString("pt-BR")}).
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {cards.map((card) => (
@@ -379,12 +361,14 @@ const DashboardPage = () => {
         <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
           <div className="flex items-center gap-3 px-4 py-3">
             <BarChart3 className="h-5 w-5" />
+
             <div>
               <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
               {lastUpdate && (
                 <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>
               )}
             </div>
+
             <button
               onClick={() => navigate("/")}
               className="ml-auto p-2 rounded hover:bg-white/10 transition-colors"
@@ -399,6 +383,7 @@ const DashboardPage = () => {
           <p style={{ fontSize: 15, fontWeight: 600, color: "#374151", marginBottom: 32 }}>
             Selecione o tipo de dashboard
           </p>
+
           <div style={{ display: "flex", gap: 24 }}>
             {[
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: "#185FA5" },
@@ -445,12 +430,14 @@ const DashboardPage = () => {
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <BarChart3 className="h-5 w-5" />
+
           <div>
             <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
             {lastUpdate && (
               <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>
             )}
           </div>
+
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             {[
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", color: "#185FA5" },
