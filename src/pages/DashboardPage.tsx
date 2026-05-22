@@ -112,10 +112,13 @@ const NAME_STORAGE_PREFIX = "avp_user_name_";
 
 type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 
+const normalizeTurno = (turno: string) => turno.trim().toLocaleUpperCase("pt-BR");
+
 const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <div style={{ display: "flex", gap: 6 }}>
     {MODO_OPTIONS.map((m) => {
       const active = value === m;
+
       return (
         <button
           key={m}
@@ -152,13 +155,24 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
   );
 };
 
-const RoomCountCards = ({ roomData }: { roomData: any }) => {
+const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; selectedTurnos?: string[] }) => {
   if (!roomData) return null;
 
   const totalSalas = roomData.totalSalas ?? 0;
   const usage = roomData.usage ?? [];
 
-  const get = (turno: string) => usage.find((u: any) => u.turno === turno)?.salas_usadas ?? 0;
+  const selectedSet = new Set(selectedTurnos.map(normalizeTurno));
+  const hasTurnoFilter = selectedSet.size > 0;
+
+  const turnoIsSelected = (turno: string) => {
+    if (!hasTurnoFilter) return true;
+    return selectedSet.has(normalizeTurno(turno));
+  };
+
+  const get = (turno: string) => {
+    if (!turnoIsSelected(turno)) return 0;
+    return usage.find((u: any) => normalizeTurno(u.turno) === normalizeTurno(turno))?.salas_usadas ?? 0;
+  };
 
   const noiteGeral = get("Noite");
   const par1 = get("Noite N1") + get("Noite AB");
@@ -179,35 +193,50 @@ const RoomCountCards = ({ roomData }: { roomData: any }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      {cards.map((card) => (
-        <div
-          key={card.label}
-          style={{
-            background: "#fff",
-            borderRadius: 12,
-            padding: 16,
-            borderLeft: `4px solid ${card.color}`,
-            boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-          }}
-        >
+    <div className="space-y-2">
+      <div
+        style={{
+          fontSize: 11,
+          color: "#6b7280",
+          background: "#fff",
+          border: "1px solid #e5e7eb",
+          borderRadius: 8,
+          padding: "8px 10px",
+        }}
+      >
+        Os cards de salas consideram apenas o filtro de turno.
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {cards.map((card) => (
           <div
+            key={card.label}
             style={{
-              fontSize: 11,
-              fontWeight: 600,
-              color: "#6b7280",
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
+              background: "#fff",
+              borderRadius: 12,
+              padding: 16,
+              borderLeft: `4px solid ${card.color}`,
+              boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
             }}
           >
-            {card.label}
-          </div>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: "#6b7280",
+                textTransform: "uppercase",
+                letterSpacing: "0.05em",
+              }}
+            >
+              {card.label}
+            </div>
 
-          <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>
-            {card.value.toLocaleString("pt-BR")}
+            <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>
+              {card.value.toLocaleString("pt-BR")}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 };
@@ -579,7 +608,9 @@ const DashboardPage = () => {
             </div>
 
             <div className="space-y-4">
-              {tipo === "PRESENCIAL" && !loadingRoom && roomData && <RoomCountCards roomData={roomData} />}
+              {tipo === "PRESENCIAL" && !loadingRoom && roomData && (
+                <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} />
+              )}
 
               <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
 
