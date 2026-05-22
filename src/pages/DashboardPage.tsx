@@ -13,6 +13,7 @@ import { DashboardExportButtons } from "@/components/dashboard/DashboardExportBu
 import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
 import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useAdmin } from "@/hooks/useAdmin";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
