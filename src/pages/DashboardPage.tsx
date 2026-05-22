@@ -114,25 +114,31 @@ type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 
 const normalizeTurno = (turno: string) => turno.trim().toLocaleUpperCase("pt-BR");
 
+// ─── Segmented toggle (Todos / AVP / UNIGRANDE) ───────────────────────────────
 const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
-  <div style={{ display: "flex", gap: 6 }}>
+  <div
+    style={{
+      display: "inline-flex",
+      border: "0.5px solid #d1d5db",
+      borderRadius: 8,
+      overflow: "hidden",
+    }}
+  >
     {MODO_OPTIONS.map((m) => {
       const active = value === m;
-
       return (
         <button
           key={m}
           type="button"
           onClick={() => onChange(m)}
           style={{
-            padding: "4px 14px",
-            borderRadius: 20,
+            padding: "5px 14px",
             fontSize: 12,
-            fontWeight: 600,
-            border: "2px solid",
-            borderColor: active ? "#185FA5" : "#d1d5db",
-            background: active ? "#185FA5" : "#fff",
-            color: active ? "#fff" : "#9ca3af",
+            fontWeight: active ? 600 : 400,
+            border: "none",
+            borderRight: m !== "UNIGRANDE" ? "0.5px solid #d1d5db" : "none",
+            background: active ? COLOR_PRIMARY : "#fff",
+            color: active ? "#fff" : "#6b7280",
             cursor: "pointer",
             transition: "all 0.15s",
           }}
@@ -147,7 +153,6 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
 const formatLastUpdate = (dateStr: string | null | undefined) => {
   if (!dateStr) return "";
   const d = new Date(dateStr);
-
   return (
     d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
     " " +
@@ -155,6 +160,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
   );
 };
 
+// ─── Room cards ───────────────────────────────────────────────────────────────
 const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; selectedTurnos?: string[] }) => {
   if (!roomData) return null;
 
@@ -163,11 +169,7 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
 
   const selectedSet = new Set(selectedTurnos.map(normalizeTurno));
   const hasTurnoFilter = selectedSet.size > 0;
-
-  const turnoIsSelected = (turno: string) => {
-    if (!hasTurnoFilter) return true;
-    return selectedSet.has(normalizeTurno(turno));
-  };
+  const turnoIsSelected = (turno: string) => (!hasTurnoFilter ? true : selectedSet.has(normalizeTurno(turno)));
 
   const get = (turno: string) => {
     if (!turnoIsSelected(turno)) return 0;
@@ -178,45 +180,53 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
   const par1 = get("Noite N1") + get("Noite AB");
   const par2 = get("Noite N2") + get("Noite CD");
   const par3 = get("Noite N3") + get("Noite EF");
-
   const picoNoturno = Math.max(par1, par2, par3) + noiteGeral;
   const picoManha = Math.max(get("Manhã M1"), get("Manhã M2"), get("Manhã"));
   const picoTarde = Math.max(get("Tarde T1"), get("Tarde T2"), get("Tarde"));
-
   const totalUtilizadas = Math.max(picoNoturno, picoManha, picoTarde);
   const totalDisponiveis = Math.max(0, totalSalas - totalUtilizadas);
 
   const cards = [
-    { label: "Total de Salas", value: totalSalas, color: COLOR_PRIMARY },
-    { label: "Total de Salas Utilizadas", value: totalUtilizadas, color: COLOR_ORANGE },
-    { label: "Total Disponíveis", value: totalDisponiveis, color: COLOR_ACCENT },
+    { label: "Total de salas", value: totalSalas, accentColor: COLOR_PRIMARY },
+    { label: "Total de salas utilizadas", value: totalUtilizadas, accentColor: COLOR_ORANGE },
+    { label: "Total disponíveis", value: totalDisponiveis, accentColor: COLOR_ACCENT },
   ];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {/* Notice */}
       <div
         style={{
-          fontSize: 11,
-          color: "#6b7280",
-          background: "#fff",
-          border: "1px solid #e5e7eb",
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          padding: "7px 12px",
+          background: "#f9fafb",
+          border: "0.5px solid #e5e7eb",
           borderRadius: 8,
-          padding: "8px 10px",
+          fontSize: 12,
+          color: "#6b7280",
         }}
       >
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
         Os cards de salas consideram apenas o filtro de turno.
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
         {cards.map((card) => (
           <div
             key={card.label}
             style={{
-              background: "#f9fafb",
+              background: "#fff",
               borderRadius: 12,
+              border: "0.5px solid #e5e7eb",
+              borderTop: `2.5px solid ${card.accentColor}`,
               padding: "14px 16px",
-              borderBottom: `3px solid ${card.color}`,
-              boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
             }}
           >
             <div
@@ -231,7 +241,6 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
             >
               {card.label}
             </div>
-
             <div style={{ fontSize: 26, fontWeight: 500, color: "#111827" }}>{card.value.toLocaleString("pt-BR")}</div>
           </div>
         ))}
@@ -240,6 +249,7 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
   );
 };
 
+// ─── Page ─────────────────────────────────────────────────────────────────────
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
@@ -306,12 +316,10 @@ const DashboardPage = () => {
       const getVals = (data: DashboardRecord[]) => {
         const subset = applyFilters(data, otherFilters);
         const s = new Set<string>();
-
         subset.forEach((r) => {
           const v = extractVal(r);
           if (v) s.add(v);
         });
-
         return s;
       };
 
@@ -355,20 +363,19 @@ const DashboardPage = () => {
     return localStorage.getItem(NAME_STORAGE_PREFIX + email.toLowerCase().trim())?.trim() || "Vinicius";
   }, [email]);
 
+  // ── Type selection screen ──────────────────────────────────────────────────
   if (!tipo) {
     return (
       <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
         <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
           <div className="flex items-center gap-3 px-4 py-3">
             <BarChart3 className="h-5 w-5" />
-
             <div>
               <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
               {lastUpdate && (
                 <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>
               )}
             </div>
-
             <button
               onClick={() => navigate("/")}
               className="ml-auto p-2 rounded hover:bg-white/10 transition-colors"
@@ -383,7 +390,6 @@ const DashboardPage = () => {
           <p style={{ fontSize: 15, fontWeight: 600, color: "#374151", marginBottom: 32 }}>
             Selecione o tipo de dashboard
           </p>
-
           <div style={{ display: "flex", gap: 24 }}>
             {[
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: "#185FA5" },
@@ -400,11 +406,10 @@ const DashboardPage = () => {
                   gap: 12,
                   padding: "32px 48px",
                   borderRadius: 16,
-                  border: "2px solid #e5e7eb",
+                  border: "1.5px solid #e5e7eb",
                   background: "#fff",
                   cursor: "pointer",
                   transition: "all 0.2s",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.borderColor = color;
@@ -412,7 +417,7 @@ const DashboardPage = () => {
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.borderColor = "#e5e7eb";
-                  e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.04)";
+                  e.currentTarget.style.boxShadow = "none";
                 }}
               >
                 <Icon style={{ width: 40, height: 40, color }} />
@@ -425,12 +430,13 @@ const DashboardPage = () => {
     );
   }
 
+  // ── Main dashboard ─────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
+      {/* ── Header ── */}
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <BarChart3 className="h-5 w-5" />
-
           <div>
             <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
             {lastUpdate && (
@@ -438,39 +444,48 @@ const DashboardPage = () => {
             )}
           </div>
 
-          <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-            {[
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", color: "#185FA5" },
-              { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", color: "#8b5cf6" },
-            ].map(({ key, label, color }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setTipo(key);
-                  setFilters({});
-                  setCidade1(null);
-                  setCidade2(null);
-                  setModo1("Todos");
-                  setModo2("Todos");
-                }}
-                style={{
-                  padding: "4px 16px",
-                  borderRadius: 20,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  border: "2px solid",
-                  borderColor: tipo === key ? color : "rgba(255,255,255,0.3)",
-                  background: tipo === key ? color : "transparent",
-                  color: "#fff",
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                  opacity: tipo === key ? 1 : 0.7,
-                }}
-              >
-                {label}
-              </button>
-            ))}
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
+            {/* Tipo switcher */}
+            <div
+              style={{
+                display: "inline-flex",
+                border: "1px solid rgba(255,255,255,0.25)",
+                borderRadius: 8,
+                overflow: "hidden",
+              }}
+            >
+              {[
+                { key: "PRESENCIAL" as TipoDashboard, label: "Presencial" },
+                { key: "VIRTUAL" as TipoDashboard, label: "Virtual" },
+              ].map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setTipo(key);
+                    setFilters({});
+                    setCidade1(null);
+                    setCidade2(null);
+                    setModo1("Todos");
+                    setModo2("Todos");
+                  }}
+                  style={{
+                    padding: "4px 16px",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    border: "none",
+                    borderRight: key === "PRESENCIAL" ? "1px solid rgba(255,255,255,0.25)" : "none",
+                    background: tipo === key ? "rgba(255,255,255,0.2)" : "transparent",
+                    color: "#fff",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                    opacity: tipo === key ? 1 : 0.65,
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
             <button
               onClick={() => navigate("/")}
@@ -484,10 +499,11 @@ const DashboardPage = () => {
       </header>
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
+        {/* ── City selectors + Modo toggles ── */}
         <div className="print:hidden" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <DashboardCitySelect
-              label="Cidade Principal"
+              label="Cidade principal"
               cidades={cidades}
               value={cidade1}
               onChange={(v) => {
@@ -516,8 +532,21 @@ const DashboardPage = () => {
           </div>
         </div>
 
+        {/* ── Filters row + export buttons ── */}
         {cidade1 && (
-          <div className="print:hidden" style={{ display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
+          <div
+            className="print:hidden"
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              gap: 10,
+              flexWrap: "wrap",
+              background: "#fff",
+              border: "0.5px solid #e5e7eb",
+              borderRadius: 12,
+              padding: "10px 14px",
+            }}
+          >
             <div style={{ flex: 1, minWidth: 0 }}>
               <DashboardFilters options={filterOptions} filters={filters} onChange={handleFilterChange} />
             </div>
@@ -536,7 +565,6 @@ const DashboardPage = () => {
                 userName={userName}
                 tipo={tipo}
               />
-
               <DashboardPdfReport
                 cidade={cidade1}
                 byTurno={byTurno1}
@@ -545,12 +573,12 @@ const DashboardPage = () => {
                 userName={userName}
                 tipo={tipo}
               />
-
               <CustomReportDialog />
             </div>
           </div>
         )}
 
+        {/* ── Empty states ── */}
         {!cidade1 ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: "#9ca3af" }}>
             <BarChart3 className="h-16 w-16 opacity-30" />
@@ -564,45 +592,133 @@ const DashboardPage = () => {
           <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
             Nenhum dado encontrado.
           </div>
-        ) : comparing ? (
+        ) : // ── Comparison mode ──────────────────────────────────────────────────
+        comparing ? (
           <div className="dashboard-print-results dashboard-print-compare space-y-4">
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardTotalCard cidade={cidade2!} total={total2} color={COLOR_CITY2} />
             </div>
-
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
               <DashboardMetricCards byTurno={byTurno2} total={total2} color={COLOR_CITY2} cidade={cidade2!} />
             </div>
-
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} cidade={cidade1} />
               <DashboardRanking byTurno={byTurno2} color={COLOR_CITY2} cidade={cidade2!} />
             </div>
-
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
               <DashboardBarChart byTurno={byTurno2} cidade={cidade2!} color={COLOR_CITY2} />
             </div>
           </div>
         ) : (
+          // ── Single city mode ─────────────────────────────────────────────────
           <div
             className="dashboard-print-results dashboard-print-single"
             style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 16 }}
           >
+            {/* Left column: total + ranking */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
-              <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
+              {/* Total card — accent top border */}
+              <div
+                style={{
+                  background: "#fff",
+                  border: "0.5px solid #e5e7eb",
+                  borderTop: `2.5px solid ${COLOR_CITY1}`,
+                  borderRadius: 12,
+                  padding: "16px 20px",
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: "#6b7280",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    marginBottom: 6,
+                  }}
+                >
+                  {cidade1}
+                </div>
+                <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
+              </div>
+
+              {/* Ranking card */}
+              <div
+                style={{
+                  background: "#fff",
+                  border: "0.5px solid #e5e7eb",
+                  borderRadius: 12,
+                  padding: "16px 20px",
+                  flex: 1,
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: "#6b7280",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    marginBottom: 12,
+                  }}
+                >
+                  Ranking por turno
+                </div>
+                <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
+              </div>
             </div>
 
+            {/* Right column: room cards + metric cards + chart */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {/* Room cards (presencial only) */}
               {tipo === "PRESENCIAL" && !loadingRoom && roomData && (
                 <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} />
               )}
 
-              <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
-              <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
+              {/* Metric cards (maior/menor turno) */}
+              <div
+                style={{
+                  background: "#fff",
+                  border: "0.5px solid #e5e7eb",
+                  borderRadius: 12,
+                  padding: "16px 20px",
+                }}
+              >
+                <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
+              </div>
+
+              {/* Bar chart */}
+              <div
+                style={{
+                  background: "#fff",
+                  border: "0.5px solid #e5e7eb",
+                  borderRadius: 12,
+                  padding: "16px 20px",
+                }}
+              >
+                {/* Chart header */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    marginBottom: 12,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>
+                      Enturmados por turno — {cidade1}
+                    </div>
+                    <div style={{ fontSize: 11, color: "#6b7280", marginTop: 2 }}>
+                      escala logarítmica · diferenças visíveis entre todos os turnos
+                    </div>
+                  </div>
+                </div>
+                <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
+              </div>
             </div>
           </div>
         )}
