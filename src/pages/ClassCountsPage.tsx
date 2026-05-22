@@ -1,9 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BarChart3, Home, FileDown, Printer, FileText, Layers } from "lucide-react";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LabelList,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
@@ -15,10 +13,19 @@ import { useRoomCities, useRoomData } from "@/hooks/useRoomData";
 const COLOR_PRIMARY = "#185FA5";
 const COLOR_ACCENT = "#10b981";
 const TURNO_COLORS = [
-  "#185FA5", "#2563eb", "#3b82f6",
-  "#f97316", "#fb923c", "#fdba74",
-  "#8b5cf6", "#a78bfa", "#c4b5fd", "#7c3aed",
-  "#10b981", "#34d399", "#6ee7b7",
+  "#185FA5",
+  "#2563eb",
+  "#3b82f6",
+  "#f97316",
+  "#fb923c",
+  "#fdba74",
+  "#8b5cf6",
+  "#a78bfa",
+  "#c4b5fd",
+  "#7c3aed",
+  "#10b981",
+  "#34d399",
+  "#6ee7b7",
 ];
 
 const ClassCountsPage = () => {
@@ -31,15 +38,12 @@ const ClassCountsPage = () => {
   const usage = data?.usage ?? [];
 
   // "Total Disponíveis" = total de salas - pico de salas usadas em um único turno
-  const peakUsage = useMemo(
-    () => usage.reduce((m, u) => Math.max(m, u.salas_usadas), 0),
-    [usage]
-  );
+  const peakUsage = useMemo(() => usage.reduce((m, u) => Math.max(m, u.salas_usadas), 0), [usage]);
   const totalDisponiveis = Math.max(0, totalSalas - peakUsage);
 
   const chartData = useMemo(
-    () => usage.map((u) => ({ turno: u.turno, qtd: u.salas_usadas })),
-    [usage]
+    () => usage.map((u) => ({ turno: u.turno, qtd: u.salas_usadas })).filter((u) => u.qtd > 0),
+    [usage],
   );
 
   // -------- EXPORTS --------
@@ -47,13 +51,16 @@ const ClassCountsPage = () => {
     if (!cidade) return;
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const now = new Date().toLocaleString("pt-BR");
-    doc.setFontSize(16); doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
     doc.text(`Contagem de Salas — ${cidade}`, 14, 18);
-    doc.setFontSize(9); doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
     doc.text(`Gerado em: ${now}`, 14, 24);
     doc.text(`Total de Salas: ${totalSalas}  ·  Total Disponíveis: ${totalDisponiveis}`, 14, 30);
 
-    doc.setFontSize(12); doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
     doc.text("Salas usadas por Turno", 14, 40);
     autoTable(doc, {
       startY: 44,
@@ -67,14 +74,21 @@ const ClassCountsPage = () => {
     const totalPages = doc.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
-      doc.setFontSize(8); doc.setFont("helvetica", "normal");
-      doc.text(`Página ${i} de ${totalPages}`, doc.internal.pageSize.getWidth() - 14,
-        doc.internal.pageSize.getHeight() - 8, { align: "right" });
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        doc.internal.pageSize.getWidth() - 14,
+        doc.internal.pageSize.getHeight() - 8,
+        { align: "right" },
+      );
     }
     doc.save(`contagem_salas_${cidade.replace(/\s+/g, "_")}.pdf`);
   };
 
-  const handlePrint = () => { window.print(); };
+  const handlePrint = () => {
+    window.print();
+  };
 
   const handleExcel = async () => {
     if (!cidade) return;
@@ -99,14 +113,24 @@ const ClassCountsPage = () => {
     chartData.forEach((c) => ws2.addRow({ turno: c.turno, qtd: c.qtd }));
 
     const buf = await wb.xlsx.writeBuffer();
-    saveAs(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-      `contagem_salas_${cidade.replace(/\s+/g, "_")}.xlsx`);
+    saveAs(
+      new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+      `contagem_salas_${cidade.replace(/\s+/g, "_")}.xlsx`,
+    );
   };
 
   const btnStyle: React.CSSProperties = {
-    display: "inline-flex", alignItems: "center", gap: 6,
-    padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
-    border: "1px solid #d1d5db", background: "#fff", color: "#374151", cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    padding: "6px 14px",
+    borderRadius: 8,
+    fontSize: 12,
+    fontWeight: 600,
+    border: "1px solid #d1d5db",
+    background: "#fff",
+    color: "#374151",
+    cursor: "pointer",
   };
 
   return (
@@ -168,7 +192,9 @@ const ClassCountsPage = () => {
             <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma cidade para visualizar a contagem de salas</p>
           </div>
         ) : isLoading ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Carregando dados...</div>
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+            Carregando dados...
+          </div>
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -176,27 +202,60 @@ const ClassCountsPage = () => {
                 { label: "Total de Salas", value: totalSalas, color: COLOR_PRIMARY },
                 { label: "Total Disponíveis", value: totalDisponiveis, color: COLOR_ACCENT },
               ].map((c) => (
-                <div key={c.label} style={{
-                  background: "#fff", borderRadius: 12, padding: 16,
-                  borderLeft: `4px solid ${c.color}`, boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-                }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.05em" }}>{c.label}</div>
-                  <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>{c.value.toLocaleString("pt-BR")}</div>
+                <div
+                  key={c.label}
+                  style={{
+                    background: "#fff",
+                    borderRadius: 12,
+                    padding: 16,
+                    borderLeft: `4px solid ${c.color}`,
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: "#6b7280",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.05em",
+                    }}
+                  >
+                    {c.label}
+                  </div>
+                  <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>
+                    {c.value.toLocaleString("pt-BR")}
+                  </div>
                 </div>
               ))}
             </div>
 
             <div style={{ background: "#fff", borderRadius: 12, padding: 16, boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}>
-              <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>Salas usadas por Turno</h3>
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>
+                Salas usadas por Turno
+              </h3>
               <ResponsiveContainer width="100%" height={340}>
                 <BarChart data={chartData} margin={{ top: 16, right: 16, bottom: 8, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="turno" tick={{ fontSize: 11 }} angle={-25} textAnchor="end" height={70} interval={0} />
+                  <XAxis
+                    dataKey="turno"
+                    tick={{ fontSize: 11 }}
+                    angle={-25}
+                    textAnchor="end"
+                    height={70}
+                    interval={0}
+                  />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip />
                   <Bar dataKey="qtd" name="Salas Usadas" radius={[6, 6, 0, 0]}>
-                    {chartData.map((_, i) => (<Cell key={i} fill={TURNO_COLORS[i % TURNO_COLORS.length]} />))}
-                    <LabelList dataKey="qtd" position="top" style={{ fontSize: 11, fill: "#374151", fontWeight: 600 }} />
+                    {chartData.map((_, i) => (
+                      <Cell key={i} fill={TURNO_COLORS[i % TURNO_COLORS.length]} />
+                    ))}
+                    <LabelList
+                      dataKey="qtd"
+                      position="top"
+                      style={{ fontSize: 11, fill: "#374151", fontWeight: 600 }}
+                    />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
