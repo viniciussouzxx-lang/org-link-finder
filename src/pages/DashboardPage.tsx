@@ -80,12 +80,14 @@ const UNIGRANDE_TURNOS = new Set(["NOITE AB", "NOITE CD", "NOITE EF", "TARDE", "
 
 function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
   const map: Record<string, { total: number; avp: number; uni: number }> = {};
+
   data.forEach((r) => {
     if (!map[r.turno]) map[r.turno] = { total: 0, avp: 0, uni: 0 };
     map[r.turno].total += r.enturmado;
     if (r.ies === "AVP") map[r.turno].avp += r.enturmado;
     else if (r.ies === "UNIGRANDE") map[r.turno].uni += r.enturmado;
   });
+
   return Object.entries(map)
     .map(([turno, v]): TurnoAgg => {
       let ies: "AVP" | "UNIGRANDE" | undefined;
@@ -107,13 +109,16 @@ export const COLOR_CITY2 = "#f97316";
 
 const MODO_OPTIONS = ["Todos", "AVP", "UNIGRANDE"] as const;
 const NAME_STORAGE_PREFIX = "avp_user_name_";
+
 type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
+
 const normalizeTurno = (turno: string) => turno.trim().toLocaleUpperCase("pt-BR");
 
 const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
   <div style={{ display: "flex", gap: 6 }}>
     {MODO_OPTIONS.map((m) => {
       const active = value === m;
+
       return (
         <button
           key={m}
@@ -142,6 +147,7 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
 const formatLastUpdate = (dateStr: string | null | undefined) => {
   if (!dateStr) return "";
   const d = new Date(dateStr);
+
   return (
     d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
     " " +
@@ -149,24 +155,37 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
   );
 };
 
-const RoomCountCards = ({ roomData }: { roomData: any }) => {
+const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; selectedTurnos?: string[] }) => {
   if (!roomData) return null;
 
   const totalSalas = roomData.totalSalas ?? 0;
   const usage = roomData.usage ?? [];
 
-  const get = (turno: string) =>
-    usage.find((u: any) => normalizeTurno(u.turno) === normalizeTurno(turno))?.salas_usadas ?? 0;
+  const selectedSet = new Set(selectedTurnos.map(normalizeTurno));
+  const hasTurnoFilter = selectedSet.size > 0;
+
+  const turnoIsSelected = (turno: string) => {
+    if (!hasTurnoFilter) return true;
+    return selectedSet.has(normalizeTurno(turno));
+  };
+
+  const get = (turno: string) => {
+    if (!turnoIsSelected(turno)) return 0;
+    return usage.find((u: any) => normalizeTurno(u.turno) === normalizeTurno(turno))?.salas_usadas ?? 0;
+  };
 
   const noiteGeral = get("Noite");
   const par1 = get("Noite N1") + get("Noite AB");
   const par2 = get("Noite N2") + get("Noite CD");
   const par3 = get("Noite N3") + get("Noite EF");
+
   const picoNoturno = Math.max(par1, par2, par3) + noiteGeral;
   const picoManha = Math.max(get("Manhã M1"), get("Manhã M2"), get("Manhã"));
   const picoTarde = Math.max(get("Tarde T1"), get("Tarde T2"), get("Tarde"));
+
   const totalUtilizadas = Math.max(picoNoturno, picoManha, picoTarde);
   const totalDisponiveis = Math.max(0, totalSalas - totalUtilizadas);
+  const hasRoomOverflow = totalUtilizadas > totalSalas;
 
   const cards = [
     { label: "Total de Salas", value: totalSalas, color: COLOR_PRIMARY },
@@ -175,33 +194,66 @@ const RoomCountCards = ({ roomData }: { roomData: any }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      {cards.map((card) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div
+        style={{
+          fontSize: 11,
+          color: "#6b7280",
+          background: "#fff",
+          border: "1px solid #e5e7eb",
+          borderRadius: 8,
+          padding: "8px 10px",
+        }}
+      >
+        Os cards de salas consideram apenas o filtro de turno.
+      </div>
+
+      {hasRoomOverflow && (
         <div
-          key={card.label}
           style={{
-            background: "#f9fafb",
-            borderRadius: 12,
-            padding: "14px 16px",
-            borderBottom: `3px solid ${card.color}`,
-            boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+            fontSize: 12,
+            color: "#991b1b",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 8,
+            padding: "8px 10px",
+            fontWeight: 600,
           }}
         >
+          Atenção: as salas utilizadas ({totalUtilizadas.toLocaleString("pt-BR")}) são maiores que o total de salas da
+          cidade ({totalSalas.toLocaleString("pt-BR")}).
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {cards.map((card) => (
           <div
+            key={card.label}
             style={{
-              fontSize: 10,
-              fontWeight: 600,
-              color: "#6b7280",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              marginBottom: 6,
+              background: "#f9fafb",
+              borderRadius: 12,
+              padding: "14px 16px",
+              borderBottom: `3px solid ${card.color}`,
+              boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
             }}
           >
-            {card.label}
+            <div
+              style={{
+                fontSize: 10,
+                fontWeight: 600,
+                color: "#6b7280",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                marginBottom: 6,
+              }}
+            >
+              {card.label}
+            </div>
+
+            <div style={{ fontSize: 26, fontWeight: 500, color: "#111827" }}>{card.value.toLocaleString("pt-BR")}</div>
           </div>
-          <div style={{ fontSize: 26, fontWeight: 500, color: "#111827" }}>{card.value.toLocaleString("pt-BR")}</div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 };
@@ -258,31 +310,39 @@ const DashboardPage = () => {
     const keys = ["curso", "serie", "turno", "modalidade"] as const;
     const result: Record<string, string[]> = {};
     const hasCity2 = modoFiltered2.length > 0;
+
     for (const key of keys) {
       const otherFilters = { ...filters };
       delete otherFilters[key];
+
       const extractVal = (r: DashboardRecord) => {
         if (key === "serie") return String(r.semestre);
         if (key === "modalidade") return r.modalidade ?? "";
         return (r as any)[key] as string;
       };
+
       const getVals = (data: DashboardRecord[]) => {
         const subset = applyFilters(data, otherFilters);
         const s = new Set<string>();
+
         subset.forEach((r) => {
           const v = extractVal(r);
           if (v) s.add(v);
         });
+
         return s;
       };
+
       const vals1 = getVals(modoFiltered1);
       let finalVals: Set<string>;
+
       if (hasCity2) {
         const vals2 = getVals(modoFiltered2);
         finalVals = new Set([...vals1].filter((v) => vals2.has(v)));
       } else {
         finalVals = vals1;
       }
+
       if (key === "turno") {
         result[key] = TURNO_ORDER.filter((t) => finalVals.has(t));
         const extra = [...finalVals].filter((t) => !TURNO_ORDER.includes(t)).sort();
@@ -293,6 +353,7 @@ const DashboardPage = () => {
         result[key] = [...finalVals].sort();
       }
     }
+
     return result;
   }, [modoFiltered1, modoFiltered2, filters]);
 
@@ -333,6 +394,7 @@ const DashboardPage = () => {
             </button>
           </div>
         </header>
+
         <main className="flex flex-col items-center justify-center" style={{ minHeight: "calc(100vh - 56px)" }}>
           <p style={{ fontSize: 15, fontWeight: 600, color: "#374151", marginBottom: 32 }}>
             Selecione o tipo de dashboard
@@ -422,6 +484,7 @@ const DashboardPage = () => {
                 {label}
               </button>
             ))}
+
             <button
               onClick={() => navigate("/")}
               className="p-2 rounded hover:bg-white/10 transition-colors"
@@ -449,6 +512,7 @@ const DashboardPage = () => {
             />
             {cidade1 && <ModoToggle value={modo1} onChange={setModo1} />}
           </div>
+
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <DashboardCitySelect
               label="Comparar com (opcional)"
@@ -470,6 +534,7 @@ const DashboardPage = () => {
             <div style={{ flex: 1, minWidth: 0 }}>
               <DashboardFilters options={filterOptions} filters={filters} onChange={handleFilterChange} />
             </div>
+
             <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
               <DashboardExportButtons
                 cidade={cidade1}
@@ -484,6 +549,7 @@ const DashboardPage = () => {
                 userName={userName}
                 tipo={tipo}
               />
+
               <DashboardPdfReport
                 cidade={cidade1}
                 byTurno={byTurno1}
@@ -492,6 +558,7 @@ const DashboardPage = () => {
                 userName={userName}
                 tipo={tipo}
               />
+
               <CustomReportDialog />
             </div>
           </div>
@@ -516,14 +583,17 @@ const DashboardPage = () => {
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardTotalCard cidade={cidade2!} total={total2} color={COLOR_CITY2} />
             </div>
+
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
               <DashboardMetricCards byTurno={byTurno2} total={total2} color={COLOR_CITY2} cidade={cidade2!} />
             </div>
+
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} cidade={cidade1} />
               <DashboardRanking byTurno={byTurno2} color={COLOR_CITY2} cidade={cidade2!} />
             </div>
+
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
               <DashboardBarChart byTurno={byTurno2} cidade={cidade2!} color={COLOR_CITY2} />
@@ -538,8 +608,12 @@ const DashboardPage = () => {
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
             </div>
+
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {tipo === "PRESENCIAL" && !loadingRoom && roomData && <RoomCountCards roomData={roomData} />}
+              {tipo === "PRESENCIAL" && !loadingRoom && roomData && (
+                <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} />
+              )}
+
               <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
               <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
             </div>
