@@ -120,6 +120,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
+  const { isAdmin } = useAdmin();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
