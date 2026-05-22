@@ -345,7 +345,7 @@ const DashboardPage = () => {
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
         <div className="flex items-center justify-end gap-2 print:hidden">
-          {tipo === "PRESENCIAL" && email?.toLowerCase().trim() === "roberto.ferreira@grupoavp.com.br" && (
+          {tipo === "PRESENCIAL" && (email?.toLowerCase().trim() === "roberto.ferreira@grupoavp.com.br" || isAdmin) && (
             <button
               type="button"
               onClick={() => navigate("/dashboard/contagem-turmas")}
@@ -355,10 +355,10 @@ const DashboardPage = () => {
                 border: "1px solid #185FA5", background: "#185FA5", color: "#fff",
                 cursor: "pointer",
               }}
-              title="Contagem de Turmas"
+              title="Contagem de Salas"
             >
               <Layers size={14} />
-              Contagem de Turmas
+              Contagem de Salas
             </button>
           )}
           <CustomReportDialog />
