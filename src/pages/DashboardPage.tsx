@@ -46,17 +46,34 @@ export interface TurnoAgg {
 }
 
 export const RANKING_ORDER = [
-  "MANHÃ", "MANHÃ M1", "MANHÃ M2", "MANHÃ M3",
-  "TARDE", "TARDE T1", "TARDE T2",
-  "NOITE", "NOITE N1", "NOITE N2", "NOITE N3",
-  "NOITE AB", "NOITE CD", "NOITE EF",
-  "FLEX", "EAD", "SEMIPRESENCIAL",
+  "MANHÃ",
+  "MANHÃ M1",
+  "MANHÃ M2",
+  "MANHÃ M3",
+  "TARDE",
+  "TARDE T1",
+  "TARDE T2",
+  "NOITE",
+  "NOITE N1",
+  "NOITE N2",
+  "NOITE N3",
+  "NOITE AB",
+  "NOITE CD",
+  "NOITE EF",
+  "FLEX",
+  "EAD",
+  "SEMIPRESENCIAL",
 ];
 
 const AVP_TURNOS = new Set([
-  "MANHÃ M1", "MANHÃ M2", "MANHÃ M3",
-  "NOITE N1", "NOITE N2", "NOITE N3",
-  "TARDE T1", "TARDE T2",
+  "MANHÃ M1",
+  "MANHÃ M2",
+  "MANHÃ M3",
+  "NOITE N1",
+  "NOITE N2",
+  "NOITE N3",
+  "TARDE T1",
+  "TARDE T2",
 ]);
 
 const UNIGRANDE_TURNOS = new Set(["NOITE AB", "NOITE CD", "NOITE EF", "TARDE", "FLEX", "SEMIPRESENCIAL"]);
@@ -103,11 +120,16 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
           type="button"
           onClick={() => onChange(m)}
           style={{
-            padding: "4px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600,
-            border: "2px solid", borderColor: active ? "#185FA5" : "#d1d5db",
+            padding: "4px 14px",
+            borderRadius: 20,
+            fontSize: 12,
+            fontWeight: 600,
+            border: "2px solid",
+            borderColor: active ? "#185FA5" : "#d1d5db",
             background: active ? "#185FA5" : "#fff",
             color: active ? "#fff" : "#9ca3af",
-            cursor: "pointer", transition: "all 0.15s",
+            cursor: "pointer",
+            transition: "all 0.15s",
           }}
         >
           {m}
@@ -127,13 +149,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
   );
 };
 
-const RoomCountCards = ({
-  roomData,
-  selectedTurnos = [],
-}: {
-  roomData: any;
-  selectedTurnos?: string[];
-}) => {
+const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; selectedTurnos?: string[] }) => {
   if (!roomData) return null;
 
   const totalSalas = roomData.totalSalas ?? 0;
@@ -179,12 +195,19 @@ const RoomCountCards = ({
               boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
             }}
           >
-            <div style={{ fontSize: 10, fontWeight: 600, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
+            <div
+              style={{
+                fontSize: 10,
+                fontWeight: 600,
+                color: "#6b7280",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                marginBottom: 6,
+              }}
+            >
               {card.label}
             </div>
-            <div style={{ fontSize: 26px, fontWeight: 500, color: "#111827" }}>
-              {card.value.toLocaleString("pt-BR")}
-            </div>
+            <div style={{ fontSize: 26, fontWeight: 500, color: "#111827" }}>{card.value.toLocaleString("pt-BR")}</div>
           </div>
         ))}
       </div>
@@ -210,12 +233,16 @@ const DashboardPage = () => {
 
   const tipoFiltered1 = useMemo(() => {
     if (!tipo) return raw1;
-    return raw1.filter((r) => tipo === "VIRTUAL" ? TURNOS_VIRTUAIS.includes(r.turno) : !TURNOS_VIRTUAIS.includes(r.turno));
+    return raw1.filter((r) =>
+      tipo === "VIRTUAL" ? TURNOS_VIRTUAIS.includes(r.turno) : !TURNOS_VIRTUAIS.includes(r.turno),
+    );
   }, [raw1, tipo]);
 
   const tipoFiltered2 = useMemo(() => {
     if (!tipo) return raw2;
-    return raw2.filter((r) => tipo === "VIRTUAL" ? TURNOS_VIRTUAIS.includes(r.turno) : !TURNOS_VIRTUAIS.includes(r.turno));
+    return raw2.filter((r) =>
+      tipo === "VIRTUAL" ? TURNOS_VIRTUAIS.includes(r.turno) : !TURNOS_VIRTUAIS.includes(r.turno),
+    );
   }, [raw2, tipo]);
 
   const modoFiltered1 = useMemo(() => {
@@ -251,7 +278,10 @@ const DashboardPage = () => {
       const getVals = (data: DashboardRecord[]) => {
         const subset = applyFilters(data, otherFilters);
         const s = new Set<string>();
-        subset.forEach((r) => { const v = extractVal(r); if (v) s.add(v); });
+        subset.forEach((r) => {
+          const v = extractVal(r);
+          if (v) s.add(v);
+        });
         return s;
       };
       const vals1 = getVals(modoFiltered1);
@@ -291,7 +321,6 @@ const DashboardPage = () => {
     return localStorage.getItem(NAME_STORAGE_PREFIX + email.toLowerCase().trim())?.trim() || "Vinicius";
   }, [email]);
 
-  // ── Tela de seleção de tipo ──────────────────────────────────────────────
   if (!tipo) {
     return (
       <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
@@ -304,7 +333,11 @@ const DashboardPage = () => {
                 <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>
               )}
             </div>
-            <button onClick={() => navigate("/")} className="ml-auto p-2 rounded hover:bg-white/10 transition-colors" title="Voltar ao Início">
+            <button
+              onClick={() => navigate("/")}
+              className="ml-auto p-2 rounded hover:bg-white/10 transition-colors"
+              title="Voltar ao Início"
+            >
               <Home className="h-5 w-5" />
             </button>
           </div>
@@ -323,13 +356,26 @@ const DashboardPage = () => {
                 type="button"
                 onClick={() => setTipo(key)}
                 style={{
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 12,
-                  padding: "32px 48px", borderRadius: 16, border: "2px solid #e5e7eb",
-                  background: "#fff", cursor: "pointer", transition: "all 0.2s",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "32px 48px",
+                  borderRadius: 16,
+                  border: "2px solid #e5e7eb",
+                  background: "#fff",
+                  cursor: "pointer",
+                  transition: "all 0.2s",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = color; e.currentTarget.style.boxShadow = `0 4px 20px ${color}22`; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#e5e7eb"; e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.04)"; }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = color;
+                  e.currentTarget.style.boxShadow = `0 4px 20px ${color}22`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "#e5e7eb";
+                  e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.04)";
+                }}
               >
                 <Icon style={{ width: 40, height: 40, color }} />
                 <span style={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>{label}</span>
@@ -341,7 +387,6 @@ const DashboardPage = () => {
     );
   }
 
-  // ── Dashboard principal ──────────────────────────────────────────────────
   return (
     <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
@@ -361,18 +406,36 @@ const DashboardPage = () => {
               <button
                 key={key}
                 type="button"
-                onClick={() => { setTipo(key); setFilters({}); setCidade1(null); setCidade2(null); setModo1("Todos"); setModo2("Todos"); }}
+                onClick={() => {
+                  setTipo(key);
+                  setFilters({});
+                  setCidade1(null);
+                  setCidade2(null);
+                  setModo1("Todos");
+                  setModo2("Todos");
+                }}
                 style={{
-                  padding: "4px 16px", borderRadius: 20, fontSize: 12, fontWeight: 600,
-                  border: "2px solid", borderColor: tipo === key ? color : "rgba(255,255,255,0.3)",
-                  background: tipo === key ? color : "transparent", color: "#fff",
-                  cursor: "pointer", transition: "all 0.15s", opacity: tipo === key ? 1 : 0.7,
+                  padding: "4px 16px",
+                  borderRadius: 20,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  border: "2px solid",
+                  borderColor: tipo === key ? color : "rgba(255,255,255,0.3)",
+                  background: tipo === key ? color : "transparent",
+                  color: "#fff",
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                  opacity: tipo === key ? 1 : 0.7,
                 }}
               >
                 {label}
               </button>
             ))}
-            <button onClick={() => navigate("/")} className="p-2 rounded hover:bg-white/10 transition-colors" title="Voltar ao Início">
+            <button
+              onClick={() => navigate("/")}
+              className="p-2 rounded hover:bg-white/10 transition-colors"
+              title="Voltar ao Início"
+            >
               <Home className="h-5 w-5" />
             </button>
           </div>
@@ -380,15 +443,17 @@ const DashboardPage = () => {
       </header>
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
-
-        {/* ── Linha superior: cidade + comparar + modo ── */}
         <div className="print:hidden" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <DashboardCitySelect
               label="Cidade Principal"
               cidades={cidades}
               value={cidade1}
-              onChange={(v) => { setCidade1(v); setFilters({}); setModo1("Todos"); }}
+              onChange={(v) => {
+                setCidade1(v);
+                setFilters({});
+                setModo1("Todos");
+              }}
               loading={loadingCidades}
             />
             {cidade1 && <ModoToggle value={modo1} onChange={setModo1} />}
@@ -398,7 +463,10 @@ const DashboardPage = () => {
               label="Comparar com (opcional)"
               cidades={cidades.filter((c) => c !== cidade1)}
               value={cidade2}
-              onChange={(v) => { setCidade2(v); setModo2("Todos"); }}
+              onChange={(v) => {
+                setCidade2(v);
+                setModo2("Todos");
+              }}
               loading={loadingCidades}
               allowClear
             />
@@ -406,7 +474,6 @@ const DashboardPage = () => {
           </div>
         </div>
 
-        {/* ── Filtros secundários + botões de export numa única linha ── */}
         {cidade1 && (
           <div className="print:hidden" style={{ display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -439,18 +506,19 @@ const DashboardPage = () => {
           </div>
         )}
 
-        {/* ── Estados vazios / loading ── */}
         {!cidade1 ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: "#9ca3af" }}>
             <BarChart3 className="h-16 w-16 opacity-30" />
             <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma sede para visualizar os dados</p>
           </div>
         ) : loading1 || (cidade2 && loading2) ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Carregando dados...</div>
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+            Carregando dados...
+          </div>
         ) : filtered1.length === 0 ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Nenhum dado encontrado.</div>
-
-        // ── Modo comparação ──
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+            Nenhum dado encontrado.
+          </div>
         ) : comparing ? (
           <div className="dashboard-print-results dashboard-print-compare space-y-4">
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -470,20 +538,15 @@ const DashboardPage = () => {
               <DashboardBarChart byTurno={byTurno2} cidade={cidade2!} color={COLOR_CITY2} />
             </div>
           </div>
-
-        // ── Modo cidade única — layout novo ──
         ) : (
           <div
             className="dashboard-print-results dashboard-print-single"
             style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 16 }}
           >
-            {/* Coluna esquerda: total + ranking (sem alteração) */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
             </div>
-
-            {/* Coluna direita: cards de salas → métricas → gráfico */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {tipo === "PRESENCIAL" && !loadingRoom && roomData && (
                 <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} />
