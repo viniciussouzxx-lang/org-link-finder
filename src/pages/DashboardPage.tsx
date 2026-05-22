@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { NavigationMenu } from "@/components/NavigationMenu";
 import {
   useCidades,
   useDashboardData,
@@ -8,7 +7,7 @@ import {
   TURNO_ORDER,
 } from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
-import { BarChart3, Building2, Wifi, Home, Layers } from "lucide-react";
+import { BarChart3, Building2, Wifi, Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { DashboardTotalCard } from "@/components/dashboard/DashboardTotalCard";
 import { DashboardRanking } from "@/components/dashboard/DashboardRanking";
@@ -19,7 +18,6 @@ import { DashboardExportButtons } from "@/components/dashboard/DashboardExportBu
 import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
 import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
-import { useAdmin } from "@/hooks/useAdmin";
 import { useRoomData } from "@/hooks/useRoomData";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
@@ -217,7 +215,6 @@ const RoomCountCards = ({ roomData }: { roomData: any }) => {
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
-  const { isAdmin } = useAdmin();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
@@ -460,30 +457,6 @@ const DashboardPage = () => {
 
       <main className="dashboard-print-page max-w-7xl mx-auto px-4 py-5 space-y-4">
         <div className="flex items-center justify-end gap-2 print:hidden">
-          {tipo === "PRESENCIAL" && (email?.toLowerCase().trim() === "roberto.ferreira@grupoavp.com.br" || isAdmin) && (
-            <button
-              type="button"
-              onClick={() => navigate("/dashboard/contagem-turmas")}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "6px 14px",
-                borderRadius: 8,
-                fontSize: 12,
-                fontWeight: 600,
-                border: "1px solid #185FA5",
-                background: "#185FA5",
-                color: "#fff",
-                cursor: "pointer",
-              }}
-              title="Contagem de Salas"
-            >
-              <Layers size={14} />
-              Contagem de Salas
-            </button>
-          )}
-
           <CustomReportDialog />
         </div>
 
