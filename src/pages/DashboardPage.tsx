@@ -1,6 +1,12 @@
 import { useState, useMemo } from "react";
 import { NavigationMenu } from "@/components/NavigationMenu";
-import { useCidades, useDashboardData, useDashboardLastUpdate, DashboardRecord, TURNO_ORDER } from "@/hooks/useDashboardData";
+import {
+  useCidades,
+  useDashboardData,
+  useDashboardLastUpdate,
+  DashboardRecord,
+  TURNO_ORDER,
+} from "@/hooks/useDashboardData";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { BarChart3, Building2, Wifi, Home, Layers } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -14,8 +20,13 @@ import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
 import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
+import { useRoomData } from "@/hooks/useRoomData";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
+
+const COLOR_PRIMARY = "#185FA5";
+const COLOR_ORANGE = "#f97316";
+const COLOR_ACCENT = "#10b981";
 
 function applyFilters(data: DashboardRecord[], filters: Record<string, string[]>) {
   return data.filter((r) => {
@@ -38,15 +49,36 @@ export interface TurnoAgg {
 
 // Custom ranking order requested by user
 export const RANKING_ORDER = [
-  "MANHÃ", "MANHÃ M1", "MANHÃ M2", "MANHÃ M3",
-  "TARDE", "TARDE T1", "TARDE T2",
-  "NOITE", "NOITE N1", "NOITE N2", "NOITE N3",
-  "NOITE AB", "NOITE CD", "NOITE EF",
-  "FLEX", "EAD", "SEMIPRESENCIAL",
+  "MANHÃ",
+  "MANHÃ M1",
+  "MANHÃ M2",
+  "MANHÃ M3",
+  "TARDE",
+  "TARDE T1",
+  "TARDE T2",
+  "NOITE",
+  "NOITE N1",
+  "NOITE N2",
+  "NOITE N3",
+  "NOITE AB",
+  "NOITE CD",
+  "NOITE EF",
+  "FLEX",
+  "EAD",
+  "SEMIPRESENCIAL",
 ];
 
 // Turnos exclusive to each IES (by name pattern)
-const AVP_TURNOS = new Set(["MANHÃ M1", "MANHÃ M2", "MANHÃ M3", "NOITE N1", "NOITE N2", "NOITE N3", "TARDE T1", "TARDE T2"]);
+const AVP_TURNOS = new Set([
+  "MANHÃ M1",
+  "MANHÃ M2",
+  "MANHÃ M3",
+  "NOITE N1",
+  "NOITE N2",
+  "NOITE N3",
+  "TARDE T1",
+  "TARDE T2",
+]);
 const UNIGRANDE_TURNOS = new Set(["NOITE AB", "NOITE CD", "NOITE EF", "TARDE", "FLEX", "SEMIPRESENCIAL"]);
 
 function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
@@ -113,8 +145,68 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
 const formatLastUpdate = (dateStr: string | null | undefined) => {
   if (!dateStr) return "";
   const d = new Date(dateStr);
-  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
-    " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return (
+    d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+    " " +
+    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+  );
+};
+
+const RoomCountCards = ({ roomData }: { roomData: any }) => {
+  if (!roomData) return null;
+
+  const totalSalas = roomData.totalSalas ?? 0;
+  const usage = roomData.usage ?? [];
+
+  const get = (turno: string) => usage.find((u: any) => u.turno === turno)?.salas_usadas ?? 0;
+
+  const noiteGeral = get("Noite");
+  const par1 = get("Noite N1") + get("Noite AB");
+  const par2 = get("Noite N2") + get("Noite CD");
+  const par3 = get("Noite N3") + get("Noite EF");
+  const picoNoturno = Math.max(par1, par2, par3) + noiteGeral;
+  const picoManha = Math.max(get("Manhã M1"), get("Manhã M2"), get("Manhã"));
+  const picoTarde = Math.max(get("Tarde T1"), get("Tarde T2"), get("Tarde"));
+  const totalUtilizadas = Math.max(picoNoturno, picoManha, picoTarde);
+  const totalDisponiveis = Math.max(0, totalSalas - totalUtilizadas);
+
+  const cards = [
+    { label: "Total de Salas", value: totalSalas, color: COLOR_PRIMARY },
+    { label: "Total de Salas Utilizadas", value: totalUtilizadas, color: COLOR_ORANGE },
+    { label: "Total Disponíveis", value: totalDisponiveis, color: COLOR_ACCENT },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {cards.map((card) => (
+        <div
+          key={card.label}
+          style={{
+            background: "#fff",
+            borderRadius: 12,
+            padding: 16,
+            borderLeft: `4px solid ${card.color}`,
+            boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "#6b7280",
+              textTransform: "uppercase",
+              letterSpacing: "0.05em",
+            }}
+          >
+            {card.label}
+          </div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>
+            {card.value.toLocaleString("pt-BR")}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 };
 
 const DashboardPage = () => {
@@ -132,23 +224,20 @@ const DashboardPage = () => {
 
   const { data: raw1 = [], isLoading: loading1 } = useDashboardData(cidade1);
   const { data: raw2 = [], isLoading: loading2 } = useDashboardData(cidade2);
+  const { data: roomData, isLoading: loadingRoom } = useRoomData(tipo === "PRESENCIAL" ? cidade1 : null);
 
   // Filter by tipo (presencial/virtual) first
   const tipoFiltered1 = useMemo(() => {
     if (!tipo) return raw1;
     return raw1.filter((r) =>
-      tipo === "VIRTUAL"
-        ? TURNOS_VIRTUAIS.includes(r.turno)
-        : !TURNOS_VIRTUAIS.includes(r.turno)
+      tipo === "VIRTUAL" ? TURNOS_VIRTUAIS.includes(r.turno) : !TURNOS_VIRTUAIS.includes(r.turno),
     );
   }, [raw1, tipo]);
 
   const tipoFiltered2 = useMemo(() => {
     if (!tipo) return raw2;
     return raw2.filter((r) =>
-      tipo === "VIRTUAL"
-        ? TURNOS_VIRTUAIS.includes(r.turno)
-        : !TURNOS_VIRTUAIS.includes(r.turno)
+      tipo === "VIRTUAL" ? TURNOS_VIRTUAIS.includes(r.turno) : !TURNOS_VIRTUAIS.includes(r.turno),
     );
   }, [raw2, tipo]);
 
@@ -190,7 +279,10 @@ const DashboardPage = () => {
       const getVals = (data: DashboardRecord[]) => {
         const subset = applyFilters(data, otherFilters);
         const s = new Set<string>();
-        subset.forEach((r) => { const v = extractVal(r); if (v) s.add(v); });
+        subset.forEach((r) => {
+          const v = extractVal(r);
+          if (v) s.add(v);
+        });
         return s;
       };
 
@@ -241,7 +333,9 @@ const DashboardPage = () => {
             <BarChart3 className="h-5 w-5" />
             <div>
               <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
-              {lastUpdate && <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>}
+              {lastUpdate && (
+                <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>
+              )}
             </div>
             <button
               onClick={() => navigate("/")}
@@ -257,10 +351,10 @@ const DashboardPage = () => {
             Selecione o tipo de dashboard
           </p>
           <div style={{ display: "flex", gap: 24 }}>
-            {([
+            {[
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: "#185FA5" },
               { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", icon: Wifi, color: "#8b5cf6" },
-            ]).map(({ key, label, icon: Icon, color }) => (
+            ].map(({ key, label, icon: Icon, color }) => (
               <button
                 key={key}
                 type="button"
@@ -304,17 +398,26 @@ const DashboardPage = () => {
           <BarChart3 className="h-5 w-5" />
           <div>
             <h1 className="text-lg font-bold leading-tight">Dashboard Acadêmico</h1>
-            {lastUpdate && <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>}
+            {lastUpdate && (
+              <p style={{ fontSize: 10, opacity: 0.8, marginTop: 1 }}>Atualizado: {formatLastUpdate(lastUpdate)}</p>
+            )}
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-            {([
+            {[
               { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", color: "#185FA5" },
               { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", color: "#8b5cf6" },
-            ]).map(({ key, label, color }) => (
+            ].map(({ key, label, color }) => (
               <button
                 key={key}
                 type="button"
-                onClick={() => { setTipo(key); setFilters({}); setCidade1(null); setCidade2(null); setModo1("Todos"); setModo2("Todos"); }}
+                onClick={() => {
+                  setTipo(key);
+                  setFilters({});
+                  setCidade1(null);
+                  setCidade2(null);
+                  setModo1("Todos");
+                  setModo2("Todos");
+                }}
                 style={{
                   padding: "4px 16px",
                   borderRadius: 20,
@@ -350,9 +453,16 @@ const DashboardPage = () => {
               type="button"
               onClick={() => navigate("/dashboard/contagem-turmas")}
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6,
-                padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
-                border: "1px solid #185FA5", background: "#185FA5", color: "#fff",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 14px",
+                borderRadius: 8,
+                fontSize: 12,
+                fontWeight: 600,
+                border: "1px solid #185FA5",
+                background: "#185FA5",
+                color: "#fff",
                 cursor: "pointer",
               }}
               title="Contagem de Salas"
@@ -363,6 +473,7 @@ const DashboardPage = () => {
           )}
           <CustomReportDialog />
         </div>
+
         {/* City selectors + modo toggles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
           <div>
@@ -370,7 +481,11 @@ const DashboardPage = () => {
               label="Cidade Principal"
               cidades={cidades}
               value={cidade1}
-              onChange={(v) => { setCidade1(v); setFilters({}); setModo1("Todos"); }}
+              onChange={(v) => {
+                setCidade1(v);
+                setFilters({});
+                setModo1("Todos");
+              }}
               loading={loadingCidades}
             />
             {cidade1 && (
@@ -384,7 +499,10 @@ const DashboardPage = () => {
               label="Comparar com (opcional)"
               cidades={cidades.filter((c) => c !== cidade1)}
               value={cidade2}
-              onChange={(v) => { setCidade2(v); setModo2("Todos"); }}
+              onChange={(v) => {
+                setCidade2(v);
+                setModo2("Todos");
+              }}
               loading={loadingCidades}
               allowClear
             />
@@ -400,11 +518,7 @@ const DashboardPage = () => {
         {cidade1 && (
           <div className="flex items-center gap-3 flex-wrap print:hidden">
             <div className="flex-1 min-w-0">
-              <DashboardFilters
-                options={filterOptions}
-                filters={filters}
-                onChange={handleFilterChange}
-              />
+              <DashboardFilters options={filterOptions} filters={filters} onChange={handleFilterChange} />
             </div>
             <DashboardExportButtons
               cidade={cidade1}
@@ -419,7 +533,14 @@ const DashboardPage = () => {
               userName={userName}
               tipo={tipo}
             />
-            <DashboardPdfReport cidade={cidade1} byTurno={byTurno1} total={total1} filters={filters} userName={userName} tipo={tipo} />
+            <DashboardPdfReport
+              cidade={cidade1}
+              byTurno={byTurno1}
+              total={total1}
+              filters={filters}
+              userName={userName}
+              tipo={tipo}
+            />
           </div>
         )}
 
@@ -429,9 +550,13 @@ const DashboardPage = () => {
             <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma sede para visualizar os dados</p>
           </div>
         ) : loading1 || (cidade2 && loading2) ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Carregando dados...</div>
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+            Carregando dados...
+          </div>
         ) : filtered1.length === 0 ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>Nenhum dado encontrado.</div>
+          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+            Nenhum dado encontrado.
+          </div>
         ) : comparing ? (
           <div className="dashboard-print-results dashboard-print-compare space-y-4">
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -452,13 +577,17 @@ const DashboardPage = () => {
             </div>
           </div>
         ) : (
-          <div className="dashboard-print-results dashboard-print-single grid gap-4" style={{ gridTemplateColumns: "260px 1fr" }}>
+          <div
+            className="dashboard-print-results dashboard-print-single grid gap-4"
+            style={{ gridTemplateColumns: "260px 1fr" }}
+          >
             <div className="space-y-4">
               <DashboardTotalCard cidade={cidade1} total={total1} color={COLOR_CITY1} />
               <DashboardRanking byTurno={byTurno1} color={COLOR_CITY1} />
             </div>
             <div className="space-y-4">
-              <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} />
+              <DashboardMetricCards byTurno={byTurno1} total={total1} color={COLOR_CITY1} cidade={cidade1} />
+              {tipo === "PRESENCIAL" && !loadingRoom && roomData && <RoomCountCards roomData={roomData} />}
               <DashboardBarChart byTurno={byTurno1} cidade={cidade1} color={COLOR_CITY1} />
             </div>
           </div>
