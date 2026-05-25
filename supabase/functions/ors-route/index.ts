@@ -1,4 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { verifyToken } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -6,6 +7,22 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const secret = Deno.env.get('AUTH_SIGNING_SECRET');
+    const auth = req.headers.get('Authorization');
+    if (!secret || !auth?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const email = await verifyToken(auth.replace('Bearer ', ''), secret);
+    if (!email) {
+      return new Response(JSON.stringify({ error: 'Token inválido' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { from, to, profile } = await req.json();
     if (
       !Array.isArray(from) || from.length !== 2 ||
@@ -43,8 +60,8 @@ Deno.serve(async (req) => {
       status: res.status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+  } catch (_e) {
+    return new Response(JSON.stringify({ error: 'Erro interno' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

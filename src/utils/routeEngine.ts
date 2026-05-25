@@ -121,8 +121,11 @@ async function tryORSRoad(
   durationMinutes: number;
 } | null> {
   try {
+    const token = localStorage.getItem("avp_auth_token");
+    if (!token) return null;
     const { data, error } = await supabase.functions.invoke("ors-route", {
       body: { from, to, profile },
+      headers: { Authorization: `Bearer ${token}` },
     });
     if (error || !data) return null;
     const feature = data?.features?.[0];
