@@ -15,9 +15,8 @@ import {
   type RiverSegment,
 } from "@/data/riverRoutes";
 
-const ORS_API_KEY = (import.meta as any).env?.VITE_ORS_API_KEY as
-  | string
-  | undefined;
+import { supabase } from "@/integrations/supabase/client";
+
 
 const ROAD_AVG_SPEED_KMH = 70; // for fallback duration estimates if API gives none
 
