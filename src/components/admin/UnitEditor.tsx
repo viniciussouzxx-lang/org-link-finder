@@ -69,18 +69,21 @@ export const UnitEditor = () => {
   const openHistory = async (u: UnitRow) => {
     setHistoryId(u.id);
     setHistoryLoading(true);
-    const { data, error } = await supabase
-      .from("unit_audit_log")
-      .select("id, campo, valor_antigo, valor_novo, alterado_por, created_at")
-      .eq("unit_id", u.id)
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (error) {
-      toast({ title: "Erro ao carregar histórico", variant: "destructive" });
-    } else {
-      setHistoryRows(data ?? []);
+    try {
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data`;
+      const res = await fetchWithAuth(url, {
+        method: "POST",
+        body: JSON.stringify({ resource: "unit_audit_log", unit_id: u.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast({ title: "Erro ao carregar histórico", variant: "destructive" });
+      } else {
+        setHistoryRows((data?.history ?? []) as typeof historyRows);
+      }
+    } finally {
+      setHistoryLoading(false);
     }
-    setHistoryLoading(false);
   };
 
   const closeHistory = () => {

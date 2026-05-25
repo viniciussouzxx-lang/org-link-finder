@@ -119,25 +119,30 @@ const AdminPage = () => {
   }, [enabled, message]);
 
   const loadLists = async () => {
-    const [{ data: d }, { data: a }, { data: e }] = await Promise.all([
-      supabase.from("allowed_domains").select("id, domain").order("domain"),
-      supabase.from("admin_emails").select("id, email").order("email"),
-      supabase.from("allowed_emails").select("id, email").order("email"),
-    ]);
-    setDomains((d as DomainRow[]) ?? []);
-    setAdmins((a as AdminRow[]) ?? []);
-    setEmails((e as EmailRow[]) ?? []);
+    try {
+      const { fetchWithAuth } = await import("@/lib/authFetch");
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data`;
+      const res = await fetchWithAuth(url, { method: "POST", body: JSON.stringify({ resource: "lists" }) });
+      const data = await res.json().catch(() => ({}));
+      setDomains((data?.domains as DomainRow[]) ?? []);
+      setAdmins((data?.admins as AdminRow[]) ?? []);
+      setEmails((data?.emails as EmailRow[]) ?? []);
+    } catch {
+      // ignore
+    }
   };
 
   const loadLoginAttempts = async () => {
     setAuditLoading(true);
-    const { data } = await supabase
-      .from("login_attempts_log")
-      .select("id, email, reason, created_at")
-      .order("created_at", { ascending: false })
-      .limit(500);
-    setLoginAttempts((data as LoginAttemptRow[]) ?? []);
-    setAuditLoading(false);
+    try {
+      const { fetchWithAuth } = await import("@/lib/authFetch");
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data`;
+      const res = await fetchWithAuth(url, { method: "POST", body: JSON.stringify({ resource: "login_attempts" }) });
+      const data = await res.json().catch(() => ({}));
+      setLoginAttempts((data?.attempts as LoginAttemptRow[]) ?? []);
+    } finally {
+      setAuditLoading(false);
+    }
   };
 
   useEffect(() => {
