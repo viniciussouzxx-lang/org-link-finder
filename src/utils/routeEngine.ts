@@ -120,23 +120,11 @@ async function tryORSRoad(
   distanceKm: number;
   durationMinutes: number;
 } | null> {
-  if (!ORS_API_KEY) return null;
   try {
-    const res = await fetchWithTimeout(
-      `https://api.openrouteservice.org/v2/directions/${profile}/geojson`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: ORS_API_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          coordinates: [from, to],
-        }),
-      },
-      10000
-    );
-    const data = await res.json();
+    const { data, error } = await supabase.functions.invoke("ors-route", {
+      body: { from, to, profile },
+    });
+    if (error || !data) return null;
     const feature = data?.features?.[0];
     if (!feature) return null;
     const pathCoords: [number, number][] = feature.geometry.coordinates.map(
@@ -152,6 +140,7 @@ async function tryORSRoad(
     return null;
   }
 }
+
 
 async function calculateRoadSegment(
   fromCity: string,
