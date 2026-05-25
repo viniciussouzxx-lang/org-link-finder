@@ -40,12 +40,15 @@ const FeedbackPage = () => {
 
   const loadFeedbacks = async () => {
     setLoadingList(true);
-    const { data, error } = await supabase
-      .from("feedbacks")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (!error && data) setFeedbacks(data as Feedback[]);
-    setLoadingList(false);
+    try {
+      const { fetchWithAuth } = await import("@/lib/authFetch");
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data`;
+      const res = await fetchWithAuth(url, { method: "POST", body: JSON.stringify({ resource: "feedbacks" }) });
+      const data = await res.json().catch(() => ({}));
+      if (Array.isArray(data?.feedbacks)) setFeedbacks(data.feedbacks as Feedback[]);
+    } finally {
+      setLoadingList(false);
+    }
   };
 
   useEffect(() => {

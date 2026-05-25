@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { fetchWithAuth } from "@/lib/authFetch";
 
 export const useAdmin = () => {
   const { email } = useAuth();
@@ -14,17 +14,17 @@ export const useAdmin = () => {
         setIsLoading(false);
         return;
       }
-
-      const { data } = await supabase
-        .from("admin_emails")
-        .select("email")
-        .eq("email", email.toLowerCase().trim())
-        .maybeSingle();
-
-      setIsAdmin(!!data);
-      setIsLoading(false);
+      try {
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/check-admin`;
+        const res = await fetchWithAuth(url, { method: "POST", body: JSON.stringify({}) });
+        const data = await res.json().catch(() => ({}));
+        setIsAdmin(!!data?.isAdmin);
+      } catch {
+        setIsAdmin(false);
+      } finally {
+        setIsLoading(false);
+      }
     };
-
     checkAdmin();
   }, [email]);
 

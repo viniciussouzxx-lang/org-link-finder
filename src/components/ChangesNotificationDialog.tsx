@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+
 import {
   Dialog,
   DialogContent,
@@ -28,36 +28,13 @@ export const useChangesNotification = () => {
   const { data: changes = [], refetch } = useQuery({
     queryKey: ["unit-changes-recent"],
     queryFn: async () => {
-      const since = new Date();
-      since.setHours(since.getHours() - 24);
-
-      const { data } = await supabase
-        .from("unit_changes")
-        .select("*")
-        .gte("created_at", since.toISOString())
-        .order("created_at", { ascending: false });
-
-      return (data as UnitChange[]) ?? [];
+      const { fetchWithAuth } = await import("@/lib/authFetch");
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/recent-changes`;
+      const res = await fetchWithAuth(url, { method: "POST", body: JSON.stringify({}) });
+      const data = await res.json().catch(() => ({}));
+      return (data?.changes as UnitChange[]) ?? [];
     },
   });
-
-  // Listen for realtime inserts on unit_changes
-  useEffect(() => {
-    const channel = supabase
-      .channel("unit-changes-realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "unit_changes" },
-        () => {
-          refetch().then(() => setOpen(true));
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [refetch]);
 
   // Auto-open on first login of the day
   useEffect(() => {

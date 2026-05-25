@@ -5,3 +5,12 @@ verify_jwt = false
 
 [functions.toggle-maintenance]
 verify_jwt = false
+
+[functions.check-admin]
+verify_jwt = false
+
+[functions.admin-data]
+verify_jwt = false
+
+[functions.recent-changes]
+verify_jwt = false
