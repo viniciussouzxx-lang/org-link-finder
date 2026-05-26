@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.get_distinct_cidades() TO anon, authenticated;
