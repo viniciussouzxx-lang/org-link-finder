@@ -160,7 +160,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
 };
 
 // ─── Room cards ───────────────────────────────────────────────────────────────
-const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; selectedTurnos?: string[] }) => {
+const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomData: any; selectedTurnos?: string[]; primaryColor: string }) => {
   if (!roomData) return null;
 
   const totalSalas = roomData.totalSalas ?? 0;
@@ -186,7 +186,7 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
   const totalDisponiveis = Math.max(0, totalSalas - totalUtilizadas);
 
   const cards = [
-    { label: "Total de salas", value: totalSalas, accentColor: COLOR_PRIMARY },
+    { label: "Total de salas", value: totalSalas, accentColor: primaryColor },
     { label: "Total de salas utilizadas", value: totalUtilizadas, accentColor: COLOR_ORANGE },
     { label: "Total disponíveis", value: totalDisponiveis, accentColor: COLOR_ACCENT },
   ];
@@ -514,7 +514,7 @@ const DashboardPage = () => {
               }}
               loading={loadingCidades}
             />
-            {cidade1 && <ModoToggle value={modo1} onChange={setModo1} />}
+            {cidade1 && <ModoToggle value={modo1} onChange={setModo1} primaryColor={COLOR_PRIMARY} />}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -529,7 +529,7 @@ const DashboardPage = () => {
               loading={loadingCidades}
               allowClear
             />
-            {cidade2 && <ModoToggle value={modo2} onChange={setModo2} />}
+            {cidade2 && <ModoToggle value={modo2} onChange={setModo2} primaryColor={COLOR_PRIMARY} />}
           </div>
         </div>
 
