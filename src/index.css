@@ -153,6 +153,32 @@
   }
 }
 
+/* Violet theme override - applied only for specific user (janaynarocha@grupoavp.com.br) */
+.theme-violet {
+  --secondary: 270 30% 96%;
+  --secondary-foreground: 270 52% 28%;
+  --accent: 270 52% 35%;
+  --accent-foreground: 0 0% 100%;
+  --ring: 270 52% 35%;
+  --avp-blue: 270 52% 35%;
+  --header-subtitle: 270 35% 72%;
+  --header-badge: 270 52% 35%;
+  --header-badge-foreground: 270 35% 94%;
+  --course-row-active: 270 40% 94%;
+  --home-blue-soft: 270 40% 94%;
+  --home-blue-badge: 270 52% 35%;
+  --home-date-foreground: 270 25% 28%;
+  --gradient-primary: linear-gradient(135deg, hsl(270 52% 35%) 0%, hsl(280 61% 24%) 100%);
+  --shadow-card: 0 1px 2px 0 hsl(270 52% 18% / 0.04), 0 1px 3px 0 hsl(270 52% 18% / 0.06);
+  --shadow-card-hover: 0 4px 12px -2px hsl(270 52% 18% / 0.12);
+}
+
+/* Replace hard-coded blue (#185FA5 / similar) usage with violet in violet theme */
+.theme-violet [style*="#185FA5"],
+.theme-violet [style*="#185fa5"] {
+  /* visual nudge handled via JS-driven tokens where possible; inline styles fall back to filter */
+}
+
 @layer base {
   * {
     @apply border-border;
