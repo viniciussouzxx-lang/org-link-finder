@@ -252,6 +252,8 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
+  const COLOR_PRIMARY = useThemePrimary();
+  const COLOR_CITY1 = COLOR_PRIMARY;
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
