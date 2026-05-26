@@ -92,8 +92,8 @@ function routeTypeLabel(type: RouteResult["type"]): {
   }
 }
 
-function segmentColor(seg: RouteSegment): string {
-  if (seg.type === "road") return PRIMARY;
+function segmentColor(seg: RouteSegment, primary: string): string {
+  if (seg.type === "road") return primary;
   if (seg.type === "river") return RIVER_COLOR;
   return STRAIGHT_COLOR;
 }
@@ -110,6 +110,7 @@ interface CityOption {
 }
 
 export function RouteCalculatorPanel({ units }: Props) {
+  const PRIMARY = useThemePrimary();
   const [expanded, setExpanded] = useState(false);
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
