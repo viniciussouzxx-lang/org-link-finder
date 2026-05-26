@@ -19,10 +19,10 @@ import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
 import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useRoomData } from "@/hooks/useRoomData";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
-const COLOR_PRIMARY = "#185FA5";
 const COLOR_ORANGE = "#f97316";
 const COLOR_ACCENT = "#10b981";
 
@@ -104,7 +104,6 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
     .filter((t) => t.total > 0);
 }
 
-export const COLOR_CITY1 = "#185FA5";
 export const COLOR_CITY2 = "#f97316";
 
 const MODO_OPTIONS = ["Todos", "AVP", "UNIGRANDE"] as const;
@@ -115,7 +114,7 @@ type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 const normalizeTurno = (turno: string) => turno.trim().toLocaleUpperCase("pt-BR");
 
 // ─── Segmented toggle (Todos / AVP / UNIGRANDE) ───────────────────────────────
-const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+const ModoToggle = ({ value, onChange, primaryColor }: { value: string; onChange: (v: string) => void; primaryColor: string }) => (
   <div
     style={{
       display: "inline-flex",
@@ -137,7 +136,7 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
             fontWeight: active ? 600 : 400,
             border: "none",
             borderRight: m !== "UNIGRANDE" ? "0.5px solid #d1d5db" : "none",
-            background: active ? COLOR_PRIMARY : "#fff",
+            background: active ? primaryColor : "#fff",
             color: active ? "#fff" : "#6b7280",
             cursor: "pointer",
             transition: "all 0.15s",
