@@ -676,7 +676,7 @@ const DashboardPage = () => {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {/* Room cards (presencial only) */}
               {tipo === "PRESENCIAL" && !loadingRoom && roomData && (
-                <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} />
+                <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} primaryColor={COLOR_PRIMARY} />
               )}
 
               {/* Metric cards (maior/menor turno) */}
