@@ -18,8 +18,7 @@ import {
   Check,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-
-const HEADER_BG = "#185FA5";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 type CopyButtonProps = {
   value: string;
