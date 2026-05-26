@@ -19,8 +19,8 @@ import {
   type RouteResult,
   type RouteSegment,
 } from "@/utils/routeEngine";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
-const PRIMARY = "#185FA5";
 const RIVER_COLOR = "#0891b2";
 const STRAIGHT_COLOR = "#dc2626";
 const SIDEBAR_CARD_BG = "#F1EFE8";
