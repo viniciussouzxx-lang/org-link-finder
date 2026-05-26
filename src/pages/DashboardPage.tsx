@@ -393,7 +393,7 @@ const DashboardPage = () => {
           </p>
           <div style={{ display: "flex", gap: 24 }}>
             {[
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: "#185FA5" },
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: COLOR_PRIMARY },
               { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", icon: Wifi, color: "#8b5cf6" },
             ].map(({ key, label, icon: Icon, color }) => (
               <button
