@@ -42,8 +42,9 @@ import {
   BRAZIL_GEO_URL,
 } from "@/data/brazilMapData";
 import { RouteCalculatorPanel } from "@/components/map/RouteCalculatorPanel";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
-const HEADER_BG = "#185FA5";
+
 const ACTIVE_PILL_TEXT = "#E6F1FB";
 const SIDEBAR_CARD_BG = "#F1EFE8";
 const MAP_BG = "#F0F4F8";
@@ -97,6 +98,7 @@ const MapPage = () => {
   const { data: units = [], isLoading } = useUnits();
   const { signOut, email } = useAuth();
   const navigate = useNavigate();
+  const HEADER_BG = useThemePrimary();
 
   const [hoveredMarker, setHoveredMarker] = useState<{
     label: string;

@@ -46,6 +46,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setIsLoading(false);
   }, []);
 
+  // Apply violet theme override for a specific user
+  useEffect(() => {
+    const VIOLET_USER = "janaynarocha@grupoavp.com.br";
+    const root = document.documentElement;
+    if (email?.toLowerCase() === VIOLET_USER) {
+      root.classList.add("theme-violet");
+    } else {
+      root.classList.remove("theme-violet");
+    }
+  }, [email]);
+
   const signIn = useCallback(async (inputEmail: string, password: string) => {
     // Password validation happens server-side via validate-access
     // Call edge function to issue a signed token (HMAC) compatible with verifyAdminToken

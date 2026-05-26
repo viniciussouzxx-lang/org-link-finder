@@ -9,8 +9,8 @@ import autoTable from "jspdf-autotable";
 
 import { DashboardCitySelect } from "@/components/dashboard/DashboardCitySelect";
 import { useRoomCities, useRoomData } from "@/hooks/useRoomData";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
-const COLOR_PRIMARY = "#185FA5";
 const COLOR_ACCENT = "#10b981";
 const COLOR_ORANGE = "#f97316";
 
@@ -25,6 +25,7 @@ type ChartRow = {
 
 const ClassCountsPage = () => {
   const navigate = useNavigate();
+  const COLOR_PRIMARY = useThemePrimary();
   const { data: cidades = [], isLoading: loadingCidades } = useRoomCities();
   const [cidade, setCidade] = useState<string | null>(null);
   const { data, isLoading } = useRoomData(cidade);

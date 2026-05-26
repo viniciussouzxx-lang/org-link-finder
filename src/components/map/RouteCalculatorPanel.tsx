@@ -19,8 +19,8 @@ import {
   type RouteResult,
   type RouteSegment,
 } from "@/utils/routeEngine";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
-const PRIMARY = "#185FA5";
 const RIVER_COLOR = "#0891b2";
 const STRAIGHT_COLOR = "#dc2626";
 const SIDEBAR_CARD_BG = "#F1EFE8";
@@ -92,8 +92,8 @@ function routeTypeLabel(type: RouteResult["type"]): {
   }
 }
 
-function segmentColor(seg: RouteSegment): string {
-  if (seg.type === "road") return PRIMARY;
+function segmentColor(seg: RouteSegment, primary: string): string {
+  if (seg.type === "road") return primary;
   if (seg.type === "river") return RIVER_COLOR;
   return STRAIGHT_COLOR;
 }
@@ -110,6 +110,7 @@ interface CityOption {
 }
 
 export function RouteCalculatorPanel({ units }: Props) {
+  const PRIMARY = useThemePrimary();
   const [expanded, setExpanded] = useState(false);
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
@@ -190,7 +191,7 @@ export function RouteCalculatorPanel({ units }: Props) {
           const latLng: [number, number][] = seg.pathCoords.map((c) => [c[1], c[0]]);
           allLatLng.push(...latLng);
           const polyline = L.polyline(latLng, {
-            color: segmentColor(seg),
+            color: segmentColor(seg, PRIMARY),
             weight: 4,
             dashArray:
               seg.type === "river" ? "10 6" : seg.type === "straight" ? "8, 8" : undefined,

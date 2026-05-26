@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, FilterX } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 interface Props {
   options: Record<string, string[]>;
@@ -29,6 +30,7 @@ const MultiSelect = ({
   onChange: (vals: string[]) => void;
 }) => {
   const [open, setOpen] = useState(false);
+  const primaryColor = useThemePrimary();
 
   const toggle = (val: string) => {
     if (selected.includes(val)) {
@@ -125,7 +127,7 @@ const MultiSelect = ({
                     height: 16,
                     borderRadius: 3,
                     border: isSelected ? "none" : "1px solid #d1d5db",
-                    background: isSelected ? "#185FA5" : "#fff",
+                    background: isSelected ? primaryColor : "#fff",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",

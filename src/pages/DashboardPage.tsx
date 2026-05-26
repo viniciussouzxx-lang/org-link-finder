@@ -19,10 +19,10 @@ import { DashboardPdfReport } from "@/components/dashboard/DashboardPdfReport";
 import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useRoomData } from "@/hooks/useRoomData";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
-const COLOR_PRIMARY = "#185FA5";
 const COLOR_ORANGE = "#f97316";
 const COLOR_ACCENT = "#10b981";
 
@@ -104,7 +104,6 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoAgg[] {
     .filter((t) => t.total > 0);
 }
 
-export const COLOR_CITY1 = "#185FA5";
 export const COLOR_CITY2 = "#f97316";
 
 const MODO_OPTIONS = ["Todos", "AVP", "UNIGRANDE"] as const;
@@ -115,7 +114,7 @@ type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 const normalizeTurno = (turno: string) => turno.trim().toLocaleUpperCase("pt-BR");
 
 // ─── Segmented toggle (Todos / AVP / UNIGRANDE) ───────────────────────────────
-const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+const ModoToggle = ({ value, onChange, primaryColor }: { value: string; onChange: (v: string) => void; primaryColor: string }) => (
   <div
     style={{
       display: "inline-flex",
@@ -137,7 +136,7 @@ const ModoToggle = ({ value, onChange }: { value: string; onChange: (v: string) 
             fontWeight: active ? 600 : 400,
             border: "none",
             borderRight: m !== "UNIGRANDE" ? "0.5px solid #d1d5db" : "none",
-            background: active ? COLOR_PRIMARY : "#fff",
+            background: active ? primaryColor : "#fff",
             color: active ? "#fff" : "#6b7280",
             cursor: "pointer",
             transition: "all 0.15s",
@@ -161,7 +160,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
 };
 
 // ─── Room cards ───────────────────────────────────────────────────────────────
-const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; selectedTurnos?: string[] }) => {
+const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomData: any; selectedTurnos?: string[]; primaryColor: string }) => {
   if (!roomData) return null;
 
   const totalSalas = roomData.totalSalas ?? 0;
@@ -187,7 +186,7 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
   const totalDisponiveis = Math.max(0, totalSalas - totalUtilizadas);
 
   const cards = [
-    { label: "Total de salas", value: totalSalas, accentColor: COLOR_PRIMARY },
+    { label: "Total de salas", value: totalSalas, accentColor: primaryColor },
     { label: "Total de salas utilizadas", value: totalUtilizadas, accentColor: COLOR_ORANGE },
     { label: "Total disponíveis", value: totalDisponiveis, accentColor: COLOR_ACCENT },
   ];
@@ -253,6 +252,8 @@ const RoomCountCards = ({ roomData, selectedTurnos = [] }: { roomData: any; sele
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { email } = useAuth();
+  const COLOR_PRIMARY = useThemePrimary();
+  const COLOR_CITY1 = COLOR_PRIMARY;
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
@@ -392,7 +393,7 @@ const DashboardPage = () => {
           </p>
           <div style={{ display: "flex", gap: 24 }}>
             {[
-              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: "#185FA5" },
+              { key: "PRESENCIAL" as TipoDashboard, label: "Presencial - Ativos", icon: Building2, color: COLOR_PRIMARY },
               { key: "VIRTUAL" as TipoDashboard, label: "Virtual - Ativos", icon: Wifi, color: "#8b5cf6" },
             ].map(({ key, label, icon: Icon, color }) => (
               <button
@@ -513,7 +514,7 @@ const DashboardPage = () => {
               }}
               loading={loadingCidades}
             />
-            {cidade1 && <ModoToggle value={modo1} onChange={setModo1} />}
+            {cidade1 && <ModoToggle value={modo1} onChange={setModo1} primaryColor={COLOR_PRIMARY} />}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -528,7 +529,7 @@ const DashboardPage = () => {
               loading={loadingCidades}
               allowClear
             />
-            {cidade2 && <ModoToggle value={modo2} onChange={setModo2} />}
+            {cidade2 && <ModoToggle value={modo2} onChange={setModo2} primaryColor={COLOR_PRIMARY} />}
           </div>
         </div>
 
@@ -675,7 +676,7 @@ const DashboardPage = () => {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {/* Room cards (presencial only) */}
               {tipo === "PRESENCIAL" && !loadingRoom && roomData && (
-                <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} />
+                <RoomCountCards roomData={roomData} selectedTurnos={filters.turno ?? []} primaryColor={COLOR_PRIMARY} />
               )}
 
               {/* Metric cards (maior/menor turno) */}
