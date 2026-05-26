@@ -191,7 +191,7 @@ export function RouteCalculatorPanel({ units }: Props) {
           const latLng: [number, number][] = seg.pathCoords.map((c) => [c[1], c[0]]);
           allLatLng.push(...latLng);
           const polyline = L.polyline(latLng, {
-            color: segmentColor(seg),
+            color: segmentColor(seg, PRIMARY),
             weight: 4,
             dashArray:
               seg.type === "river" ? "10 6" : seg.type === "straight" ? "8, 8" : undefined,
