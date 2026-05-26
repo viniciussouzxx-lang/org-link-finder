@@ -39,7 +39,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setEmail(storedEmail);
       setIsAuthenticated(true);
     } else if (token || storedEmail) {
-      // (cleanup branch below)
       // Clean up stale/legacy auth state
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(EMAIL_KEY);
