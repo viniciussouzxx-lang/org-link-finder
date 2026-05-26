@@ -98,6 +98,7 @@ const MapPage = () => {
   const { data: units = [], isLoading } = useUnits();
   const { signOut, email } = useAuth();
   const navigate = useNavigate();
+  const HEADER_BG = useThemePrimary();
 
   const [hoveredMarker, setHoveredMarker] = useState<{
     label: string;
