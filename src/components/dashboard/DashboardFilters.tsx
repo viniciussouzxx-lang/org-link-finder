@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, FilterX } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 interface Props {
   options: Record<string, string[]>;
