@@ -68,6 +68,7 @@ const UnitDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: unit, isLoading, error } = useUnit(id);
+  const HEADER_BG = useThemePrimary();
 
   useEffect(() => {
     if (!unit) return;
