@@ -1,0 +1,205 @@
+// Per-user theme customization (accent color + font family)
+// Applied as inline CSS variables on <html> and font-family on <body>.
+
+export type ThemePrefs = {
+  accentHex?: string | null;
+  fontFamily?: string | null;
+};
+
+export type FontOption = {
+  label: string;
+  value: string;
+  googleHref?: string;
+};
+
+export const FONT_OPTIONS: FontOption[] = [
+  {
+    label: "DM Sans (padrão)",
+    value: "'DM Sans', system-ui, sans-serif",
+  },
+  {
+    label: "Inter",
+    value: "'Inter', system-ui, sans-serif",
+    googleHref:
+      "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  },
+  {
+    label: "Poppins",
+    value: "'Poppins', system-ui, sans-serif",
+    googleHref:
+      "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
+  },
+  {
+    label: "Roboto",
+    value: "'Roboto', system-ui, sans-serif",
+    googleHref:
+      "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
+  },
+  {
+    label: "Nunito",
+    value: "'Nunito', system-ui, sans-serif",
+    googleHref:
+      "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap",
+  },
+  {
+    label: "Lato",
+    value: "'Lato', system-ui, sans-serif",
+    googleHref:
+      "https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap",
+  },
+  {
+    label: "Space Grotesk",
+    value: "'Space Grotesk', system-ui, sans-serif",
+  },
+  {
+    label: "Manrope",
+    value: "'Manrope', system-ui, sans-serif",
+    googleHref:
+      "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap",
+  },
+];
+
+export function storageKey(email: string | null | undefined): string | null {
+  if (!email) return null;
+  return `avp_theme_${email.toLowerCase().trim()}`;
+}
+
+export function loadPrefs(email: string | null | undefined): ThemePrefs | null {
+  const key = storageKey(email);
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as ThemePrefs) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePrefs(email: string | null | undefined, prefs: ThemePrefs) {
+  const key = storageKey(email);
+  if (!key) return;
+  localStorage.setItem(key, JSON.stringify(prefs));
+}
+
+export function clearPrefs(email: string | null | undefined) {
+  const key = storageKey(email);
+  if (!key) return;
+  localStorage.removeItem(key);
+}
+
+// --- Color helpers ---
+function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const m = hex.replace("#", "").trim();
+  if (!/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(m)) return null;
+  const full = m.length === 3 ? m.split("").map((c) => c + c).join("") : m;
+  const n = parseInt(full, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+export function hexToHsl(hex: string): { h: number; s: number; l: number } | null {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return null;
+  const r = rgb.r / 255,
+    g = rgb.g / 255,
+    b = rgb.b / 255;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b);
+  let h = 0,
+    s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r:
+        h = (g - b) / d + (g < b ? 6 : 0);
+        break;
+      case g:
+        h = (b - r) / d + 2;
+        break;
+      case b:
+        h = (r - g) / d + 4;
+        break;
+    }
+    h *= 60;
+  }
+  return {
+    h: Math.round(h),
+    s: Math.round(s * 100),
+    l: Math.round(l * 100),
+  };
+}
+
+function hslStr(h: number, s: number, l: number) {
+  return `${h} ${s}% ${l}%`;
+}
+
+const FONT_LINK_ID = "user-theme-font-link";
+
+function ensureFontLoaded(font: FontOption | undefined) {
+  if (!font || !font.googleHref) {
+    const existing = document.getElementById(FONT_LINK_ID);
+    if (existing) existing.remove();
+    return;
+  }
+  let link = document.getElementById(FONT_LINK_ID) as HTMLLinkElement | null;
+  if (!link) {
+    link = document.createElement("link");
+    link.id = FONT_LINK_ID;
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+  }
+  if (link.href !== font.googleHref) link.href = font.googleHref;
+}
+
+const ACCENT_VARS = [
+  "--accent",
+  "--ring",
+  "--avp-blue",
+  "--header-badge",
+  "--home-blue-badge",
+];
+const SOFT_VARS = ["--home-blue-soft", "--course-row-active", "--secondary"];
+
+export function applyTheme(prefs: ThemePrefs | null) {
+  const root = document.documentElement;
+  const body = document.body;
+
+  // Reset all overrides first
+  [...ACCENT_VARS, ...SOFT_VARS, "--gradient-primary", "--ring"].forEach((v) =>
+    root.style.removeProperty(v),
+  );
+  body.style.removeProperty("font-family");
+
+  if (!prefs) {
+    ensureFontLoaded(undefined);
+    return;
+  }
+
+  if (prefs.accentHex) {
+    const hsl = hexToHsl(prefs.accentHex);
+    if (hsl) {
+      const { h, s, l } = hsl;
+      ACCENT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, s, l)));
+      // Soft tint variants (very light) — keep hue/saturation, raise lightness
+      const softS = Math.min(s, 40);
+      SOFT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, softS, 94)));
+      const darker = Math.max(l - 12, 10);
+      root.style.setProperty(
+        "--gradient-primary",
+        `linear-gradient(135deg, hsl(${h} ${s}% ${l}%) 0%, hsl(${h} ${Math.min(
+          s + 8,
+          90,
+        )}% ${darker}%) 100%)`,
+      );
+    }
+  }
+
+  if (prefs.fontFamily) {
+    const font = FONT_OPTIONS.find((f) => f.value === prefs.fontFamily);
+    ensureFontLoaded(font);
+    body.style.fontFamily = prefs.fontFamily;
+  } else {
+    ensureFontLoaded(undefined);
+  }
+}

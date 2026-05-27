@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
+import { CustomizeThemeDialog } from "@/components/CustomizeThemeDialog";
 
 const NAME_STORAGE_PREFIX = "avp_user_name_";
 
@@ -128,6 +129,7 @@ const HomePage = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            <CustomizeThemeDialog />
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge">
                 {getInitials(displayName)}
