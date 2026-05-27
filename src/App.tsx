@@ -125,7 +125,8 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-      </AuthProvider>
+        </UserThemeProvider>
+        </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
