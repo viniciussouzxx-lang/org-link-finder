@@ -118,23 +118,8 @@ export function CustomizeThemeDialog() {
 
         <div className="space-y-5">
           <div className="space-y-2">
-            <Label>Cor principal</Label>
-            <div className="grid grid-cols-10 gap-2">
-              {PRESET_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColor(c)}
-                  className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
-                    color.toLowerCase() === c.toLowerCase()
-                      ? "border-foreground ring-2 ring-offset-2 ring-foreground/40"
-                      : "border-border"
-                  }`}
-                  style={{ background: c }}
-                  aria-label={c}
-                />
-              ))}
-            </div>
+            <Label>Cor principal (azul)</Label>
+            {renderSwatches(PRESET_COLORS, color, setColor)}
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="color"
@@ -148,6 +133,26 @@ export function CustomizeThemeDialog() {
                 onChange={(e) => setColor(e.target.value)}
                 className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                 placeholder="#185FA5"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Cor de destaque (laranja)</Label>
+            {renderSwatches(PRESET_ORANGES, orange, setOrange)}
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="color"
+                value={orange}
+                onChange={(e) => setOrange(e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded border border-border bg-background"
+              />
+              <input
+                type="text"
+                value={orange}
+                onChange={(e) => setOrange(e.target.value)}
+                className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                placeholder="#EA580C"
               />
             </div>
           </div>
