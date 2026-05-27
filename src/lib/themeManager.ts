@@ -1,8 +1,9 @@
-// Per-user theme customization (accent color + font family)
+// Per-user theme customization (accent color + orange color + font family)
 // Applied as inline CSS variables on <html> and font-family on <body>.
 
 export type ThemePrefs = {
   accentHex?: string | null;
+  orangeHex?: string | null;
   fontFamily?: string | null;
 };
 
@@ -161,14 +162,24 @@ const ACCENT_VARS = [
 ];
 const SOFT_VARS = ["--home-blue-soft", "--course-row-active", "--secondary"];
 
+const ORANGE_VARS = ["--primary", "--avp-orange"];
+const ORANGE_SOFT_VARS = ["--home-orange-soft", "--course-pill", "--course-row-hover"];
+const ORANGE_STRONG_VARS = ["--home-orange-strong", "--course-pill-foreground"];
+
 export function applyTheme(prefs: ThemePrefs | null) {
   const root = document.documentElement;
   const body = document.body;
 
   // Reset all overrides first
-  [...ACCENT_VARS, ...SOFT_VARS, "--gradient-primary", "--ring"].forEach((v) =>
-    root.style.removeProperty(v),
-  );
+  [
+    ...ACCENT_VARS,
+    ...SOFT_VARS,
+    ...ORANGE_VARS,
+    ...ORANGE_SOFT_VARS,
+    ...ORANGE_STRONG_VARS,
+    "--gradient-primary",
+    "--ring",
+  ].forEach((v) => root.style.removeProperty(v));
   body.style.removeProperty("font-family");
 
   if (!prefs) {
@@ -181,7 +192,6 @@ export function applyTheme(prefs: ThemePrefs | null) {
     if (hsl) {
       const { h, s, l } = hsl;
       ACCENT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, s, l)));
-      // Soft tint variants (very light) — keep hue/saturation, raise lightness
       const softS = Math.min(s, 40);
       SOFT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, softS, 94)));
       const darker = Math.max(l - 12, 10);
@@ -191,6 +201,21 @@ export function applyTheme(prefs: ThemePrefs | null) {
           s + 8,
           90,
         )}% ${darker}%) 100%)`,
+      );
+    }
+  }
+
+  if (prefs.orangeHex) {
+    const hsl = hexToHsl(prefs.orangeHex);
+    if (hsl) {
+      const { h, s, l } = hsl;
+      ORANGE_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, s, l)));
+      const softS = Math.min(s, 80);
+      ORANGE_SOFT_VARS.forEach((v) =>
+        root.style.setProperty(v, hslStr(h, softS, 95)),
+      );
+      ORANGE_STRONG_VARS.forEach((v) =>
+        root.style.setProperty(v, hslStr(h, s, Math.max(l - 14, 14))),
       );
     }
   }

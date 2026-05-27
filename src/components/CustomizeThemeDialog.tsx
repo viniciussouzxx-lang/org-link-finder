@@ -21,27 +21,29 @@ import { useUserTheme } from "@/hooks/useUserTheme";
 import { FONT_OPTIONS, applyTheme, type ThemePrefs } from "@/lib/themeManager";
 
 const PRESET_COLORS = [
-  "#185FA5", // azul AVP
-  "#6D28D9", // violeta
-  "#0F766E", // teal
-  "#DC2626", // vermelho
-  "#EA580C", // laranja AVP
-  "#16A34A", // verde
-  "#DB2777", // rosa
-  "#0EA5E9", // azul claro
-  "#7C3AED", // roxo
-  "#1F2937", // grafite
+  "#185FA5", "#6D28D9", "#0F766E", "#DC2626", "#EA580C",
+  "#16A34A", "#DB2777", "#0EA5E9", "#7C3AED", "#1F2937",
 ];
+
+const PRESET_ORANGES = [
+  "#EA580C", "#F97316", "#F59E0B", "#DC2626", "#E11D48",
+  "#DB2777", "#7C3AED", "#0EA5E9", "#16A34A", "#1F2937",
+];
+
+const DEFAULT_BLUE = "#185FA5";
+const DEFAULT_ORANGE = "#EA580C";
 
 export function CustomizeThemeDialog() {
   const { prefs, save, reset } = useUserTheme();
   const [open, setOpen] = useState(false);
-  const [color, setColor] = useState<string>(prefs?.accentHex ?? "#185FA5");
+  const [color, setColor] = useState<string>(prefs?.accentHex ?? DEFAULT_BLUE);
+  const [orange, setOrange] = useState<string>(prefs?.orangeHex ?? DEFAULT_ORANGE);
   const [font, setFont] = useState<string>(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
 
   useEffect(() => {
     if (open) {
-      setColor(prefs?.accentHex ?? "#185FA5");
+      setColor(prefs?.accentHex ?? DEFAULT_BLUE);
+      setOrange(prefs?.orangeHex ?? DEFAULT_ORANGE);
       setFont(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
     }
   }, [open, prefs]);
@@ -49,8 +51,8 @@ export function CustomizeThemeDialog() {
   // Live preview while dialog is open
   useEffect(() => {
     if (!open) return;
-    applyTheme({ accentHex: color, fontFamily: font });
-  }, [open, color, font]);
+    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font });
+  }, [open, color, orange, font]);
 
   // Revert preview if closed without saving
   useEffect(() => {
@@ -58,17 +60,41 @@ export function CustomizeThemeDialog() {
   }, [open, prefs]);
 
   const handleSave = () => {
-    const next: ThemePrefs = { accentHex: color, fontFamily: font };
+    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font };
     save(next);
     setOpen(false);
   };
 
   const handleReset = () => {
     reset();
-    setColor("#185FA5");
+    setColor(DEFAULT_BLUE);
+    setOrange(DEFAULT_ORANGE);
     setFont(FONT_OPTIONS[0].value);
     setOpen(false);
   };
+
+  const renderSwatches = (
+    list: string[],
+    current: string,
+    setter: (v: string) => void,
+  ) => (
+    <div className="grid grid-cols-10 gap-2">
+      {list.map((c) => (
+        <button
+          key={c}
+          type="button"
+          onClick={() => setter(c)}
+          className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
+            current.toLowerCase() === c.toLowerCase()
+              ? "border-foreground ring-2 ring-offset-2 ring-foreground/40"
+              : "border-border"
+          }`}
+          style={{ background: c }}
+          aria-label={c}
+        />
+      ))}
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -92,23 +118,8 @@ export function CustomizeThemeDialog() {
 
         <div className="space-y-5">
           <div className="space-y-2">
-            <Label>Cor principal</Label>
-            <div className="grid grid-cols-10 gap-2">
-              {PRESET_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColor(c)}
-                  className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
-                    color.toLowerCase() === c.toLowerCase()
-                      ? "border-foreground ring-2 ring-offset-2 ring-foreground/40"
-                      : "border-border"
-                  }`}
-                  style={{ background: c }}
-                  aria-label={c}
-                />
-              ))}
-            </div>
+            <Label>Cor principal (azul)</Label>
+            {renderSwatches(PRESET_COLORS, color, setColor)}
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="color"
@@ -122,6 +133,26 @@ export function CustomizeThemeDialog() {
                 onChange={(e) => setColor(e.target.value)}
                 className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                 placeholder="#185FA5"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Cor de destaque (laranja)</Label>
+            {renderSwatches(PRESET_ORANGES, orange, setOrange)}
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="color"
+                value={orange}
+                onChange={(e) => setOrange(e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded border border-border bg-background"
+              />
+              <input
+                type="text"
+                value={orange}
+                onChange={(e) => setOrange(e.target.value)}
+                className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                placeholder="#EA580C"
               />
             </div>
           </div>
