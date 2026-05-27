@@ -1,8 +1,9 @@
-// Per-user theme customization (accent color + font family)
+// Per-user theme customization (accent color + orange color + font family)
 // Applied as inline CSS variables on <html> and font-family on <body>.
 
 export type ThemePrefs = {
   accentHex?: string | null;
+  orangeHex?: string | null;
   fontFamily?: string | null;
 };
 
