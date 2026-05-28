@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Palette, RotateCcw } from "lucide-react";
+import { Palette, RotateCcw, Sun, Moon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useUserTheme } from "@/hooks/useUserTheme";
-import { FONT_OPTIONS, applyTheme, type ThemePrefs } from "@/lib/themeManager";
+import { FONT_OPTIONS, applyTheme, type ThemePrefs, type ThemeMode } from "@/lib/themeManager";
 
 const PRESET_COLORS = [
   "#185FA5", "#6D28D9", "#0F766E", "#DC2626", "#EA580C",
@@ -39,20 +39,22 @@ export function CustomizeThemeDialog() {
   const [color, setColor] = useState<string>(prefs?.accentHex ?? DEFAULT_BLUE);
   const [orange, setOrange] = useState<string>(prefs?.orangeHex ?? DEFAULT_ORANGE);
   const [font, setFont] = useState<string>(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
+  const [mode, setMode] = useState<ThemeMode>(prefs?.mode ?? "light");
 
   useEffect(() => {
     if (open) {
       setColor(prefs?.accentHex ?? DEFAULT_BLUE);
       setOrange(prefs?.orangeHex ?? DEFAULT_ORANGE);
       setFont(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
+      setMode(prefs?.mode ?? "light");
     }
   }, [open, prefs]);
 
   // Live preview while dialog is open
   useEffect(() => {
     if (!open) return;
-    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font });
-  }, [open, color, orange, font]);
+    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font, mode });
+  }, [open, color, orange, font, mode]);
 
   // Revert preview if closed without saving
   useEffect(() => {
@@ -60,7 +62,7 @@ export function CustomizeThemeDialog() {
   }, [open, prefs]);
 
   const handleSave = () => {
-    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font };
+    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font, mode };
     save(next);
     setOpen(false);
   };
@@ -70,6 +72,7 @@ export function CustomizeThemeDialog() {
     setColor(DEFAULT_BLUE);
     setOrange(DEFAULT_ORANGE);
     setFont(FONT_OPTIONS[0].value);
+    setMode("light");
     setOpen(false);
   };
 
@@ -117,6 +120,36 @@ export function CustomizeThemeDialog() {
         </DialogHeader>
 
         <div className="space-y-5">
+          <div className="space-y-2">
+            <Label>Modo de exibição</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMode("light")}
+                className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                  mode === "light"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-background text-foreground hover:bg-muted"
+                }`}
+              >
+                <Sun className="h-4 w-4" />
+                Claro
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("dark")}
+                className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                  mode === "dark"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-background text-foreground hover:bg-muted"
+                }`}
+              >
+                <Moon className="h-4 w-4" />
+                Escuro
+              </button>
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label>Cor principal (azul)</Label>
             {renderSwatches(PRESET_COLORS, color, setColor)}
