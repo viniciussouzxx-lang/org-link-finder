@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useUserTheme } from "@/hooks/useUserTheme";
-import { FONT_OPTIONS, applyTheme, type ThemePrefs } from "@/lib/themeManager";
+import { FONT_OPTIONS, applyTheme, type ThemePrefs, type ThemeMode } from "@/lib/themeManager";
 
 const PRESET_COLORS = [
   "#185FA5", "#6D28D9", "#0F766E", "#DC2626", "#EA580C",
