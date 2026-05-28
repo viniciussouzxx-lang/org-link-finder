@@ -1,10 +1,13 @@
 // Per-user theme customization (accent color + orange color + font family)
 // Applied as inline CSS variables on <html> and font-family on <body>.
 
+export type ThemeMode = "light" | "dark";
+
 export type ThemePrefs = {
   accentHex?: string | null;
   orangeHex?: string | null;
   fontFamily?: string | null;
+  mode?: ThemeMode | null;
 };
 
 export type FontOption = {
