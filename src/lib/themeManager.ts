@@ -169,9 +169,6 @@ const ORANGE_VARS = ["--primary", "--avp-orange"];
 const ORANGE_SOFT_VARS = ["--home-orange-soft", "--course-pill", "--course-row-hover"];
 const ORANGE_STRONG_VARS = ["--home-orange-strong", "--course-pill-foreground"];
 
-export function applyTheme(prefs: ThemePrefs | null) {
-  const root = document.documentElement;
-  const body = document.body;
 
 function relativeLuminance(hex: string): number {
   const rgb = hexToRgb(hex);
