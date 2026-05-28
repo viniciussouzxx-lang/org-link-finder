@@ -121,6 +121,36 @@ export function CustomizeThemeDialog() {
 
         <div className="space-y-5">
           <div className="space-y-2">
+            <Label>Modo de exibição</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMode("light")}
+                className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                  mode === "light"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-background text-foreground hover:bg-muted"
+                }`}
+              >
+                <Sun className="h-4 w-4" />
+                Claro
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("dark")}
+                className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                  mode === "dark"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-background text-foreground hover:bg-muted"
+                }`}
+              >
+                <Moon className="h-4 w-4" />
+                Escuro
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
             <Label>Cor principal (azul)</Label>
             {renderSwatches(PRESET_COLORS, color, setColor)}
             <div className="flex items-center gap-2 pt-1">
