@@ -39,20 +39,22 @@ export function CustomizeThemeDialog() {
   const [color, setColor] = useState<string>(prefs?.accentHex ?? DEFAULT_BLUE);
   const [orange, setOrange] = useState<string>(prefs?.orangeHex ?? DEFAULT_ORANGE);
   const [font, setFont] = useState<string>(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
+  const [mode, setMode] = useState<ThemeMode>(prefs?.mode ?? "light");
 
   useEffect(() => {
     if (open) {
       setColor(prefs?.accentHex ?? DEFAULT_BLUE);
       setOrange(prefs?.orangeHex ?? DEFAULT_ORANGE);
       setFont(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
+      setMode(prefs?.mode ?? "light");
     }
   }, [open, prefs]);
 
   // Live preview while dialog is open
   useEffect(() => {
     if (!open) return;
-    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font });
-  }, [open, color, orange, font]);
+    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font, mode });
+  }, [open, color, orange, font, mode]);
 
   // Revert preview if closed without saving
   useEffect(() => {
@@ -60,7 +62,7 @@ export function CustomizeThemeDialog() {
   }, [open, prefs]);
 
   const handleSave = () => {
-    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font };
+    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font, mode };
     save(next);
     setOpen(false);
   };
@@ -70,6 +72,7 @@ export function CustomizeThemeDialog() {
     setColor(DEFAULT_BLUE);
     setOrange(DEFAULT_ORANGE);
     setFont(FONT_OPTIONS[0].value);
+    setMode("light");
     setOpen(false);
   };
 
