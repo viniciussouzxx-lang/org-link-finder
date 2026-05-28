@@ -173,17 +173,52 @@ export function applyTheme(prefs: ThemePrefs | null) {
   const root = document.documentElement;
   const body = document.body;
 
+function relativeLuminance(hex: string): number {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return 0;
+  const toLinear = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return (
+    0.2126 * toLinear(rgb.r) +
+    0.7152 * toLinear(rgb.g) +
+    0.0722 * toLinear(rgb.b)
+  );
+}
+
+// Returns "0 0% 100%" (white) for dark backgrounds, "0 0% 10%" (near-black) for light backgrounds.
+function readableForegroundHsl(hex: string): string {
+  return relativeLuminance(hex) > 0.55 ? "0 0% 10%" : "0 0% 100%";
+}
+
+const ACCENT_FG_VARS = ["--accent-foreground", "--header-badge-foreground"];
+const ORANGE_FG_VARS = ["--primary-foreground"];
+
+export function applyTheme(prefs: ThemePrefs | null) {
+  const root = document.documentElement;
+  const body = document.body;
+
   // Reset all overrides first
   [
     ...ACCENT_VARS,
     ...SOFT_VARS,
+    ...ACCENT_FG_VARS,
     ...ORANGE_VARS,
     ...ORANGE_SOFT_VARS,
     ...ORANGE_STRONG_VARS,
+    ...ORANGE_FG_VARS,
     "--gradient-primary",
     "--ring",
   ].forEach((v) => root.style.removeProperty(v));
   body.style.removeProperty("font-family");
+
+  // Dark mode toggle
+  if (prefs?.mode === "dark") {
+    root.classList.add("dark");
+  } else {
+    root.classList.remove("dark");
+  }
 
   if (!prefs) {
     ensureFontLoaded(undefined);
@@ -195,6 +230,8 @@ export function applyTheme(prefs: ThemePrefs | null) {
     if (hsl) {
       const { h, s, l } = hsl;
       ACCENT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, s, l)));
+      const fg = readableForegroundHsl(prefs.accentHex);
+      ACCENT_FG_VARS.forEach((v) => root.style.setProperty(v, fg));
       const softS = Math.min(s, 40);
       SOFT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, softS, 94)));
       const darker = Math.max(l - 12, 10);
@@ -213,6 +250,8 @@ export function applyTheme(prefs: ThemePrefs | null) {
     if (hsl) {
       const { h, s, l } = hsl;
       ORANGE_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, s, l)));
+      const fg = readableForegroundHsl(prefs.orangeHex);
+      ORANGE_FG_VARS.forEach((v) => root.style.setProperty(v, fg));
       const softS = Math.min(s, 80);
       ORANGE_SOFT_VARS.forEach((v) =>
         root.style.setProperty(v, hslStr(h, softS, 95)),
@@ -231,3 +270,4 @@ export function applyTheme(prefs: ThemePrefs | null) {
     ensureFontLoaded(undefined);
   }
 }
+
