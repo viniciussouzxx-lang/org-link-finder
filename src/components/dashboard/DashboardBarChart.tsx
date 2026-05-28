@@ -22,7 +22,7 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
   const chartH = 220;
   const logMax = Math.log10(max + 1);
 
-  const getBarColor = (t: TurnoAgg) => getTurnoColor(t.turno);
+  const getBarColor = (t: TurnoAgg) => getTurnoColor(t.turno, color);
 
   return (
     <div

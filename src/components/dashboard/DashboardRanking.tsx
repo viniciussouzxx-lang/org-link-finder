@@ -38,7 +38,7 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {sorted.map((t, i) => {
           const pct = (t.total / max) * 100;
-          const barColor = getTurnoColor(t.turno);
+          const barColor = getTurnoColor(t.turno, color);
           return (
             <div key={t.turno} style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span
