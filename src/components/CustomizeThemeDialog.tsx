@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Palette, RotateCcw } from "lucide-react";
+import { Palette, RotateCcw, Sun, Moon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
