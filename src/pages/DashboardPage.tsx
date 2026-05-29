@@ -162,6 +162,7 @@ const formatLastUpdate = (dateStr: string | null | undefined) => {
 
 // ─── Room cards ───────────────────────────────────────────────────────────────
 const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomData: any; selectedTurnos?: string[]; primaryColor: string }) => {
+  const theme = useDashboardTheme();
   if (!roomData) return null;
 
   const totalSalas = roomData.totalSalas ?? 0;
@@ -201,11 +202,11 @@ const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomD
           alignItems: "center",
           gap: 6,
           padding: "7px 12px",
-          background: "#f9fafb",
-          border: "0.5px solid #e5e7eb",
+          background: theme.surfaceBg,
+          border: `0.5px solid ${theme.cardBorder}`,
           borderRadius: 8,
           fontSize: 12,
-          color: "#6b7280",
+          color: theme.textMuted,
         }}
       >
         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -222,9 +223,9 @@ const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomD
           <div
             key={card.label}
             style={{
-              background: "#fff",
+              background: theme.cardBg,
               borderRadius: 12,
-              border: "0.5px solid #e5e7eb",
+              border: `0.5px solid ${theme.cardBorder}`,
               borderTop: `2.5px solid ${card.accentColor}`,
               padding: "14px 16px",
             }}
@@ -233,7 +234,7 @@ const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomD
               style={{
                 fontSize: 10,
                 fontWeight: 600,
-                color: "#6b7280",
+                color: theme.textMuted,
                 textTransform: "uppercase",
                 letterSpacing: "0.06em",
                 marginBottom: 6,
@@ -241,7 +242,7 @@ const RoomCountCards = ({ roomData, selectedTurnos = [], primaryColor }: { roomD
             >
               {card.label}
             </div>
-            <div style={{ fontSize: 26, fontWeight: 500, color: "#111827" }}>{card.value.toLocaleString("pt-BR")}</div>
+            <div style={{ fontSize: 26, fontWeight: 500, color: theme.textPrimary }}>{card.value.toLocaleString("pt-BR")}</div>
           </div>
         ))}
       </div>
