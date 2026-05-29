@@ -115,40 +115,43 @@ type TipoDashboard = "PRESENCIAL" | "VIRTUAL";
 const normalizeTurno = (turno: string) => turno.trim().toLocaleUpperCase("pt-BR");
 
 // ─── Segmented toggle (Todos / AVP / UNIGRANDE) ───────────────────────────────
-const ModoToggle = ({ value, onChange, primaryColor }: { value: string; onChange: (v: string) => void; primaryColor: string }) => (
-  <div
-    style={{
-      display: "inline-flex",
-      border: "0.5px solid #d1d5db",
-      borderRadius: 8,
-      overflow: "hidden",
-    }}
-  >
-    {MODO_OPTIONS.map((m) => {
-      const active = value === m;
-      return (
-        <button
-          key={m}
-          type="button"
-          onClick={() => onChange(m)}
-          style={{
-            padding: "5px 14px",
-            fontSize: 12,
-            fontWeight: active ? 600 : 400,
-            border: "none",
-            borderRight: m !== "UNIGRANDE" ? "0.5px solid #d1d5db" : "none",
-            background: active ? primaryColor : "#fff",
-            color: active ? "#fff" : "#6b7280",
-            cursor: "pointer",
-            transition: "all 0.15s",
-          }}
-        >
-          {m}
-        </button>
-      );
-    })}
-  </div>
-);
+const ModoToggle = ({ value, onChange, primaryColor }: { value: string; onChange: (v: string) => void; primaryColor: string }) => {
+  const theme = useDashboardTheme();
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        border: `0.5px solid ${theme.cardBorder}`,
+        borderRadius: 8,
+        overflow: "hidden",
+      }}
+    >
+      {MODO_OPTIONS.map((m) => {
+        const active = value === m;
+        return (
+          <button
+            key={m}
+            type="button"
+            onClick={() => onChange(m)}
+            style={{
+              padding: "5px 14px",
+              fontSize: 12,
+              fontWeight: active ? 600 : 400,
+              border: "none",
+              borderRight: m !== "UNIGRANDE" ? `0.5px solid ${theme.cardBorder}` : "none",
+              background: active ? primaryColor : theme.cardBg,
+              color: active ? "#fff" : theme.textMuted,
+              cursor: "pointer",
+              transition: "all 0.15s",
+            }}
+          >
+            {m}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 const formatLastUpdate = (dateStr: string | null | undefined) => {
   if (!dateStr) return "";
