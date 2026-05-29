@@ -20,6 +20,7 @@ import { CustomReportDialog } from "@/components/dashboard/CustomReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useRoomData } from "@/hooks/useRoomData";
 import { useThemePrimary } from "@/hooks/useThemePrimary";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
 
 const TURNOS_VIRTUAIS = ["EAD", "FLEX", "SEMIPRESENCIAL"];
 
@@ -254,6 +255,7 @@ const DashboardPage = () => {
   const { email } = useAuth();
   const COLOR_PRIMARY = useThemePrimary();
   const COLOR_CITY1 = COLOR_PRIMARY;
+  const theme = useDashboardTheme();
   const [tipo, setTipo] = useState<TipoDashboard | null>(null);
   const { data: lastUpdate } = useDashboardLastUpdate();
   const { data: cidades = [], isLoading: loadingCidades } = useCidades();
@@ -367,7 +369,7 @@ const DashboardPage = () => {
   // ── Type selection screen ──────────────────────────────────────────────────
   if (!tipo) {
     return (
-      <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
+      <div className="min-h-screen" style={{ background: theme.surfaceBg }}>
         <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md">
           <div className="flex items-center gap-3 px-4 py-3">
             <BarChart3 className="h-5 w-5" />
@@ -388,7 +390,7 @@ const DashboardPage = () => {
         </header>
 
         <main className="flex flex-col items-center justify-center" style={{ minHeight: "calc(100vh - 56px)" }}>
-          <p style={{ fontSize: 15, fontWeight: 600, color: "#374151", marginBottom: 32 }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: theme.textSecondary, marginBottom: 32 }}>
             Selecione o tipo de dashboard
           </p>
           <div style={{ display: "flex", gap: 24 }}>
@@ -407,8 +409,8 @@ const DashboardPage = () => {
                   gap: 12,
                   padding: "32px 48px",
                   borderRadius: 16,
-                  border: "1.5px solid #e5e7eb",
-                  background: "#fff",
+                  border: `1.5px solid ${theme.cardBorder}`,
+                  background: theme.cardBg,
                   cursor: "pointer",
                   transition: "all 0.2s",
                 }}
@@ -417,12 +419,12 @@ const DashboardPage = () => {
                   e.currentTarget.style.boxShadow = `0 4px 20px ${color}22`;
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "#e5e7eb";
+                  e.currentTarget.style.borderColor = theme.cardBorder;
                   e.currentTarget.style.boxShadow = "none";
                 }}
               >
                 <Icon style={{ width: 40, height: 40, color }} />
-                <span style={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>{label}</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: theme.textPrimary }}>{label}</span>
               </button>
             ))}
           </div>
@@ -433,7 +435,7 @@ const DashboardPage = () => {
 
   // ── Main dashboard ─────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
+    <div className="min-h-screen" style={{ background: theme.surfaceBg }}>
       {/* ── Header ── */}
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -542,8 +544,8 @@ const DashboardPage = () => {
               alignItems: "flex-end",
               gap: 10,
               flexWrap: "wrap",
-              background: "#fff",
-              border: "0.5px solid #e5e7eb",
+              background: theme.cardBg,
+              border: `0.5px solid ${theme.cardBorder}`,
               borderRadius: 12,
               padding: "10px 14px",
             }}
@@ -581,16 +583,16 @@ const DashboardPage = () => {
 
         {/* ── Empty states ── */}
         {!cidade1 ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: "#9ca3af" }}>
+          <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: theme.textSubtle }}>
             <BarChart3 className="h-16 w-16 opacity-30" />
             <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma sede para visualizar os dados</p>
           </div>
         ) : loading1 || (cidade2 && loading2) ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+          <div className="text-center py-10" style={{ color: theme.textSubtle, fontSize: 13 }}>
             Carregando dados...
           </div>
         ) : filtered1.length === 0 ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+          <div className="text-center py-10" style={{ color: theme.textSubtle, fontSize: 13 }}>
             Nenhum dado encontrado.
           </div>
         ) : // ── Comparison mode ──────────────────────────────────────────────────
