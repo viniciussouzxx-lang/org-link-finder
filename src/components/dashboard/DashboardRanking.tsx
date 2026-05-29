@@ -1,5 +1,7 @@
 import type { TurnoAgg } from "@/pages/DashboardPage";
 import { getTurnoColor } from "@/lib/turnoColors";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
+
 
 interface Props {
   byTurno: TurnoAgg[];
@@ -8,6 +10,7 @@ interface Props {
 }
 
 export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) => {
+  const theme = useDashboardTheme();
   if (byTurno.length === 0) return null;
 
   // Keep the order provided by parent (custom ranking order), don't re-sort by total
@@ -17,8 +20,8 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
   return (
     <div
       style={{
-        background: "#fff",
-        border: "0.5px solid #e5e7eb",
+        background: theme.cardBg,
+        border: `0.5px solid ${theme.cardBorder}`,
         borderRadius: 12,
         padding: "16px 20px",
       }}
@@ -29,14 +32,14 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
           fontWeight: 500,
           letterSpacing: "0.05em",
           textTransform: "uppercase",
-          color: "#9ca3af",
+          color: theme.textSubtle,
           marginBottom: 12,
         }}
       >
         Ranking por turno{cidade ? ` — ${cidade}` : ""}
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        {sorted.map((t, i) => {
+        {sorted.map((t) => {
           const pct = (t.total / max) * 100;
           const barColor = getTurnoColor(t.turno, color);
           return (
@@ -45,7 +48,7 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
                 style={{
                   fontSize: 11,
                   fontWeight: 500,
-                  color: "#374151",
+                  color: theme.textSecondary,
                   minWidth: 90,
                   flexShrink: 0,
                   overflow: "hidden",
@@ -56,7 +59,7 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
               >
                 {t.turno}
               </span>
-              <div style={{ flex: 1, height: 6, background: "#f3f4f6", borderRadius: 3, overflow: "hidden" }}>
+              <div style={{ flex: 1, height: 6, background: theme.barTrack, borderRadius: 3, overflow: "hidden" }}>
                 <div
                   style={{
                     width: `${pct}%`,
@@ -71,7 +74,7 @@ export const DashboardRanking = ({ byTurno, color = "#185FA5", cidade }: Props) 
                 style={{
                   fontSize: 11,
                   fontWeight: 500,
-                  color: "#6b7280",
+                  color: theme.textMuted,
                   minWidth: 36,
                   textAlign: "right",
                 }}
