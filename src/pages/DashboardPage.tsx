@@ -626,8 +626,8 @@ const DashboardPage = () => {
               {/* Total card — accent top border */}
               <div
                 style={{
-                  background: "#fff",
-                  border: "0.5px solid #e5e7eb",
+                  background: theme.cardBg,
+                  border: `0.5px solid ${theme.cardBorder}`,
                   borderTop: `2.5px solid ${COLOR_CITY1}`,
                   borderRadius: 12,
                   padding: "16px 20px",
@@ -637,7 +637,7 @@ const DashboardPage = () => {
                   style={{
                     fontSize: 10,
                     fontWeight: 600,
-                    color: "#6b7280",
+                    color: theme.textMuted,
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
                     marginBottom: 6,
@@ -651,8 +651,8 @@ const DashboardPage = () => {
               {/* Ranking card */}
               <div
                 style={{
-                  background: "#fff",
-                  border: "0.5px solid #e5e7eb",
+                  background: theme.cardBg,
+                  border: `0.5px solid ${theme.cardBorder}`,
                   borderRadius: 12,
                   padding: "16px 20px",
                   flex: 1,
@@ -662,7 +662,7 @@ const DashboardPage = () => {
                   style={{
                     fontSize: 10,
                     fontWeight: 600,
-                    color: "#6b7280",
+                    color: theme.textMuted,
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
                     marginBottom: 12,
@@ -684,8 +684,8 @@ const DashboardPage = () => {
               {/* Metric cards (maior/menor turno) */}
               <div
                 style={{
-                  background: "#fff",
-                  border: "0.5px solid #e5e7eb",
+                  background: theme.cardBg,
+                  border: `0.5px solid ${theme.cardBorder}`,
                   borderRadius: 12,
                   padding: "16px 20px",
                 }}
@@ -696,8 +696,8 @@ const DashboardPage = () => {
               {/* Bar chart */}
               <div
                 style={{
-                  background: "#fff",
-                  border: "0.5px solid #e5e7eb",
+                  background: theme.cardBg,
+                  border: `0.5px solid ${theme.cardBorder}`,
                   borderRadius: 12,
                   padding: "16px 20px",
                 }}
@@ -712,10 +712,10 @@ const DashboardPage = () => {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: theme.textPrimary }}>
                       Enturmados por turno — {cidade1}
                     </div>
-                    <div style={{ fontSize: 11, color: "#6b7280", marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>
                       escala logarítmica · diferenças visíveis entre todos os turnos
                     </div>
                   </div>
