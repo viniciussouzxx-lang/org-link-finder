@@ -4,7 +4,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useThemePrimary } from "@/hooks/useThemePrimary";
 import { useDashboardTheme } from "@/hooks/useDashboardTheme";
 
-
 interface Props {
   options: Record<string, string[]>;
   filters: Record<string, string[]>;
@@ -33,6 +32,7 @@ const MultiSelect = ({
 }) => {
   const [open, setOpen] = useState(false);
   const primaryColor = useThemePrimary();
+  const theme = useDashboardTheme();
 
   const toggle = (val: string) => {
     if (selected.includes(val)) {
@@ -63,20 +63,20 @@ const MultiSelect = ({
             padding: "0 12px",
             fontSize: 13,
             fontWeight: 500,
-            background: "#fff",
-            border: "0.5px solid #d1d5db",
+            background: theme.cardBg,
+            border: `0.5px solid ${theme.cardBorder}`,
             borderRadius: 12,
-            color: selected.length > 0 ? "#111827" : "#9ca3af",
+            color: selected.length > 0 ? theme.textPrimary : theme.textSubtle,
             cursor: "pointer",
           }}
         >
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {displayText}
           </span>
-          <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: "#9ca3af" }} />
+          <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: theme.textSubtle }} />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)", borderRadius: 12 }}>
+      <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)", borderRadius: 12, background: theme.cardBg, borderColor: theme.cardBorder }}>
         {selected.length > 0 && (
           <button
             type="button"
@@ -87,12 +87,12 @@ const MultiSelect = ({
               textAlign: "left",
               fontSize: 11,
               color: "#ef4444",
-              borderBottom: "0.5px solid #e5e7eb",
+              borderBottom: `0.5px solid ${theme.cardBorder}`,
               background: "transparent",
               border: "none",
               borderBottomStyle: "solid",
               borderBottomWidth: "0.5px",
-              borderBottomColor: "#e5e7eb",
+              borderBottomColor: theme.cardBorder,
               cursor: "pointer",
             }}
           >
@@ -115,12 +115,13 @@ const MultiSelect = ({
                   display: "flex",
                   alignItems: "center",
                   gap: 8,
-                  background: isSelected ? "rgba(37,99,235,0.06)" : "transparent",
+                  background: isSelected ? `${primaryColor}10` : "transparent",
                   fontWeight: isSelected ? 600 : 400,
+                  color: theme.textSecondary,
                   border: "none",
                   cursor: "pointer",
                 }}
-                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = "#f3f4f6"; }}
+                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = theme.surfaceBg; }}
                 onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
               >
                 <span
@@ -128,13 +129,13 @@ const MultiSelect = ({
                     width: 16,
                     height: 16,
                     borderRadius: 3,
-                    border: isSelected ? "none" : "1px solid #d1d5db",
-                    background: isSelected ? primaryColor : "#fff",
+                    border: isSelected ? "none" : `1px solid ${theme.cardBorder}`,
+                    background: isSelected ? primaryColor : theme.cardBg,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
-                    color: "#fff",
+                    color: isSelected ? "#fff" : theme.textSecondary,
                     fontSize: 10,
                   }}
                 >
@@ -152,6 +153,7 @@ const MultiSelect = ({
 
 export const DashboardFilters = ({ options, filters, onChange }: Props) => {
   const hasFilters = Object.values(filters).some((v) => v.length > 0);
+  const theme = useDashboardTheme();
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr) auto", gap: 12, alignItems: "end" }}>
@@ -163,7 +165,7 @@ export const DashboardFilters = ({ options, filters, onChange }: Props) => {
               fontWeight: 500,
               letterSpacing: "0.05em",
               textTransform: "uppercase",
-              color: "#6b7280",
+              color: theme.textMuted,
               display: "block",
               marginBottom: 4,
             }}
