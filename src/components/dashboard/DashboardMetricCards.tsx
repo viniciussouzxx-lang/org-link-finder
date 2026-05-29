@@ -1,4 +1,6 @@
 import type { TurnoAgg } from "@/pages/DashboardPage";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
+
 
 interface Props {
   byTurno: TurnoAgg[];
@@ -8,6 +10,7 @@ interface Props {
 }
 
 export const DashboardMetricCards = ({ byTurno, total, color = "#185FA5", cidade }: Props) => {
+  const theme = useDashboardTheme();
   if (byTurno.length === 0) return null;
 
   const sorted = [...byTurno].sort((a, b) => b.total - a.total);
@@ -17,7 +20,7 @@ export const DashboardMetricCards = ({ byTurno, total, color = "#185FA5", cidade
   const pct = (v: number) => total > 0 ? Math.round((v / total) * 100) : 0;
 
   const cardStyle: React.CSSProperties = {
-    background: "#f3f4f6",
+    background: theme.surfaceBg,
     borderRadius: 12,
     padding: "16px 20px",
     border: "none",
@@ -28,7 +31,7 @@ export const DashboardMetricCards = ({ byTurno, total, color = "#185FA5", cidade
     fontWeight: 500,
     letterSpacing: "0.05em",
     textTransform: "uppercase",
-    color: "#9ca3af",
+    color: theme.textSubtle,
     marginBottom: 4,
   };
 
@@ -42,19 +45,19 @@ export const DashboardMetricCards = ({ byTurno, total, color = "#185FA5", cidade
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div style={cardStyle}>
           <p style={labelStyle}>Maior turno</p>
-          <p style={{ fontSize: 26, fontWeight: 500, color: "#111827", lineHeight: 1.2 }}>
+          <p style={{ fontSize: 26, fontWeight: 500, color: theme.textPrimary, lineHeight: 1.2 }}>
             {maior.total.toLocaleString("pt-BR")}
           </p>
-          <p style={{ fontSize: 13, color: "#6b7280", marginTop: 2 }}>
+          <p style={{ fontSize: 13, color: theme.textMuted, marginTop: 2 }}>
             {maior.turno} · {pct(maior.total)}% do total
           </p>
         </div>
         <div style={cardStyle}>
           <p style={labelStyle}>Menor turno</p>
-          <p style={{ fontSize: 26, fontWeight: 500, color: "#111827", lineHeight: 1.2 }}>
+          <p style={{ fontSize: 26, fontWeight: 500, color: theme.textPrimary, lineHeight: 1.2 }}>
             {menor.total.toLocaleString("pt-BR")}
           </p>
-          <p style={{ fontSize: 13, color: "#6b7280", marginTop: 2 }}>
+          <p style={{ fontSize: 13, color: theme.textMuted, marginTop: 2 }}>
             {menor.turno} · {pct(menor.total)}% do total
           </p>
         </div>

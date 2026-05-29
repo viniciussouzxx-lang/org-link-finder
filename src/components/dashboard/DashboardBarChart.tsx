@@ -1,5 +1,7 @@
 import type { TurnoAgg } from "@/pages/DashboardPage";
 import { getTurnoColor } from "@/lib/turnoColors";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
+
 
 interface Props {
   byTurno: TurnoAgg[];
@@ -16,6 +18,7 @@ const TURNO_ABBREV: Record<string, string> = {
 };
 
 export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props) => {
+  const theme = useDashboardTheme();
   if (byTurno.length === 0) return null;
 
   const max = Math.max(...byTurno.map((t) => t.total), 1);
@@ -27,16 +30,16 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
   return (
     <div
       style={{
-        background: "#fff",
-        border: "0.5px solid #e5e7eb",
+        background: theme.cardBg,
+        border: `0.5px solid ${theme.cardBorder}`,
         borderRadius: 12,
         padding: "16px 20px 12px",
       }}
     >
-      <p style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 2 }}>
+      <p style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: theme.textSubtle, marginBottom: 2 }}>
         Enturmados por turno — {cidade}
       </p>
-      <p style={{ fontSize: 11, color: "#d1d5db", marginBottom: 16 }}>
+      <p style={{ fontSize: 11, color: theme.textSubtle, marginBottom: 16 }}>
         escala logarítmica · diferenças visíveis entre todos os turnos
       </p>
 
@@ -49,7 +52,7 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
               key={t.turno}
               style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: chartH, position: "relative" }}
             >
-              <span style={{ fontSize: 10, fontWeight: 500, color: "#6b7280", marginBottom: 3, whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 10, fontWeight: 500, color: theme.textMuted, marginBottom: 3, whiteSpace: "nowrap" }}>
                 {t.total.toLocaleString("pt-BR")}
               </span>
               <div
@@ -59,14 +62,14 @@ export const DashboardBarChart = ({ byTurno, cidade, color = "#185FA5" }: Props)
                   transition: "height 0.4s ease",
                 }}
               />
-              <span style={{ fontSize: 10, fontWeight: 500, color: "#9ca3af", position: "absolute", bottom: -24, whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 10, fontWeight: 500, color: theme.textSubtle, position: "absolute", bottom: -24, whiteSpace: "nowrap" }}>
                 {abbrev}
               </span>
             </div>
           );
         })}
       </div>
-      <div style={{ height: 1, background: "#e5e7eb", marginTop: -30 }} />
+      <div style={{ height: 1, background: theme.cardBorder, marginTop: -30 }} />
     </div>
   );
 };
