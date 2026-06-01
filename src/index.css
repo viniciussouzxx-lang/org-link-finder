@@ -142,6 +142,28 @@
     --chart-4: 37 92% 50%;
     --chart-5: 33 5% 32%;
     --sidebar: 12 6% 15%;
+
+    /* Home page dark surfaces */
+    --home-surface: 24 9% 10%;
+    --home-border-light: 33 5% 28%;
+    --home-blue-soft: 215 25% 22%;
+    --home-blue-badge: 213 60% 80%;
+    --home-orange-soft: 22 40% 20%;
+    --home-orange-strong: 22 90% 70%;
+    --home-purple-soft: 230 25% 22%;
+    --home-purple-strong: 230 80% 78%;
+    --home-green-soft: 150 20% 18%;
+    --home-green-strong: 150 60% 70%;
+    --home-date-foreground: 215 20% 85%;
+    --course-pill: 22 40% 20%;
+    --course-pill-foreground: 22 90% 75%;
+    --course-row-hover: 22 40% 18%;
+    --course-row-active: 213 30% 22%;
+    --neutral-badge: 24 5% 25%;
+    --neutral-badge-foreground: 60 9% 90%;
+    --header-subtitle: 213 20% 70%;
+    --header-badge: 213 40% 30%;
+    --header-badge-foreground: 60 9% 97%;
     --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
     --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
     --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
