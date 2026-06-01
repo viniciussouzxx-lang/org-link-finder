@@ -222,6 +222,8 @@ export function applyTheme(prefs: ThemePrefs | null) {
     return;
   }
 
+  const isDark = prefs.mode === "dark";
+
   if (prefs.accentHex) {
     const hsl = hexToHsl(prefs.accentHex);
     if (hsl) {
@@ -230,7 +232,8 @@ export function applyTheme(prefs: ThemePrefs | null) {
       const fg = readableForegroundHsl(prefs.accentHex);
       ACCENT_FG_VARS.forEach((v) => root.style.setProperty(v, fg));
       const softS = Math.min(s, 40);
-      SOFT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, softS, 94)));
+      const softL = isDark ? 22 : 94;
+      SOFT_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, softS, softL)));
       const darker = Math.max(l - 12, 10);
       root.style.setProperty(
         "--gradient-primary",
@@ -250,12 +253,27 @@ export function applyTheme(prefs: ThemePrefs | null) {
       const fg = readableForegroundHsl(prefs.orangeHex);
       ORANGE_FG_VARS.forEach((v) => root.style.setProperty(v, fg));
       const softS = Math.min(s, 80);
+      const softL = isDark ? 20 : 95;
       ORANGE_SOFT_VARS.forEach((v) =>
-        root.style.setProperty(v, hslStr(h, softS, 95)),
+        root.style.setProperty(v, hslStr(h, softS, softL)),
       );
       ORANGE_STRONG_VARS.forEach((v) =>
-        root.style.setProperty(v, hslStr(h, s, Math.max(l - 14, 14))),
+        root.style.setProperty(
+          v,
+          hslStr(h, s, isDark ? Math.min(l + 18, 78) : Math.max(l - 14, 14)),
+        ),
       );
+    }
+  }
+
+  // Even when user hasn't customized colors, ensure soft hover surfaces are
+  // dark-friendly so hover states stay readable in dark mode.
+  if (isDark) {
+    if (!prefs.accentHex) {
+      SOFT_VARS.forEach((v) => root.style.setProperty(v, "215 25% 20%"));
+    }
+    if (!prefs.orangeHex) {
+      ORANGE_SOFT_VARS.forEach((v) => root.style.setProperty(v, "22 40% 18%"));
     }
   }
 
