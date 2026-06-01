@@ -429,18 +429,18 @@ export function RouteCalculatorPanel({ units }: Props) {
 
       {/* Slide-in side panel */}
       <div
-        className="fixed top-0 right-0 h-full bg-white shadow-2xl z-[60] flex flex-col"
+        className="fixed top-0 right-0 h-full bg-card text-card-foreground shadow-2xl z-[60] flex flex-col"
         style={{
           width: 480,
           maxWidth: "100vw",
-          borderLeft: "1px solid #E5E7EB",
+          borderLeft: "1px solid hsl(var(--border))",
           transform: panelOpen ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.3s ease",
         }}
       >
         <div
           className="flex items-center justify-between px-4 py-3"
-          style={{ borderBottom: "1px solid #E5E7EB" }}
+          style={{ borderBottom: "1px solid hsl(var(--border))" }}
         >
           <span className="text-[14px] font-medium text-foreground">
             {routeMeta
@@ -477,8 +477,8 @@ export function RouteCalculatorPanel({ units }: Props) {
             <div
               className="px-3 py-2 flex items-center gap-2 text-[13px] font-medium"
               style={{
-                backgroundColor: "#F3F4F6",
-                border: "1px solid #E5E7EB",
+                backgroundColor: "hsl(var(--muted))",
+                border: "1px solid hsl(var(--border))",
                 borderRadius: 8,
               }}
             >
@@ -488,8 +488,8 @@ export function RouteCalculatorPanel({ units }: Props) {
 
             <div className="grid grid-cols-2 gap-2">
               <div
-                className="p-2 bg-white"
-                style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+                className="p-2 bg-card"
+                style={{ border: "1px solid hsl(var(--border))", borderRadius: 8 }}
               >
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <RouteIcon className="h-3 w-3" /> Distância total
@@ -499,8 +499,8 @@ export function RouteCalculatorPanel({ units }: Props) {
                 </div>
               </div>
               <div
-                className="p-2 bg-white"
-                style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+                className="p-2 bg-card"
+                style={{ border: "1px solid hsl(var(--border))", borderRadius: 8 }}
               >
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <Clock className="h-3 w-3" /> Tempo estimado
@@ -533,9 +533,9 @@ export function RouteCalculatorPanel({ units }: Props) {
                     return (
                       <li
                         key={idx}
-                        className="p-2 bg-white"
+                        className="p-2 bg-card"
                         style={{
-                          border: "1px solid #E5E7EB",
+                          border: "1px solid hsl(var(--border))",
                           borderRadius: 8,
                         }}
                       >
@@ -575,8 +575,8 @@ export function RouteCalculatorPanel({ units }: Props) {
                 return (
                   <li
                     key={`${r.destCity}-${idx}`}
-                    className="p-2 bg-white"
-                    style={{ border: "1px solid #E5E7EB", borderRadius: 8 }}
+                    className="p-2 bg-card"
+                    style={{ border: "1px solid hsl(var(--border))", borderRadius: 8 }}
                   >
                     <div className="flex items-center justify-between text-[12px]">
                       <span className="font-medium">
