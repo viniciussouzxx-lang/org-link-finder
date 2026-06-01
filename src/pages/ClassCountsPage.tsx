@@ -115,14 +115,16 @@ const ClassCountsPage = () => {
     return (
       <div
         style={{
-          background: "#fff",
-          border: "1px solid #e5e7eb",
+          background: "hsl(var(--card))",
+          border: "1px solid hsl(var(--border))",
           borderRadius: 8,
           padding: "8px 12px",
           fontSize: 12,
+          color: "hsl(var(--foreground))",
         }}
       >
         <p style={{ fontWeight: 700, marginBottom: 4 }}>{label}</p>
+
 
         {isSingle ? (
           <p style={{ color: "#374151" }}>
