@@ -66,13 +66,26 @@ Deno.serve(async (req) => {
     const column = type === "domain" ? "domain" : "email";
 
     if (action === "add") {
+      const { data: existing } = await supabaseAdmin
+        .from(table)
+        .select(column)
+        .eq(column, cleaned)
+        .maybeSingle();
+
+      if (existing) {
+        return new Response(
+          JSON.stringify({ success: true, alreadyExists: true, message: "Já cadastrado" }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       const { error } = await supabaseAdmin.from(table).insert({ [column]: cleaned });
       if (error) {
         if (error.code === "23505") {
-          return new Response(JSON.stringify({ error: "Já cadastrado" }), {
-            status: 409,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
+          return new Response(
+            JSON.stringify({ success: true, alreadyExists: true, message: "Já cadastrado" }),
+            { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
         }
         throw error;
       }
