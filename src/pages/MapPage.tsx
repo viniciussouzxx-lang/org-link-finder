@@ -98,6 +98,10 @@ const MapPage = () => {
   const { signOut, email } = useAuth();
   const navigate = useNavigate();
   const HEADER_BG = useThemePrimary();
+  const { prefs } = useUserTheme();
+  const isDark = prefs?.mode === "dark";
+  const SIDEBAR_CARD_BG = isDark ? "hsl(var(--card))" : "#F1EFE8";
+  const MAP_BG = isDark ? "hsl(var(--background))" : "#F0F4F8";
 
   const [hoveredMarker, setHoveredMarker] = useState<{
     label: string;
