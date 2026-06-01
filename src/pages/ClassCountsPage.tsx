@@ -360,10 +360,11 @@ const ClassCountsPage = () => {
                 <div
                   key={card.label}
                   style={{
-                    background: "#fff",
+                    background: "hsl(var(--card))",
                     borderRadius: 12,
                     padding: 16,
                     borderLeft: `4px solid ${card.color}`,
+                    border: "1px solid hsl(var(--border))",
                     boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
                   }}
                 >
@@ -371,7 +372,7 @@ const ClassCountsPage = () => {
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      color: "#6b7280",
+                      color: "hsl(var(--muted-foreground))",
                       textTransform: "uppercase",
                       letterSpacing: "0.05em",
                     }}
@@ -379,7 +380,7 @@ const ClassCountsPage = () => {
                     {card.label}
                   </div>
 
-                  <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>
+                  <div style={{ fontSize: 28, fontWeight: 700, color: "hsl(var(--foreground))", marginTop: 4 }}>
                     {card.value.toLocaleString("pt-BR")}
                   </div>
                 </div>
@@ -388,15 +389,17 @@ const ClassCountsPage = () => {
 
             <div
               style={{
-                background: "#fff",
+                background: "hsl(var(--card))",
                 borderRadius: 12,
                 padding: 16,
+                border: "1px solid hsl(var(--border))",
                 boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
               }}
             >
-              <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--foreground))", marginBottom: 12 }}>
                 Salas usadas por Turno
               </h3>
+
 
               <ResponsiveContainer width="100%" height={360}>
                 <BarChart data={chartData} margin={{ top: 20, right: 16, bottom: 8, left: 0 }}>
