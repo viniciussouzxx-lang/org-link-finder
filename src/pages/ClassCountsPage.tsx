@@ -275,14 +275,15 @@ const ClassCountsPage = () => {
     borderRadius: 8,
     fontSize: 12,
     fontWeight: 600,
-    border: "1px solid #d1d5db",
-    background: "#fff",
-    color: "#374151",
+    border: "1px solid hsl(var(--border))",
+    background: "hsl(var(--card))",
+    color: "hsl(var(--muted-foreground))",
     cursor: "pointer",
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
+    <div className="min-h-screen bg-background">
+
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <Layers className="h-5 w-5" />
