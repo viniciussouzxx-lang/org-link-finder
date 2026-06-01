@@ -115,14 +115,16 @@ const ClassCountsPage = () => {
     return (
       <div
         style={{
-          background: "#fff",
-          border: "1px solid #e5e7eb",
+          background: "hsl(var(--card))",
+          border: "1px solid hsl(var(--border))",
           borderRadius: 8,
           padding: "8px 12px",
           fontSize: 12,
+          color: "hsl(var(--foreground))",
         }}
       >
         <p style={{ fontWeight: 700, marginBottom: 4 }}>{label}</p>
+
 
         {isSingle ? (
           <p style={{ color: "#374151" }}>
@@ -273,14 +275,15 @@ const ClassCountsPage = () => {
     borderRadius: 8,
     fontSize: 12,
     fontWeight: 600,
-    border: "1px solid #d1d5db",
-    background: "#fff",
-    color: "#374151",
+    border: "1px solid hsl(var(--border))",
+    background: "hsl(var(--card))",
+    color: "hsl(var(--muted-foreground))",
     cursor: "pointer",
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "#f3f4f6" }}>
+    <div className="min-h-screen bg-background">
+
       <header className="sticky top-0 z-50 bg-accent text-accent-foreground shadow-md print:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <Layers className="h-5 w-5" />
@@ -357,10 +360,11 @@ const ClassCountsPage = () => {
                 <div
                   key={card.label}
                   style={{
-                    background: "#fff",
+                    background: "hsl(var(--card))",
                     borderRadius: 12,
                     padding: 16,
                     borderLeft: `4px solid ${card.color}`,
+                    border: "1px solid hsl(var(--border))",
                     boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
                   }}
                 >
@@ -368,7 +372,7 @@ const ClassCountsPage = () => {
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      color: "#6b7280",
+                      color: "hsl(var(--muted-foreground))",
                       textTransform: "uppercase",
                       letterSpacing: "0.05em",
                     }}
@@ -376,7 +380,7 @@ const ClassCountsPage = () => {
                     {card.label}
                   </div>
 
-                  <div style={{ fontSize: 28, fontWeight: 700, color: "#111827", marginTop: 4 }}>
+                  <div style={{ fontSize: 28, fontWeight: 700, color: "hsl(var(--foreground))", marginTop: 4 }}>
                     {card.value.toLocaleString("pt-BR")}
                   </div>
                 </div>
@@ -385,15 +389,17 @@ const ClassCountsPage = () => {
 
             <div
               style={{
-                background: "#fff",
+                background: "hsl(var(--card))",
                 borderRadius: 12,
                 padding: 16,
+                border: "1px solid hsl(var(--border))",
                 boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
               }}
             >
-              <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--foreground))", marginBottom: 12 }}>
                 Salas usadas por Turno
               </h3>
+
 
               <ResponsiveContainer width="100%" height={360}>
                 <BarChart data={chartData} margin={{ top: 20, right: 16, bottom: 8, left: 0 }}>

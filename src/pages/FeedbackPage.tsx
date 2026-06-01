@@ -87,11 +87,11 @@ const FeedbackPage = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f7f8fa" }}>
+    <div style={{ minHeight: "100vh", background: "hsl(var(--background))" }}>
       <header
         style={{
-          background: "#ffffff",
-          borderBottom: "1px solid #e5e7eb",
+          background: "hsl(var(--card))",
+          borderBottom: "1px solid hsl(var(--border))",
           padding: "14px 24px",
           display: "flex",
           alignItems: "center",
@@ -107,7 +107,7 @@ const FeedbackPage = () => {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: "#374151",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 14,
             fontWeight: 600,
           }}
@@ -115,11 +115,12 @@ const FeedbackPage = () => {
           <ArrowLeft style={{ width: 16, height: 16 }} />
           Voltar
         </button>
-        <div style={{ width: 1, height: 20, background: "#e5e7eb" }} />
-        <span style={{ fontSize: 15, fontWeight: 700, color: "#111827" }}>
+        <div style={{ width: 1, height: 20, background: "hsl(var(--border))" }} />
+        <span style={{ fontSize: 15, fontWeight: 700, color: "hsl(var(--foreground))" }}>
           Feedbacks e melhorias
         </span>
       </header>
+
 
       <main style={{ maxWidth: 820, margin: "0 auto", padding: "32px 20px" }}>
         {isAdmin && !adminLoading ? (
