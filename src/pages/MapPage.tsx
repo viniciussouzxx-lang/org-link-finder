@@ -43,11 +43,10 @@ import {
 } from "@/data/brazilMapData";
 import { RouteCalculatorPanel } from "@/components/map/RouteCalculatorPanel";
 import { useThemePrimary } from "@/hooks/useThemePrimary";
+import { useUserTheme } from "@/hooks/useUserTheme";
 
 
 const ACTIVE_PILL_TEXT = "#E6F1FB";
-const SIDEBAR_CARD_BG = "#F1EFE8";
-const MAP_BG = "#F0F4F8";
 
 type RegionKey = "Norte" | "Nordeste" | "Centro-Oeste" | "Sudeste" | "Sul";
 
