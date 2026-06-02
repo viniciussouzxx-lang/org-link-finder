@@ -107,7 +107,7 @@ export const NavigationMenu = () => {
               key={item.path}
               onClick={() => handleNavigate(item.path)}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                location.pathname === item.path ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                location.pathname === item.path ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <item.icon className="h-5 w-5" />
