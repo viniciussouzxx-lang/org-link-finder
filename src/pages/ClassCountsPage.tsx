@@ -127,7 +127,7 @@ const ClassCountsPage = () => {
 
 
         {isSingle ? (
-          <p style={{ color: "#374151" }}>
+          <p style={{ color: "hsl(var(--foreground))" }}>
             Salas: <strong>{total}</strong>
           </p>
         ) : (
@@ -140,7 +140,7 @@ const ClassCountsPage = () => {
             </p>
             <p
               style={{
-                color: "#111827",
+                color: "hsl(var(--foreground))",
                 borderTop: "1px solid #e5e7eb",
                 marginTop: 4,
                 paddingTop: 4,
@@ -341,12 +341,12 @@ const ClassCountsPage = () => {
         )}
 
         {!cidade ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: "#9ca3af" }}>
+          <div className="flex flex-col items-center justify-center py-20 gap-3" style={{ color: "hsl(var(--muted-foreground))" }}>
             <BarChart3 className="h-16 w-16 opacity-30" />
             <p style={{ fontSize: 13, fontWeight: 500 }}>Selecione uma cidade para visualizar a contagem de salas</p>
           </div>
         ) : isLoading ? (
-          <div className="text-center py-10" style={{ color: "#9ca3af", fontSize: 13 }}>
+          <div className="text-center py-10" style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
             Carregando dados...
           </div>
         ) : (
