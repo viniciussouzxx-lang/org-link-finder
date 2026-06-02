@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Clock, TrendingUp, TrendingDown } from "lucide-react";
 import { TURNO_ORDER, DashboardRecord } from "@/hooks/useDashboardData";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 interface TurnoData {
   turno: string;
@@ -37,6 +39,8 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
 
 export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModos }: Props) => {
   const byTurno = aggregateByTurno(data);
+  const theme = useDashboardTheme();
+  const primary = useThemePrimary();
 
   const total = data.reduce((s, r) => s + r.enturmado, 0);
   const totalConfirmado = data.reduce((s, r) => s + r.confirmado, 0);
@@ -70,8 +74,8 @@ export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModo
                     className="px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors"
                     style={
                       isActive
-                        ? { borderColor: "#185FA5", background: "#185FA5", color: "#fff" }
-                        : { borderColor: "#d1d5db", background: "#fff", color: "#9ca3af" }
+                        ? { borderColor: primary, background: primary, color: "#fff" }
+                        : { borderColor: theme.cardBorder, background: theme.cardBg, color: theme.textMuted }
                     }
                   >
                     {m}

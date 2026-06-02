@@ -2,6 +2,7 @@ import { FileDown, Printer, FileText } from "lucide-react";
 import { DashboardRecord } from "@/hooks/useDashboardData";
 import { TurnoAgg } from "@/pages/DashboardPage";
 import { generateDashboardPdf } from "@/components/dashboard/DashboardPdfReport";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
@@ -26,6 +27,7 @@ export const DashboardExportButtons = ({
   cidade2, filtered2, byTurno2, total2,
   filters, userName, tipo,
 }: Props) => {
+  const theme = useDashboardTheme();
 
   const comparing = !!cidade2 && !!filtered2 && !!byTurno2 && total2 !== undefined;
 
@@ -202,9 +204,9 @@ export const DashboardExportButtons = ({
     borderRadius: 8,
     fontSize: 12,
     fontWeight: 600,
-    border: "1px solid #d1d5db",
-    background: "#fff",
-    color: "#374151",
+    border: `1px solid ${theme.cardBorder}`,
+    background: theme.cardBg,
+    color: theme.textSecondary,
     cursor: "pointer",
     transition: "all 0.15s",
   };
