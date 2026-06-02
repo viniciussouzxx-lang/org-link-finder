@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Clock, TrendingUp, TrendingDown } from "lucide-react";
 import { TURNO_ORDER, DashboardRecord } from "@/hooks/useDashboardData";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
+import { useThemePrimary } from "@/hooks/useThemePrimary";
 
 interface TurnoData {
   turno: string;
