@@ -128,7 +128,7 @@ export const NavigationMenu = () => {
             <button
               onClick={() => handleNavigate("/admin")}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                location.pathname === "/admin" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                location.pathname === "/admin" ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <Shield className="h-5 w-5" />
