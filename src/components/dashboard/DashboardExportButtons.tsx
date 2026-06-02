@@ -204,9 +204,9 @@ export const DashboardExportButtons = ({
     borderRadius: 8,
     fontSize: 12,
     fontWeight: 600,
-    border: "1px solid #d1d5db",
-    background: "#fff",
-    color: "#374151",
+    border: `1px solid ${theme.cardBorder}`,
+    background: theme.cardBg,
+    color: theme.textSecondary,
     cursor: "pointer",
     transition: "all 0.15s",
   };
