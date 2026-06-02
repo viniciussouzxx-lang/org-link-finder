@@ -27,6 +27,7 @@ export const DashboardExportButtons = ({
   cidade2, filtered2, byTurno2, total2,
   filters, userName, tipo,
 }: Props) => {
+  const theme = useDashboardTheme();
 
   const comparing = !!cidade2 && !!filtered2 && !!byTurno2 && total2 !== undefined;
 
