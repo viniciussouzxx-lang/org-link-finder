@@ -172,10 +172,10 @@ const FeedbackForm = ({
   submitting: boolean;
 }) => (
   <Card className="p-6">
-    <h2 style={{ fontSize: 18, fontWeight: 700, color: "#111827", marginBottom: 6 }}>
+    <h2 style={{ fontSize: 18, fontWeight: 700, color: "hsl(var(--foreground))", marginBottom: 6 }}>
       Compartilhe sua sugestão
     </h2>
-    <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 20 }}>
+    <p style={{ fontSize: 13, color: "hsl(var(--muted-foreground))", marginBottom: 20 }}>
       Suas sugestões e ideias nos ajudam a melhorar continuamente o sistema.
     </p>
 
@@ -189,7 +189,7 @@ const FeedbackForm = ({
         rows={6}
         maxLength={2000}
       />
-      <p style={{ fontSize: 11, color: "#9ca3af", marginTop: 4, textAlign: "right" }}>
+      <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))", marginTop: 4, textAlign: "right" }}>
         {mensagem.length}/2000
       </p>
     </div>
@@ -209,12 +209,12 @@ const FeedbackList = ({
   loading: boolean;
 }) => {
   if (loading) {
-    return <p style={{ color: "#6b7280", textAlign: "center", padding: 24 }}>Carregando...</p>;
+    return <p style={{ color: "hsl(var(--muted-foreground))", textAlign: "center", padding: 24 }}>Carregando...</p>;
   }
   if (feedbacks.length === 0) {
     return (
       <Card className="p-8 text-center">
-        <p style={{ color: "#6b7280" }}>Nenhum feedback recebido ainda.</p>
+        <p style={{ color: "hsl(var(--muted-foreground))" }}>Nenhum feedback recebido ainda.</p>
       </Card>
     );
   }
@@ -224,16 +224,16 @@ const FeedbackList = ({
         <Card key={f.id} className="p-4">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--foreground))" }}>
                 {f.nome || "Sem nome"}
               </span>
-              <span style={{ fontSize: 12, color: "#6b7280" }}>({f.email})</span>
+              <span style={{ fontSize: 12, color: "hsl(var(--muted-foreground))" }}>({f.email})</span>
             </div>
-            <span style={{ fontSize: 11, color: "#9ca3af" }}>
+            <span style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }}>
               {new Date(f.created_at).toLocaleString("pt-BR")}
             </span>
           </div>
-          <p style={{ fontSize: 13.5, color: "#374151", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+          <p style={{ fontSize: 13.5, color: "hsl(var(--foreground))", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
             {f.mensagem}
           </p>
         </Card>
