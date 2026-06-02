@@ -39,6 +39,8 @@ function aggregateByTurno(data: DashboardRecord[]): TurnoData[] {
 
 export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModos }: Props) => {
   const byTurno = aggregateByTurno(data);
+  const theme = useDashboardTheme();
+  const primary = useThemePrimary();
 
   const total = data.reduce((s, r) => s + r.enturmado, 0);
   const totalConfirmado = data.reduce((s, r) => s + r.confirmado, 0);
