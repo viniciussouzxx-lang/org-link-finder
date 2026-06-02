@@ -107,7 +107,7 @@ export const NavigationMenu = () => {
               key={item.path}
               onClick={() => handleNavigate(item.path)}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                location.pathname === item.path ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                location.pathname === item.path ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <item.icon className="h-5 w-5" />
@@ -118,7 +118,7 @@ export const NavigationMenu = () => {
           <button
             onClick={handleDownloadClick}
             disabled={isDownloading}
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors hover:bg-muted disabled:opacity-50"
+            className="flex items-center gap-3 px-4 py-3 rounded-lg text-left text-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
           >
             {isDownloading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
             <span className="font-medium">{isDownloading ? "Baixando..." : "Download Excel"}</span>
@@ -128,7 +128,7 @@ export const NavigationMenu = () => {
             <button
               onClick={() => handleNavigate("/admin")}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                location.pathname === "/admin" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                location.pathname === "/admin" ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <Shield className="h-5 w-5" />
