@@ -2,6 +2,7 @@ import { FileDown, Printer, FileText } from "lucide-react";
 import { DashboardRecord } from "@/hooks/useDashboardData";
 import { TurnoAgg } from "@/pages/DashboardPage";
 import { generateDashboardPdf } from "@/components/dashboard/DashboardPdfReport";
+import { useDashboardTheme } from "@/hooks/useDashboardTheme";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
