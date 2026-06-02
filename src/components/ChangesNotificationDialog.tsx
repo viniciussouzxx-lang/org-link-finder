@@ -99,8 +99,8 @@ export const ChangesNotificationDialog = ({
                     <h3 className="font-semibold text-foreground mb-2">{cidade}</h3>
                     <ul className="space-y-1">
                       {cityChanges.map((change) => (
-                        <li key={change.id} className="text-sm text-muted-foreground">
-                          <span className="text-accent font-medium">
+                        <li key={change.id} className="text-sm text-foreground">
+                          <span className="text-muted-foreground font-medium">
                             {change.campo_alterado}:
                           </span>{" "}
                           {change.valor_novo}
