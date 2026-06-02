@@ -74,8 +74,8 @@ export const DashboardStats = ({ cidade, data, modo, onModoChange, availableModo
                     className="px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors"
                     style={
                       isActive
-                        ? { borderColor: "#185FA5", background: "#185FA5", color: "#fff" }
-                        : { borderColor: "#d1d5db", background: "#fff", color: "#9ca3af" }
+                        ? { borderColor: primary, background: primary, color: "#fff" }
+                        : { borderColor: theme.cardBorder, background: theme.cardBg, color: theme.textMuted }
                     }
                   >
                     {m}
