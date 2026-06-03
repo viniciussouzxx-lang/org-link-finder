@@ -365,12 +365,9 @@ export function RouteCalculatorPanel({ units }: Props) {
         </button>
 
         {expanded && (
-          <div
-            className="p-3 rounded-lg space-y-2 animate-fade-in"
-            style={{ backgroundColor: SIDEBAR_CARD_BG }}
-          >
+          <div className="p-3 rounded-lg space-y-2 animate-fade-in bg-muted border border-border">
             <div className="space-y-1">
-              <label className="text-[11px] text-muted-foreground">
+              <label className="text-[11px] text-foreground/80">
                 Cidade de origem
               </label>
               <input
@@ -378,20 +375,20 @@ export function RouteCalculatorPanel({ units }: Props) {
                 value={origin}
                 onChange={(e) => setOrigin(e.target.value)}
                 placeholder="Selecione…"
-                className="w-full h-8 px-2 text-xs rounded-md border border-input bg-background"
+                className="w-full h-8 px-2 text-xs rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] text-muted-foreground">
+              <label className="text-[11px] text-foreground/80">
                 Cidade de destino{" "}
-                <span className="text-muted-foreground/70">(opcional)</span>
+                <span className="text-muted-foreground">(opcional)</span>
               </label>
               <input
                 list="route-cities"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
                 placeholder="Deixe vazio p/ 5 unidades + próximas"
-                className="w-full h-8 px-2 text-xs rounded-md border border-input bg-background"
+                className="w-full h-8 px-2 text-xs rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground"
               />
             </div>
             <datalist id="route-cities">
