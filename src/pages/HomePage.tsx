@@ -182,6 +182,21 @@ const HomePage = () => {
             </button>
           ))}
 
+          <button
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+          >
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong">
+              <Download className="h-5 w-5" />
+            </div>
+            <h2 className="text-[15px] font-medium">Download Excel</h2>
+            <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+              Exporte as unidades selecionadas para planilha Excel
+            </p>
+            <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+          </button>
+
           {isAdmin && (
             <button
               type="button"
