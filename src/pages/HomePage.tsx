@@ -93,7 +93,9 @@ const HomePage = () => {
   const displayName = userName || "...";
 
   return (
-    <div className="min-h-screen bg-home-surface text-foreground">
+    <>
+      <ExportUnitsDialog open={exportOpen} onOpenChange={setExportOpen} />
+      <div className="min-h-screen bg-home-surface text-foreground">
       {/* Modal de boas-vindas */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
