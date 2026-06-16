@@ -1,15 +1,14 @@
-import { Menu, Search, Map, Download, Loader2, Shield, BarChart3 } from "lucide-react";
+import { Menu, Search, Map, Download, Shield, BarChart3 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAdmin } from "@/hooks/useAdmin";
-import ExcelJS from "exceljs";
+import { ExportUnitsDialog } from "@/components/ExportUnitsDialog";
 
 export const NavigationMenu = () => {
   const [open, setOpen] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const { isAdmin } = useAdmin();
   const navigate = useNavigate();
   const location = useLocation();
