@@ -71,6 +71,7 @@ const HomePage = () => {
   const [userName, setUserName] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     const stored = getStoredName(email);
