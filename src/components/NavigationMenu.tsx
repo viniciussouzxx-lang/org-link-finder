@@ -79,5 +79,7 @@ export const NavigationMenu = () => {
         </nav>
       </SheetContent>
     </Sheet>
+    </>
   );
 };
+
