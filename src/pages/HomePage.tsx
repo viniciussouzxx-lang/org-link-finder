@@ -233,6 +233,7 @@ const HomePage = () => {
         </button>
       </main>
     </div>
+    </>
   );
 };
 
