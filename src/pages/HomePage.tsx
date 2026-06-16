@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { CustomizeThemeDialog } from "@/components/CustomizeThemeDialog";
+import { ExportUnitsDialog } from "@/components/ExportUnitsDialog";
 
 const NAME_STORAGE_PREFIX = "avp_user_name_";
 
@@ -70,6 +71,7 @@ const HomePage = () => {
   const [userName, setUserName] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     const stored = getStoredName(email);
@@ -91,7 +93,9 @@ const HomePage = () => {
   const displayName = userName || "...";
 
   return (
-    <div className="min-h-screen bg-home-surface text-foreground">
+    <>
+      <ExportUnitsDialog open={exportOpen} onOpenChange={setExportOpen} />
+      <div className="min-h-screen bg-home-surface text-foreground">
       {/* Modal de boas-vindas */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -178,6 +182,21 @@ const HomePage = () => {
             </button>
           ))}
 
+          <button
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+          >
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong">
+              <Download className="h-5 w-5" />
+            </div>
+            <h2 className="text-[15px] font-medium">Download Excel</h2>
+            <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+              Exporte as unidades selecionadas para planilha Excel
+            </p>
+            <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+          </button>
+
           {isAdmin && (
             <button
               type="button"
@@ -214,6 +233,7 @@ const HomePage = () => {
         </button>
       </main>
     </div>
+    </>
   );
 };
 
