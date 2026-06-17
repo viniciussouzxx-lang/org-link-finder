@@ -38,6 +38,9 @@ export const ExportUnitsDialog = ({ open, onOpenChange }: Props) => {
   const [exporting, setExporting] = useState(false);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [filterRh, setFilterRh] = useState<string>("__all__");
+  const [filterCalendario, setFilterCalendario] = useState<string>("__all__");
+  const [filterCap, setFilterCap] = useState<string>("__all__");
 
   useEffect(() => {
     if (!open) return;
@@ -55,16 +58,31 @@ export const ExportUnitsDialog = ({ open, onOpenChange }: Props) => {
       });
   }, [open]);
 
+  const uniqVals = (vals: (string | null)[]) =>
+    Array.from(new Set(vals.map((v) => (v ?? "").trim()).filter(Boolean))).sort((a, b) =>
+      a.localeCompare(b, "pt-BR"),
+    );
+  const rhOptions = useMemo(() => uniqVals(units.map((u) => u.responsavel_rh)), [units]);
+  const calendarioOptions = useMemo(() => uniqVals(units.map((u) => u.responsavel_calendario)), [units]);
+  const capOptions = useMemo(() => uniqVals(units.map((u) => u.responsavel_cap)), [units]);
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
-    if (!q) return units;
-    return units.filter(
-      (u) =>
-        u.cidade.toLowerCase().includes(q) ||
-        u.codigo.toLowerCase().includes(q) ||
-        u.estado.toLowerCase().includes(q),
-    );
-  }, [units, search]);
+    return units.filter((u) => {
+      if (q) {
+        const m =
+          u.cidade.toLowerCase().includes(q) ||
+          u.codigo.toLowerCase().includes(q) ||
+          u.estado.toLowerCase().includes(q);
+        if (!m) return false;
+      }
+      if (filterRh !== "__all__" && (u.responsavel_rh ?? "").trim() !== filterRh) return false;
+      if (filterCalendario !== "__all__" && (u.responsavel_calendario ?? "").trim() !== filterCalendario) return false;
+      if (filterCap !== "__all__" && (u.responsavel_cap ?? "").trim() !== filterCap) return false;
+      return true;
+    });
+  }, [units, search, filterRh, filterCalendario, filterCap]);
+
 
   const allFilteredSelected = filtered.length > 0 && filtered.every((u) => selected.has(u.id));
 
