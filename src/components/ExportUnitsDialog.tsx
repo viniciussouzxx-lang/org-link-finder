@@ -179,7 +179,37 @@ export const ExportUnitsDialog = ({ open, onOpenChange }: Props) => {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          <div className="flex items-center justify-between text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <Select value={filterCalendario} onValueChange={setFilterCalendario}>
+              <SelectTrigger><SelectValue placeholder="Resp. Calendário" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todos - Resp. Calendário</SelectItem>
+                {calendarioOptions.map((v) => (
+                  <SelectItem key={v} value={v}>{v}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterRh} onValueChange={setFilterRh}>
+              <SelectTrigger><SelectValue placeholder="Resp. RH" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todos - Resp. RH</SelectItem>
+                {rhOptions.map((v) => (
+                  <SelectItem key={v} value={v}>{v}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterCap} onValueChange={setFilterCap}>
+              <SelectTrigger><SelectValue placeholder="Resp. CAP" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todos - Resp. CAP</SelectItem>
+                {capOptions.map((v) => (
+                  <SelectItem key={v} value={v}>{v}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center justify-between text-sm flex-wrap gap-2">
             <label className="flex items-center gap-2 cursor-pointer text-foreground">
               <Checkbox
                 checked={allFilteredSelected}
@@ -187,9 +217,18 @@ export const ExportUnitsDialog = ({ open, onOpenChange }: Props) => {
               />
               <span>Selecionar todos ({filtered.length})</span>
             </label>
-            <span className="text-muted-foreground">
-              {selected.size} selecionada{selected.size === 1 ? "" : "s"}
-            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSelected(new Set(filtered.map((u) => u.id)))}
+                className="text-xs text-primary hover:underline"
+              >
+                Selecionar apenas filtrados
+              </button>
+              <span className="text-muted-foreground">
+                {selected.size} selecionada{selected.size === 1 ? "" : "s"}
+              </span>
+            </div>
           </div>
 
           <ScrollArea className="h-80 rounded border border-border">
