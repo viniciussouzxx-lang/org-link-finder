@@ -32,28 +32,63 @@ Deno.serve(async (req) => {
       newUnits = body.units;
     } else if (typeof body?.csvData === "string") {
       const lines = body.csvData.split("\n").filter((l: string) => l.trim());
+      if (lines.length < 2) {
+        return new Response(JSON.stringify({ error: "Planilha vazia." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const normalize = (s: string) =>
+        s
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+
+      // Map header aliases -> canonical DB column
+      const aliasMap: Record<string, string> = {
+        codigo: "codigo", code: "codigo",
+        cidade: "cidade", city: "cidade",
+        estado: "estado", uf: "estado",
+        endereco: "endereco", address: "endereco",
+        aluguel: "aluguel", rent: "aluguel",
+        universidade: "universidade", uni: "universidade",
+        coordenador_nome: "coordenador_nome", coordenador: "coordenador_nome",
+        coordenador_telefone: "coordenador_telefone", telefone_coordenador: "coordenador_telefone", telefone_do_coordenador: "coordenador_telefone",
+        coordenador_email: "coordenador_email", email_coordenador: "coordenador_email", email_do_coordenador: "coordenador_email",
+        gerente_nome: "gerente_nome", gerente: "gerente_nome",
+        gerente_telefone: "gerente_telefone", telefone_gerente: "gerente_telefone", telefone_do_gerente: "gerente_telefone",
+        gerente_email: "gerente_email", email_gerente: "gerente_email", email_do_gerente: "gerente_email",
+        responsavel_rh: "responsavel_rh", rh: "responsavel_rh", responsavel_de_rh: "responsavel_rh",
+        responsavel_calendario: "responsavel_calendario", calendario: "responsavel_calendario", responsavel_do_calendario: "responsavel_calendario",
+        responsavel_cap: "responsavel_cap", cap: "responsavel_cap", contas_a_pagar: "responsavel_cap", responsavel_contas_a_pagar: "responsavel_cap",
+      };
+
+      const headerCells = lines[0].split(";").map((h) => normalize(h));
+      const headerToCol: (string | null)[] = headerCells.map((h) => aliasMap[h] ?? null);
+
+      const knownCols = new Set(Object.values(aliasMap));
+      if (!headerToCol.some((c) => c === "codigo")) {
+        return new Response(
+          JSON.stringify({
+            error: "Cabeçalho inválido: coluna 'codigo' não encontrada na primeira linha da planilha.",
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
       for (let i = 1; i < lines.length; i++) {
         const v = lines[i].split(";");
-        if (v.length >= 15) {
-          newUnits.push({
-            codigo: v[0]?.trim() || "",
-            cidade: v[1]?.trim() || "",
-            estado: v[2]?.trim() || "",
-            endereco: v[3]?.trim() || "",
-            universidade: v[4]?.trim() || "",
-            aluguel: v[5]?.trim() || "",
-            coordenador_nome: v[6]?.trim() || "",
-            coordenador_telefone: v[7]?.trim() || "",
-            coordenador_email: v[8]?.trim() || "",
-            gerente_nome: v[9]?.trim() || "",
-            gerente_telefone: v[10]?.trim() || "",
-            gerente_email: v[11]?.trim() || "",
-            responsavel_rh: v[12]?.trim() || "",
-            responsavel_calendario: v[13]?.trim() || "",
-            responsavel_cap: v[14]?.trim() || "",
-          });
-        }
+        const row: Record<string, string> = {};
+        for (const col of knownCols) row[col] = "";
+        headerToCol.forEach((col, idx) => {
+          if (col) row[col] = (v[idx] ?? "").trim();
+        });
+        newUnits.push(row);
       }
+
     } else {
       return new Response(
         JSON.stringify({ error: "Formato de payload inválido. Envie 'csvData' ou um array 'units'." }),
