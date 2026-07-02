@@ -2,7 +2,15 @@ import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Upload, FileSpreadsheet } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Loader2, Upload, FileSpreadsheet, CheckCircle2, X } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 interface Props {
@@ -55,21 +63,39 @@ const readSpreadsheet = async (file: File, delimiter: string): Promise<string> =
   return lines.join("\n");
 };
 
+interface PreviewData {
+  csvData: string;
+  fileName: string;
+  headers: string[];
+  totalRows: number;
+  sampleRows: string[][];
+}
+
+const buildPreview = (csvData: string, delimiter: string, fileName: string): PreviewData => {
+  const lines = csvData.split("\n").filter((l) => l.trim());
+  const headers = (lines[0] ?? "").split(delimiter).map((h) => h.trim());
+  const dataLines = lines.slice(1);
+  const sampleRows = dataLines.slice(0, 5).map((l) => l.split(delimiter).map((c) => c.trim()));
+  return { csvData, fileName, headers, totalRows: dataLines.length, sampleRows };
+};
+
 export const ImportSection = ({
   title, description, functionName, expectedColumns, showAppendOption = false, icon,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [append, setAppend] = useState(false);
+  const [preview, setPreview] = useState<PreviewData | null>(null);
 
   const delimiter = functionName === "import-courses" ? "|" : ";";
 
-  const runImport = async (csvData: string) => {
+  const runImport = async () => {
+    if (!preview) return;
     setBusy(true);
     try {
       const token = localStorage.getItem("avp_auth_token");
       const { data, error } = await supabase.functions.invoke(functionName, {
-        body: { csvData, append },
+        body: { csvData: preview.csvData, append },
         headers: { Authorization: `Bearer ${token}` },
       });
       if (error || (data as { error?: string })?.error) {
@@ -82,6 +108,7 @@ export const ImportSection = ({
           d.changesCount !== undefined ? ` · ${d.changesCount} alterações detectadas` : ""
         }`,
       });
+      setPreview(null);
     } catch (e) {
       toast({
         title: "Erro na importação",
@@ -97,7 +124,17 @@ export const ImportSection = ({
   const handleFile = async (file: File) => {
     try {
       const csvData = await readSpreadsheet(file, delimiter);
-      await runImport(csvData);
+      const p = buildPreview(csvData, delimiter, file.name);
+      if (p.totalRows === 0) {
+        toast({
+          title: "Planilha vazia",
+          description: "Nenhuma linha de dados encontrada.",
+          variant: "destructive",
+        });
+        if (inputRef.current) inputRef.current.value = "";
+        return;
+      }
+      setPreview(p);
     } catch (e) {
       toast({
         title: "Erro ao processar arquivo",
@@ -106,6 +143,11 @@ export const ImportSection = ({
       });
       if (inputRef.current) inputRef.current.value = "";
     }
+  };
+
+  const handleCancel = () => {
+    setPreview(null);
+    if (inputRef.current) inputRef.current.value = "";
   };
 
   return (
@@ -154,6 +196,88 @@ export const ImportSection = ({
           <><Upload className="mr-2 h-4 w-4" /> Selecionar planilha</>
         )}
       </Button>
+
+      <Dialog open={!!preview} onOpenChange={(o) => { if (!o && !busy) handleCancel(); }}>
+        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5 text-primary" />
+              Pré-visualização da importação
+            </DialogTitle>
+            <DialogDescription>
+              Confira os dados antes de confirmar. Nada será salvo até você clicar em "Confirmar importação".
+            </DialogDescription>
+          </DialogHeader>
+
+          {preview && (
+            <div className="flex-1 overflow-auto space-y-4">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-md border bg-muted/40 p-3">
+                  <p className="text-xs text-muted-foreground">Arquivo</p>
+                  <p className="text-sm font-medium truncate">{preview.fileName}</p>
+                </div>
+                <div className="rounded-md border bg-muted/40 p-3">
+                  <p className="text-xs text-muted-foreground">Linhas a importar</p>
+                  <p className="text-lg font-semibold">{preview.totalRows.toLocaleString("pt-BR")}</p>
+                </div>
+                <div className="rounded-md border bg-muted/40 p-3">
+                  <p className="text-xs text-muted-foreground">Colunas detectadas</p>
+                  <p className="text-lg font-semibold">{preview.headers.length}</p>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-medium mb-2">
+                  Amostra (primeiras {preview.sampleRows.length} de {preview.totalRows.toLocaleString("pt-BR")} linhas)
+                </p>
+                <div className="rounded-md border overflow-auto max-h-[45vh]">
+                  <table className="w-full text-xs">
+                    <thead className="bg-muted sticky top-0">
+                      <tr>
+                        {preview.headers.map((h, i) => (
+                          <th key={i} className="text-left px-3 py-2 font-medium whitespace-nowrap border-b">
+                            {h || <span className="text-muted-foreground italic">(vazio)</span>}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {preview.sampleRows.map((row, ri) => (
+                        <tr key={ri} className="border-b last:border-b-0 hover:bg-muted/30">
+                          {preview.headers.map((_, ci) => (
+                            <td key={ci} className="px-3 py-2 whitespace-nowrap max-w-[220px] truncate">
+                              {row[ci] ?? ""}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {showAppendOption && (
+                <div className="text-xs text-muted-foreground rounded-md border p-3 bg-muted/30">
+                  Modo: {append ? "Adicionar aos existentes" : "Substituir dados atuais"}
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={handleCancel} disabled={busy}>
+              <X className="mr-2 h-4 w-4" /> Cancelar
+            </Button>
+            <Button onClick={runImport} disabled={busy}>
+              {busy ? (
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importando...</>
+              ) : (
+                <><CheckCircle2 className="mr-2 h-4 w-4" /> Confirmar importação</>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };
