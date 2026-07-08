@@ -28,17 +28,44 @@ type CopyButtonProps = {
 const CopyButton = ({ value, label }: CopyButtonProps) => {
   const [copied, setCopied] = useState(false);
 
+  const fallbackCopy = (text: string) => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
   const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    try {
-      await navigator.clipboard.writeText(value);
+    const success = async () => {
       setCopied(true);
       toast({ description: `${label} copiado!` });
       setTimeout(() => setCopied(false), 1500);
+    };
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+        return success();
+      }
     } catch {
-      toast({ description: "Falha ao copiar", variant: "destructive" });
+      // fallback below
     }
+    if (fallbackCopy(value)) return success();
+    toast({ description: "Falha ao copiar", variant: "destructive" });
   };
 
   return (
