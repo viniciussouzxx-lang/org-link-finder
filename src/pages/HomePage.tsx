@@ -58,6 +58,43 @@ const saveName = (email: string | null, name: string) => {
   localStorage.setItem(key, name.trim());
 };
 
+const AVATAR_STORAGE_PREFIX = "avp_user_avatar_";
+
+const getStoredAvatar = (email: string | null) => {
+  if (!email) return null;
+  return localStorage.getItem(AVATAR_STORAGE_PREFIX + email.toLowerCase().trim());
+};
+
+const saveAvatar = (email: string | null, dataUrl: string | null) => {
+  if (!email) return;
+  const key = AVATAR_STORAGE_PREFIX + email.toLowerCase().trim();
+  if (dataUrl) localStorage.setItem(key, dataUrl);
+  else localStorage.removeItem(key);
+};
+
+const resizeImage = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 160;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("no ctx"));
+        const min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = reject;
+      img.src = reader.result as string;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
 const getInitials = (name: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const initials = parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : `${parts[0]?.[0] || "V"}`;
