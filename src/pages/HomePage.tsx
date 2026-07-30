@@ -194,11 +194,37 @@ const HomePage = () => {
           <div className="flex items-center gap-3">
             <CustomizeThemeDialog />
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge">
-                {getInitials(displayName)}
-              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                onContextMenu={(e) => {
+                  if (avatar) {
+                    e.preventDefault();
+                    handleRemoveAvatar();
+                  }
+                }}
+                title={avatar ? "Alterar foto (clique direito para remover)" : "Inserir foto"}
+                className="group relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge ring-offset-background transition hover:ring-2 hover:ring-avp-blue"
+              >
+                {avatar ? (
+                  <img src={avatar} alt="Foto do perfil" className="h-full w-full object-cover" />
+                ) : (
+                  getInitials(displayName)
+                )}
+                <span className="absolute inset-0 hidden items-center justify-center bg-black/50 text-white group-hover:flex">
+                  <Camera className="h-3.5 w-3.5" />
+                </span>
+              </button>
               <span className="hidden text-[13px] font-medium sm:inline">{displayName}</span>
             </div>
+
             <button
               onClick={signOut}
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
