@@ -109,6 +109,8 @@ const HomePage = () => {
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const stored = getStoredName(email);
@@ -117,7 +119,27 @@ const HomePage = () => {
     } else {
       setShowModal(true);
     }
+    setAvatar(getStoredAvatar(email));
   }, [email]);
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImage(file);
+      saveAvatar(email, dataUrl);
+      setAvatar(dataUrl);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handleRemoveAvatar = () => {
+    saveAvatar(email, null);
+    setAvatar(null);
+  };
+
 
   const handleSaveName = () => {
     const trimmed = nameInput.trim();
