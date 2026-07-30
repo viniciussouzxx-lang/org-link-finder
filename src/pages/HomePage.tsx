@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { CustomizeThemeDialog } from "@/components/CustomizeThemeDialog";
@@ -58,6 +58,43 @@ const saveName = (email: string | null, name: string) => {
   localStorage.setItem(key, name.trim());
 };
 
+const AVATAR_STORAGE_PREFIX = "avp_user_avatar_";
+
+const getStoredAvatar = (email: string | null) => {
+  if (!email) return null;
+  return localStorage.getItem(AVATAR_STORAGE_PREFIX + email.toLowerCase().trim());
+};
+
+const saveAvatar = (email: string | null, dataUrl: string | null) => {
+  if (!email) return;
+  const key = AVATAR_STORAGE_PREFIX + email.toLowerCase().trim();
+  if (dataUrl) localStorage.setItem(key, dataUrl);
+  else localStorage.removeItem(key);
+};
+
+const resizeImage = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 160;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("no ctx"));
+        const min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = reject;
+      img.src = reader.result as string;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
 const getInitials = (name: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const initials = parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : `${parts[0]?.[0] || "V"}`;
@@ -72,6 +109,8 @@ const HomePage = () => {
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const stored = getStoredName(email);
@@ -80,7 +119,27 @@ const HomePage = () => {
     } else {
       setShowModal(true);
     }
+    setAvatar(getStoredAvatar(email));
   }, [email]);
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImage(file);
+      saveAvatar(email, dataUrl);
+      setAvatar(dataUrl);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handleRemoveAvatar = () => {
+    saveAvatar(email, null);
+    setAvatar(null);
+  };
+
 
   const handleSaveName = () => {
     const trimmed = nameInput.trim();
@@ -135,11 +194,37 @@ const HomePage = () => {
           <div className="flex items-center gap-3">
             <CustomizeThemeDialog />
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge">
-                {getInitials(displayName)}
-              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                onContextMenu={(e) => {
+                  if (avatar) {
+                    e.preventDefault();
+                    handleRemoveAvatar();
+                  }
+                }}
+                title={avatar ? "Alterar foto (clique direito para remover)" : "Inserir foto"}
+                className="group relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-home-blue-soft text-[12px] font-medium text-home-blue-badge ring-offset-background transition hover:ring-2 hover:ring-avp-blue"
+              >
+                {avatar ? (
+                  <img src={avatar} alt="Foto do perfil" className="h-full w-full object-cover" />
+                ) : (
+                  getInitials(displayName)
+                )}
+                <span className="absolute inset-0 hidden items-center justify-center bg-black/50 text-white group-hover:flex">
+                  <Camera className="h-3.5 w-3.5" />
+                </span>
+              </button>
               <span className="hidden text-[13px] font-medium sm:inline">{displayName}</span>
             </div>
+
             <button
               onClick={signOut}
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
