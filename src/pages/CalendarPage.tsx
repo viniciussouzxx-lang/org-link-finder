@@ -227,9 +227,10 @@ const CalendarPage = () => {
           >
             <ArrowLeft className="h-4 w-4" /> Início
           </button>
-          <h1 className="text-[15px] font-semibold">Calendário Escolar - 2026.1</h1>
+          <h1 className="text-[15px] font-semibold">Calendário Escolar - 2026.2</h1>
           <a
-            href="/calendario-2026-1.xlsx"
+            href="/calendario-2026-2.xlsx"
+
             download
             className="flex items-center gap-2 rounded-lg bg-avp-blue px-3 py-1.5 text-xs font-semibold text-white hover:bg-avp-blue/90"
           >
