@@ -162,7 +162,7 @@ const MonthGrid = ({ name, weekStart, days }: typeof months[0]) => {
 const SidePanel = () => (
   <div className={cardCls}>
     <h3 className="mb-1 text-center text-[13px] font-semibold uppercase tracking-[0.08em] text-avp-blue font-display">
-      Turmas de Fevereiro
+      Turmas de Agosto
     </h3>
     <p className="text-[11px] text-muted-foreground text-center mb-4">
       Período: início e término
