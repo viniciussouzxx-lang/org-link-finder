@@ -4,117 +4,88 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 
 type DayCell = { day: number; label?: string; holiday?: boolean; carnival?: boolean };
 
-const months: { name: string; weekStart: number; days: DayCell[] }[] = [
-  {
-    name: "Fevereiro",
-    weekStart: 0,
-    days: [
-      { day: 1 },
-      { day: 2, label: "1" }, { day: 3, label: "1" }, { day: 4, label: "1" }, { day: 5, label: "1" },
-      { day: 6 }, { day: 7 }, { day: 8 },
-      { day: 9, label: "2" }, { day: 10, label: "2" }, { day: 11, label: "2" }, { day: 12, label: "2" },
-      { day: 13 }, { day: 14 }, { day: 15 },
-      { day: 16, label: "Carnaval", carnival: true }, { day: 17, label: "Carnaval", carnival: true },
-      { day: 18, label: "Carnaval", carnival: true }, { day: 19, label: "Carnaval", carnival: true },
-      { day: 20, label: "Carnaval", carnival: true },
-      { day: 21 }, { day: 22 },
-      { day: 23, label: "3" }, { day: 24, label: "3" }, { day: 25, label: "3" }, { day: 26, label: "3" },
-      { day: 27 }, { day: 28 },
-    ],
-  },
-  {
-    name: "Março",
-    weekStart: 0,
-    days: [
-      { day: 1 },
-      { day: 2, label: "4" }, { day: 3, label: "4" }, { day: 4, label: "4" }, { day: 5, label: "4" },
-      { day: 6 }, { day: 7 }, { day: 8 },
-      { day: 9, label: "5" }, { day: 10, label: "5" }, { day: 11, label: "5" }, { day: 12, label: "5" },
-      { day: 13 }, { day: 14 }, { day: 15 },
-      { day: 16, label: "6" }, { day: 17, label: "6" }, { day: 18, label: "6" }, { day: 19, label: "6" },
-      { day: 20 }, { day: 21 }, { day: 22 },
-      { day: 23, label: "7" }, { day: 24, label: "7" }, { day: 25, label: "7" }, { day: 26, label: "7" },
-      { day: 27 }, { day: 28 }, { day: 29 },
-      { day: 30, label: "8" }, { day: 31, label: "8" },
-    ],
-  },
-  {
-    name: "Abril",
-    weekStart: 3,
-    days: [
-      { day: 1, label: "8" }, { day: 2, label: "8" }, { day: 3, label: "Fer", holiday: true }, { day: 4 },
-      { day: 5 }, { day: 6, label: "9" }, { day: 7, label: "9" }, { day: 8, label: "9" }, { day: 9, label: "9" },
-      { day: 10 }, { day: 11 }, { day: 12 },
-      { day: 13, label: "10" }, { day: 14, label: "10" }, { day: 15, label: "10" }, { day: 16, label: "10" },
-      { day: 17 }, { day: 18 }, { day: 19 },
-      { day: 20, label: "11" }, { day: 21, label: "Fer", holiday: true }, { day: 22, label: "11" },
-      { day: 23, label: "11" }, { day: 24, label: "11" },
-      { day: 25 }, { day: 26 },
-      { day: 27, label: "12" }, { day: 28, label: "12" }, { day: 29, label: "12" }, { day: 30, label: "12" },
-    ],
-  },
-  {
-    name: "Maio",
-    weekStart: 5,
-    days: [
-      { day: 1, label: "Fer", holiday: true }, { day: 2 }, { day: 3 },
-      { day: 4, label: "13" }, { day: 5, label: "13" }, { day: 6, label: "13" }, { day: 7, label: "13" },
-      { day: 8 }, { day: 9 }, { day: 10 },
-      { day: 11, label: "14" }, { day: 12, label: "14" }, { day: 13, label: "14" }, { day: 14, label: "14" },
-      { day: 15 }, { day: 16 }, { day: 17 },
-      { day: 18, label: "15" }, { day: 19, label: "15" }, { day: 20, label: "15" }, { day: 21, label: "15" },
-      { day: 22 }, { day: 23 }, { day: 24 },
-      { day: 25, label: "16" }, { day: 26, label: "16" }, { day: 27, label: "16" }, { day: 28, label: "16" },
-      { day: 29 }, { day: 30 }, { day: 31 },
-    ],
-  },
-  {
-    name: "Junho",
-    weekStart: 1,
-    days: [
-      { day: 1, label: "17" }, { day: 2, label: "17" }, { day: 3, label: "17" },
-      { day: 4, label: "Fer", holiday: true }, { day: 5, label: "17" }, { day: 6 }, { day: 7 },
-      { day: 8, label: "18" }, { day: 9, label: "18" }, { day: 10, label: "18" }, { day: 11, label: "18" },
-      { day: 12 }, { day: 13 }, { day: 14 },
-      { day: 15, label: "19" }, { day: 16, label: "19" }, { day: 17, label: "19" }, { day: 18, label: "19" },
-      { day: 19 }, { day: 20 }, { day: 21 },
-      { day: 22, label: "20" }, { day: 23, label: "20" }, { day: 24, label: "20" }, { day: 25, label: "20" },
-      { day: 26 }, { day: 27 }, { day: 28 }, { day: 29 }, { day: 30 },
-    ],
-  },
+const build = (
+  name: string,
+  weekStart: number,
+  labels: (string | null)[]
+): { name: string; weekStart: number; days: DayCell[] } => ({
+  name,
+  weekStart,
+  days: labels.map((l, i) => {
+    const day = i + 1;
+    if (l === "Fer") return { day, label: "Fer", holiday: true };
+    return l ? { day, label: l } : { day };
+  }),
+});
+
+const _ = null;
+
+const months = [
+  build("Agosto", 6, [
+    _, _, "1", "1", "1", "1", _,
+    _, _, "2", "2", "2", "2", _,
+    _, _, "3", "3", "3", "3", _,
+    _, _, "4", "4", "4", "4", _,
+    _, _, "5",
+  ]),
+  build("Setembro", 2, [
+    "5", "5", "5", _, _, _, "Fer",
+    "6", "6", "6", "6", _, _, "7",
+    "7", "7", "7", _, _, _, "8",
+    "8", "8", "8", _, _, _, "9",
+    "9", "9",
+  ]),
+  build("Outubro", 4, [
+    "9", _, _, _, "10", "10", "10",
+    "10", _, _, _, "Fer", "11", "11",
+    "Fer", "11", _, _, "12", "12", "12",
+    "12", "11", _, _, "13", "13", "13",
+    "13", _, _,
+  ]),
+  build("Novembro", 0, [
+    _, "Fer", "14", "14", "14", "14", _,
+    _, "15", "15", "15", "15", _, _,
+    "Fer", "16", "16", "16", "16", "Fer", _,
+    _, "17", "17", "17", "17", _, _,
+    _, "18",
+  ]),
+  build("Dezembro", 2, [
+    "18", "18", "18", _, _, _, "19",
+    "19", "19", "19", _, _, _, "20",
+    "20", "20", "20", _, _, _, _,
+    _, _, _, "Fer", _, _, _,
+    _, _, _,
+  ]),
 ];
 
 const weekDays = ["D", "S", "T", "Q", "Q", "S", "S"];
 
 const turmas = [
-  { dia: "Seg", periodo: "02/02 à 26/06" },
-  { dia: "Ter", periodo: "03/02 à 26/06" },
-  { dia: "Qua", periodo: "04/02 à 26/06" },
-  { dia: "Qui", periodo: "05/02 à 26/06" },
-  { dia: "Sex", periodo: "06/02 à 26/06" },
+  { dia: "Seg", periodo: "03/08 à 18/12" },
+  { dia: "Ter", periodo: "04/08 à 18/12" },
+  { dia: "Qua", periodo: "05/08 à 18/12" },
+  { dia: "Qui", periodo: "06/08 à 18/12" },
+  { dia: "Sex", periodo: "07/08 à 18/12" },
 ];
 
 const entradaColors = [
-  { bg: "#E6F1FB", color: "#185FA5", label: "1ª entrada", data: "02/02/2026", encontros: "20 encontros" },
-  { bg: "#EAF3DE", color: "#3B6D11", label: "2ª entrada", data: "23/02/2026", encontros: "18 encontros" },
-  { bg: "#FAEEDA", color: "#854F0B", label: "3ª entrada", data: "09/03/2026", encontros: "16 encontros" },
-  { bg: "#FBEAF0", color: "#993556", label: "4ª entrada", data: "23/03/2026", encontros: "14 encontros" },
+  { bg: "#E6F1FB", color: "#185FA5", label: "Turmas de Agosto", data: "03/08/2026", encontros: "20 encontros" },
 ];
 
 const entradaStarts: Record<string, { bg: string; color: string; label: string }> = {
-  "Fevereiro-2": entradaColors[0],
-  "Fevereiro-23": entradaColors[1],
-  "Março-9": entradaColors[2],
-  "Março-23": entradaColors[3],
+  "Agosto-3": entradaColors[0],
 };
 
 const feriados = [
-  { mes: "Fevereiro", nome: "Carnaval", data: "16 a 20" },
-  { mes: "Abril", nome: "Sexta-feira Santa", data: "3" },
-  { mes: "Abril", nome: "Tiradentes", data: "21" },
-  { mes: "Maio", nome: "Dia do Trabalho", data: "1" },
-  { mes: "Junho", nome: "Corpus Christi", data: "4" },
+  { mes: "Setembro", nome: "Independência do Brasil", data: "7" },
+  { mes: "Outubro", nome: "Nsa. Sra. Aparecida", data: "12" },
+  { mes: "Outubro", nome: "Dia dos Professores", data: "15" },
+  { mes: "Novembro", nome: "Finados", data: "2" },
+  { mes: "Novembro", nome: "Proclamação da República", data: "15" },
+  { mes: "Novembro", nome: "Consciência Negra", data: "20" },
+  { mes: "Dezembro", nome: "Natal", data: "25" },
 ];
+
 
 const cardCls = "rounded-xl bg-card p-5 border border-border shadow-sm";
 
