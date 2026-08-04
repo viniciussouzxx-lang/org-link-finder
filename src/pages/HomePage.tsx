@@ -32,7 +32,7 @@ const navItems = [
   },
   {
     title: "Calendário",
-    description: "Calendário escolar 2026.1 com turmas, feriados e entradas",
+    description: "Calendário escolar 2026.2 com turmas, feriados e entradas",
     icon: Calendar,
     path: "/calendario",
     iconClass: "bg-home-green-soft text-home-green-strong",
