@@ -13,7 +13,6 @@ import {
   Calendar,
   Wallet,
   ArrowLeft,
-  GraduationCap,
   Copy,
   Check,
 } from "lucide-react";
