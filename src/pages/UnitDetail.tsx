@@ -13,7 +13,6 @@ import {
   Calendar,
   Wallet,
   ArrowLeft,
-  GraduationCap,
   Copy,
   Check,
 } from "lucide-react";
@@ -171,15 +170,6 @@ const UnitDetail = () => {
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Voltar para lista
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate(`/unidade/${encodeURIComponent(unit.cidade)}/cursos`)}
-              className="bg-transparent border-white/40 text-white hover:bg-white/10 hover:text-white hover:border-white/60"
-            >
-              <GraduationCap className="h-4 w-4 mr-1.5" />
-              Cursos
             </Button>
           </div>
 
