@@ -234,9 +234,10 @@ export function applyTheme(prefs: ThemePrefs | null) {
   }
 
   if (!prefs) {
-    ensureFontLoaded(undefined);
+    applyFontFamily(null);
     return;
   }
+
 
   const isDark = prefs.mode === "dark";
 
