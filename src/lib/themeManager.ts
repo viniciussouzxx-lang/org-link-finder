@@ -294,12 +294,7 @@ export function applyTheme(prefs: ThemePrefs | null) {
     }
   }
 
-  if (prefs.fontFamily) {
-    const font = FONT_OPTIONS.find((f) => f.value === prefs.fontFamily);
-    ensureFontLoaded(font);
-    body.style.fontFamily = prefs.fontFamily;
-  } else {
-    ensureFontLoaded(undefined);
-  }
+  applyFontFamily(prefs.fontFamily ?? null);
+
 }
 
