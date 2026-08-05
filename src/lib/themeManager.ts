@@ -139,22 +139,38 @@ function hslStr(h: number, s: number, l: number) {
 }
 
 const FONT_LINK_ID = "user-theme-font-link";
+const FONT_STYLE_ID = "user-theme-font-style";
 
-function ensureFontLoaded(font: FontOption | undefined) {
-  if (!font || !font.googleHref) {
-    const existing = document.getElementById(FONT_LINK_ID);
-    if (existing) existing.remove();
-    return;
-  }
+// Load every option up-front so switching is instant and never races.
+const ALL_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Nunito:wght@400;500;600;700&family=Lato:wght@400;700;900&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap";
+
+function ensureFontLoaded(_font?: FontOption) {
   let link = document.getElementById(FONT_LINK_ID) as HTMLLinkElement | null;
   if (!link) {
     link = document.createElement("link");
     link.id = FONT_LINK_ID;
     link.rel = "stylesheet";
+    link.href = ALL_FONTS_HREF;
     document.head.appendChild(link);
   }
-  if (link.href !== font.googleHref) link.href = font.googleHref;
 }
+
+function applyFontFamily(family: string | null | undefined) {
+  ensureFontLoaded();
+  let style = document.getElementById(FONT_STYLE_ID) as HTMLStyleElement | null;
+  if (!family) {
+    if (style) style.remove();
+    return;
+  }
+  if (!style) {
+    style = document.createElement("style");
+    style.id = FONT_STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = `html, body, button, input, select, textarea, .font-sans, .font-display, [class*="font-"] { font-family: ${family} !important; }`;
+}
+
 
 const ACCENT_VARS = [
   "--accent",
