@@ -63,14 +63,14 @@ export const FONT_OPTIONS: FontOption[] = [
   },
 ];
 
-export function storageKey(email: string | null | undefined): string | null {
-  if (!email) return null;
+const GLOBAL_KEY = "avp_theme_last";
+
+export function storageKey(email: string | null | undefined): string {
+  if (!email) return GLOBAL_KEY;
   return `avp_theme_${email.toLowerCase().trim()}`;
 }
 
-export function loadPrefs(email: string | null | undefined): ThemePrefs | null {
-  const key = storageKey(email);
-  if (!key) return null;
+function read(key: string): ThemePrefs | null {
   try {
     const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as ThemePrefs) : null;
@@ -79,16 +79,29 @@ export function loadPrefs(email: string | null | undefined): ThemePrefs | null {
   }
 }
 
+export function loadPrefs(email: string | null | undefined): ThemePrefs | null {
+  // Prefer the user's own prefs; fall back to the last saved prefs so the
+  // customization survives a reload before the session email is restored.
+  return read(storageKey(email)) ?? read(GLOBAL_KEY);
+}
+
 export function savePrefs(email: string | null | undefined, prefs: ThemePrefs) {
-  const key = storageKey(email);
-  if (!key) return;
-  localStorage.setItem(key, JSON.stringify(prefs));
+  try {
+    const json = JSON.stringify(prefs);
+    localStorage.setItem(storageKey(email), json);
+    localStorage.setItem(GLOBAL_KEY, json);
+  } catch {
+    /* ignore quota errors */
+  }
 }
 
 export function clearPrefs(email: string | null | undefined) {
-  const key = storageKey(email);
-  if (!key) return;
-  localStorage.removeItem(key);
+  try {
+    localStorage.removeItem(storageKey(email));
+    localStorage.removeItem(GLOBAL_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 // --- Color helpers ---
