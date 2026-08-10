@@ -25,12 +25,17 @@ interface UnitChange {
 export const useChangesNotification = () => {
   const [open, setOpen] = useState(false);
 
+  const { isAuthenticated } = useAuth();
+
   const { data: changes = [], refetch } = useQuery({
     queryKey: ["unit-changes-recent"],
+    enabled: isAuthenticated,
+    retry: false,
     queryFn: async () => {
       const { fetchWithAuth } = await import("@/lib/authFetch");
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/recent-changes`;
       const res = await fetchWithAuth(url, { method: "POST", body: JSON.stringify({}) });
+      if (!res.ok) return [] as UnitChange[];
       const data = await res.json().catch(() => ({}));
       return (data?.changes as UnitChange[]) ?? [];
     },
