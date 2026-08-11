@@ -19,15 +19,29 @@ import CalendarPage from "./pages/CalendarPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+    },
+  },
+});
 
 import { DashboardWelcomeDialog } from "@/components/dashboard/DashboardWelcomeDialog";
+import { useRealtimeSync } from "@/hooks/useRealtimeSync";
+
+const RealtimeSync = () => {
+  useRealtimeSync();
+  return null;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <RealtimeSync />
       <DashboardWelcomeDialog />
       <AuthProvider>
         <UserThemeProvider>
