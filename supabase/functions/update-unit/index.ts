@@ -37,7 +37,12 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const { id, updates } = body as { id?: string; updates?: Record<string, string> };
+    const { id, updates, expected_updated_at, force } = body as {
+      id?: string;
+      updates?: Record<string, string>;
+      expected_updated_at?: string | null;
+      force?: boolean;
+    };
     if (!id || !updates || typeof updates !== "object") {
       return new Response(JSON.stringify({ error: "Parâmetros inválidos" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -56,8 +61,41 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-    // Fetch current values for diff
+    // Fetch current values for diff / conflict detection
     const { data: before } = await supabase.from("units").select("*").eq("id", id).maybeSingle();
+    if (!before) {
+      return new Response(JSON.stringify({ error: "Unidade não encontrada" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Optimistic locking: someone else saved this unit after the editor loaded it
+    const currentStamp = before.updated_at ? new Date(before.updated_at).toISOString() : null;
+    const expectedStamp = expected_updated_at ? new Date(expected_updated_at).toISOString() : null;
+
+    if (!force && expectedStamp && currentStamp && expectedStamp !== currentStamp) {
+      const conflicts = Object.keys(clean)
+        .filter((k) => (before[k] ?? "").toString().trim() !== (clean[k] ?? "").toString().trim())
+        .map((k) => ({
+          campo: k,
+          label: FIELD_LABELS[k] ?? k,
+          valor_servidor: (before[k] ?? "").toString(),
+          valor_local: (clean[k] ?? "").toString(),
+        }));
+
+      if (conflicts.length > 0) {
+        return new Response(
+          JSON.stringify({
+            error: "conflict",
+            message: "Esta unidade foi alterada por outro usuário enquanto você editava.",
+            conflicts,
+            unit: before,
+            updated_at: currentStamp,
+          }),
+          { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
 
     const { data, error } = await supabase.from("units").update(clean).eq("id", id).select().maybeSingle();
     if (error) throw error;
