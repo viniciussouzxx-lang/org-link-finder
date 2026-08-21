@@ -150,6 +150,7 @@ export function CustomizeThemeDialog() {
   const [open, setOpen] = useState(false);
   const [color, setColor] = useState<string>(prefs?.accentHex ?? DEFAULT_BLUE);
   const [orange, setOrange] = useState<string>(prefs?.orangeHex ?? DEFAULT_ORANGE);
+  const [bg, setBg] = useState<string>(prefs?.backgroundHex ?? DEFAULT_BG_LIGHT);
   const [font, setFont] = useState<string>(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
   const [mode, setMode] = useState<ThemeMode>(prefs?.mode ?? "light");
 
@@ -157,6 +158,10 @@ export function CustomizeThemeDialog() {
     if (open) {
       setColor(prefs?.accentHex ?? DEFAULT_BLUE);
       setOrange(prefs?.orangeHex ?? DEFAULT_ORANGE);
+      setBg(
+        prefs?.backgroundHex ??
+          (prefs?.mode === "dark" ? DEFAULT_BG_DARK : DEFAULT_BG_LIGHT),
+      );
       setFont(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
       setMode(prefs?.mode ?? "light");
     }
@@ -165,8 +170,8 @@ export function CustomizeThemeDialog() {
   // Live preview while dialog is open
   useEffect(() => {
     if (!open) return;
-    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font, mode });
-  }, [open, color, orange, font, mode]);
+    applyTheme({ accentHex: color, orangeHex: orange, backgroundHex: bg, fontFamily: font, mode });
+  }, [open, color, orange, bg, font, mode]);
 
   // Revert preview if closed without saving
   useEffect(() => {
@@ -174,7 +179,13 @@ export function CustomizeThemeDialog() {
   }, [open, prefs]);
 
   const handleSave = () => {
-    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font, mode };
+    const next: ThemePrefs = {
+      accentHex: color,
+      orangeHex: orange,
+      backgroundHex: bg,
+      fontFamily: font,
+      mode,
+    };
     save(next);
     setOpen(false);
   };
@@ -183,14 +194,25 @@ export function CustomizeThemeDialog() {
     reset();
     setColor(DEFAULT_BLUE);
     setOrange(DEFAULT_ORANGE);
+    setBg(DEFAULT_BG_LIGHT);
     setFont(FONT_OPTIONS[0].value);
     setMode("light");
     setOpen(false);
   };
 
+  const handleMode = (m: ThemeMode) => {
+    setMode(m);
+    // Keep the background sensible when switching modes
+    const isDefault =
+      bg.toLowerCase() === DEFAULT_BG_LIGHT.toLowerCase() ||
+      bg.toLowerCase() === DEFAULT_BG_DARK.toLowerCase();
+    if (isDefault) setBg(m === "dark" ? DEFAULT_BG_DARK : DEFAULT_BG_LIGHT);
+  };
+
   const applyPreset = (p: Preset) => {
     setColor(p.accentHex);
     setOrange(p.orangeHex);
+    setBg(p.backgroundHex);
     setFont(p.fontFamily);
     setMode(p.mode);
   };
