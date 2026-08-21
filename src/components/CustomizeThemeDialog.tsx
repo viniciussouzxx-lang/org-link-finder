@@ -136,6 +136,13 @@ export function CustomizeThemeDialog() {
     setOpen(false);
   };
 
+  const applyPreset = (p: Preset) => {
+    setColor(p.accentHex);
+    setOrange(p.orangeHex);
+    setFont(p.fontFamily);
+    setMode(p.mode);
+  };
+
   const renderSwatches = (
     list: string[],
     current: string,
