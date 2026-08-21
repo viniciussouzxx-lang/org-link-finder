@@ -250,6 +250,10 @@ export function applyTheme(prefs: ThemePrefs | null) {
     ...ORANGE_SOFT_VARS,
     ...ORANGE_STRONG_VARS,
     ...ORANGE_FG_VARS,
+    ...BG_VARS,
+    ...BG_FG_VARS,
+    ...BG_DERIVED_VARS,
+    "--muted-foreground",
     "--gradient-primary",
     "--ring",
   ].forEach((v) => root.style.removeProperty(v));
