@@ -6,6 +6,7 @@ export type ThemeMode = "light" | "dark";
 export type ThemePrefs = {
   accentHex?: string | null;
   orangeHex?: string | null;
+  backgroundHex?: string | null;
   fontFamily?: string | null;
   mode?: ThemeMode | null;
 };
