@@ -33,14 +33,24 @@ const PRESET_ORANGES = [
 const DEFAULT_BLUE = "#185FA5";
 const DEFAULT_ORANGE = "#EA580C";
 
+const DEFAULT_BG_LIGHT = "#FFFFFF";
+const DEFAULT_BG_DARK = "#1A1816";
+
+const PRESET_BACKGROUNDS = [
+  "#FFFFFF", "#F7F8FA", "#F5F3EE", "#EFF4FA", "#F2F7F3",
+  "#1A1816", "#0F172A", "#12161C", "#141026", "#0D1B17",
+];
+
 type Preset = {
   name: string;
   description: string;
   accentHex: string;
   orangeHex: string;
+  backgroundHex: string;
   fontFamily: string;
   mode: ThemeMode;
 };
+
 
 const PRESETS: Preset[] = [
   {
