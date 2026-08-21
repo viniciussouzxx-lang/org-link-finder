@@ -317,7 +317,7 @@ export function CustomizeThemeDialog() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setMode("light")}
+                onClick={() => handleMode("light")}
                 className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                   mode === "light"
                     ? "border-foreground bg-foreground text-background"
