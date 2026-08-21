@@ -274,6 +274,42 @@ export function applyTheme(prefs: ThemePrefs | null) {
 
   const isDark = prefs.mode === "dark";
 
+  if (prefs.backgroundHex) {
+    const hsl = hexToHsl(prefs.backgroundHex);
+    if (hsl) {
+      const { h, s, l } = hsl;
+      const light = l > 55; // background is light -> dark text
+      BG_VARS.forEach((v) => root.style.setProperty(v, hslStr(h, s, l)));
+      // Cards slightly offset from the page background for depth
+      root.style.setProperty(
+        "--card",
+        hslStr(h, s, light ? Math.min(l + 4, 100) : Math.max(l + 5, 4)),
+      );
+      root.style.setProperty(
+        "--popover",
+        hslStr(h, s, light ? Math.min(l + 4, 100) : Math.max(l + 5, 4)),
+      );
+      root.style.setProperty(
+        "--home-surface",
+        hslStr(h, s, light ? Math.max(l - 3, 0) : Math.min(l + 3, 100)),
+      );
+      const fg = light ? hslStr(h, Math.min(s, 25), 12) : hslStr(h, Math.min(s, 20), 96);
+      BG_FG_VARS.forEach((v) => root.style.setProperty(v, fg));
+      root.style.setProperty(
+        "--muted-foreground",
+        light ? hslStr(h, Math.min(s, 20), 38) : hslStr(h, Math.min(s, 18), 72),
+      );
+      root.style.setProperty(
+        "--muted",
+        hslStr(h, Math.min(s, 30), light ? Math.max(l - 8, 0) : Math.min(l + 12, 100)),
+      );
+      const borderL = light ? Math.max(l - 14, 0) : Math.min(l + 18, 100);
+      ["--border", "--input", "--home-border-light"].forEach((v) =>
+        root.style.setProperty(v, hslStr(h, Math.min(s, 25), borderL)),
+      );
+    }
+  }
+
   if (prefs.accentHex) {
     const hsl = hexToHsl(prefs.accentHex);
     if (hsl) {
