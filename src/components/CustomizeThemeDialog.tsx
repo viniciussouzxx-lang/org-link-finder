@@ -383,6 +383,31 @@ export function CustomizeThemeDialog() {
           </div>
 
           <div className="space-y-2">
+            <Label>Cor de fundo</Label>
+            {renderSwatches(PRESET_BACKGROUNDS, bg, setBg)}
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="color"
+                value={bg}
+                onChange={(e) => setBg(e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded border border-border bg-background"
+              />
+              <input
+                type="text"
+                value={bg}
+                onChange={(e) => setBg(e.target.value)}
+                className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                placeholder="#FFFFFF"
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              O texto se ajusta automaticamente para manter a leitura confortável.
+            </p>
+          </div>
+
+
+
+          <div className="space-y-2">
             <Label>Fonte</Label>
             <Select value={font} onValueChange={setFont}>
               <SelectTrigger>
