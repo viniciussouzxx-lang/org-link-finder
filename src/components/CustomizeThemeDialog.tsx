@@ -33,30 +33,51 @@ const PRESET_ORANGES = [
 const DEFAULT_BLUE = "#185FA5";
 const DEFAULT_ORANGE = "#EA580C";
 
+const DEFAULT_BG_LIGHT = "#FFFFFF";
+const DEFAULT_BG_DARK = "#1A1816";
+
+const PRESET_BACKGROUNDS = [
+  "#FFFFFF", "#F7F8FA", "#F5F3EE", "#EFF4FA", "#F2F7F3",
+  "#1A1816", "#0F172A", "#12161C", "#141026", "#0D1B17",
+];
+
 type Preset = {
   name: string;
   description: string;
   accentHex: string;
   orangeHex: string;
+  backgroundHex: string;
   fontFamily: string;
   mode: ThemeMode;
 };
 
+
 const PRESETS: Preset[] = [
   {
     name: "AVP Clássico",
-    description: "Azul e laranja institucional, alta legibilidade",
+    description: "Azul e laranja institucional em fundo branco",
     accentHex: DEFAULT_BLUE,
     orangeHex: DEFAULT_ORANGE,
+    backgroundHex: "#FFFFFF",
     fontFamily: FONT_OPTIONS[0].value,
     mode: "light",
   },
   {
     name: "Foco Claro",
-    description: "Tons sóbrios e fonte ampla para leitura longa",
+    description: "Fundo cinza suave, menos brilho e leitura longa",
     accentHex: "#0F766E",
     orangeHex: "#F59E0B",
+    backgroundHex: "#F7F8FA",
     fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
+    name: "Papel Sépia",
+    description: "Fundo creme, confortável para os olhos",
+    accentHex: "#7C4A21",
+    orangeHex: "#B45309",
+    backgroundHex: "#F5F1E8",
+    fontFamily: "'Lato', system-ui, sans-serif",
     mode: "light",
   },
   {
@@ -64,32 +85,63 @@ const PRESETS: Preset[] = [
     description: "Máximo contraste para telas com muita informação",
     accentHex: "#1F2937",
     orangeHex: "#DC2626",
+    backgroundHex: "#FFFFFF",
     fontFamily: "'Manrope', system-ui, sans-serif",
     mode: "light",
   },
   {
+    name: "Azul Corporativo",
+    description: "Fundo azulado claro, visual institucional",
+    accentHex: "#1D4ED8",
+    orangeHex: "#F97316",
+    backgroundHex: "#EFF4FA",
+    fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
+    name: "Verde Sereno",
+    description: "Fundo verde-claro, paleta calma para o dia a dia",
+    accentHex: "#16A34A",
+    orangeHex: "#EA580C",
+    backgroundHex: "#F2F7F3",
+    fontFamily: "'Nunito', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
     name: "Noite Suave",
-    description: "Escuro confortável, ideal para uso prolongado",
+    description: "Escuro quente, ideal para uso prolongado",
     accentHex: "#0EA5E9",
     orangeHex: "#F97316",
+    backgroundHex: "#1A1816",
     fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "dark",
+  },
+  {
+    name: "Noite Oceano",
+    description: "Fundo azul-marinho profundo e texto claro",
+    accentHex: "#38BDF8",
+    orangeHex: "#FB923C",
+    backgroundHex: "#0F172A",
+    fontFamily: "'Manrope', system-ui, sans-serif",
     mode: "dark",
   },
   {
     name: "Noite Violeta",
     description: "Escuro com destaque violeta e visual moderno",
-    accentHex: "#7C3AED",
-    orangeHex: "#DB2777",
+    accentHex: "#A78BFA",
+    orangeHex: "#F472B6",
+    backgroundHex: "#141026",
     fontFamily: "'Poppins', system-ui, sans-serif",
     mode: "dark",
   },
   {
-    name: "Verde Sereno",
-    description: "Paleta calma e agradável para o dia a dia",
-    accentHex: "#16A34A",
-    orangeHex: "#EA580C",
-    fontFamily: "'Nunito', system-ui, sans-serif",
-    mode: "light",
+    name: "Noite Esmeralda",
+    description: "Fundo verde escuro, destaques nítidos",
+    accentHex: "#34D399",
+    orangeHex: "#FBBF24",
+    backgroundHex: "#0D1B17",
+    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+    mode: "dark",
   },
 ];
 
@@ -98,6 +150,7 @@ export function CustomizeThemeDialog() {
   const [open, setOpen] = useState(false);
   const [color, setColor] = useState<string>(prefs?.accentHex ?? DEFAULT_BLUE);
   const [orange, setOrange] = useState<string>(prefs?.orangeHex ?? DEFAULT_ORANGE);
+  const [bg, setBg] = useState<string>(prefs?.backgroundHex ?? DEFAULT_BG_LIGHT);
   const [font, setFont] = useState<string>(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
   const [mode, setMode] = useState<ThemeMode>(prefs?.mode ?? "light");
 
@@ -105,6 +158,10 @@ export function CustomizeThemeDialog() {
     if (open) {
       setColor(prefs?.accentHex ?? DEFAULT_BLUE);
       setOrange(prefs?.orangeHex ?? DEFAULT_ORANGE);
+      setBg(
+        prefs?.backgroundHex ??
+          (prefs?.mode === "dark" ? DEFAULT_BG_DARK : DEFAULT_BG_LIGHT),
+      );
       setFont(prefs?.fontFamily ?? FONT_OPTIONS[0].value);
       setMode(prefs?.mode ?? "light");
     }
@@ -113,8 +170,8 @@ export function CustomizeThemeDialog() {
   // Live preview while dialog is open
   useEffect(() => {
     if (!open) return;
-    applyTheme({ accentHex: color, orangeHex: orange, fontFamily: font, mode });
-  }, [open, color, orange, font, mode]);
+    applyTheme({ accentHex: color, orangeHex: orange, backgroundHex: bg, fontFamily: font, mode });
+  }, [open, color, orange, bg, font, mode]);
 
   // Revert preview if closed without saving
   useEffect(() => {
@@ -122,7 +179,13 @@ export function CustomizeThemeDialog() {
   }, [open, prefs]);
 
   const handleSave = () => {
-    const next: ThemePrefs = { accentHex: color, orangeHex: orange, fontFamily: font, mode };
+    const next: ThemePrefs = {
+      accentHex: color,
+      orangeHex: orange,
+      backgroundHex: bg,
+      fontFamily: font,
+      mode,
+    };
     save(next);
     setOpen(false);
   };
@@ -131,14 +194,25 @@ export function CustomizeThemeDialog() {
     reset();
     setColor(DEFAULT_BLUE);
     setOrange(DEFAULT_ORANGE);
+    setBg(DEFAULT_BG_LIGHT);
     setFont(FONT_OPTIONS[0].value);
     setMode("light");
     setOpen(false);
   };
 
+  const handleMode = (m: ThemeMode) => {
+    setMode(m);
+    // Keep the background sensible when switching modes
+    const isDefault =
+      bg.toLowerCase() === DEFAULT_BG_LIGHT.toLowerCase() ||
+      bg.toLowerCase() === DEFAULT_BG_DARK.toLowerCase();
+    if (isDefault) setBg(m === "dark" ? DEFAULT_BG_DARK : DEFAULT_BG_LIGHT);
+  };
+
   const applyPreset = (p: Preset) => {
     setColor(p.accentHex);
     setOrange(p.orangeHex);
+    setBg(p.backgroundHex);
     setFont(p.fontFamily);
     setMode(p.mode);
   };
@@ -194,6 +268,7 @@ export function CustomizeThemeDialog() {
                 const active =
                   color.toLowerCase() === p.accentHex.toLowerCase() &&
                   orange.toLowerCase() === p.orangeHex.toLowerCase() &&
+                  bg.toLowerCase() === p.backgroundHex.toLowerCase() &&
                   font === p.fontFamily &&
                   mode === p.mode;
                 return (
@@ -208,13 +283,16 @@ export function CustomizeThemeDialog() {
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="flex gap-1">
+                      <span
+                        className="flex gap-1 rounded-md border border-border p-1"
+                        style={{ background: p.backgroundHex }}
+                      >
                         <span
-                          className="h-4 w-4 rounded-full border border-border"
+                          className="h-4 w-4 rounded-full"
                           style={{ background: p.accentHex }}
                         />
                         <span
-                          className="h-4 w-4 rounded-full border border-border"
+                          className="h-4 w-4 rounded-full"
                           style={{ background: p.orangeHex }}
                         />
                       </span>
@@ -239,7 +317,7 @@ export function CustomizeThemeDialog() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setMode("light")}
+                onClick={() => handleMode("light")}
                 className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                   mode === "light"
                     ? "border-foreground bg-foreground text-background"
@@ -251,7 +329,7 @@ export function CustomizeThemeDialog() {
               </button>
               <button
                 type="button"
-                onClick={() => setMode("dark")}
+                onClick={() => handleMode("dark")}
                 className={`flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                   mode === "dark"
                     ? "border-foreground bg-foreground text-background"
@@ -303,6 +381,31 @@ export function CustomizeThemeDialog() {
               />
             </div>
           </div>
+
+          <div className="space-y-2">
+            <Label>Cor de fundo</Label>
+            {renderSwatches(PRESET_BACKGROUNDS, bg, setBg)}
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="color"
+                value={bg}
+                onChange={(e) => setBg(e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded border border-border bg-background"
+              />
+              <input
+                type="text"
+                value={bg}
+                onChange={(e) => setBg(e.target.value)}
+                className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                placeholder="#FFFFFF"
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              O texto se ajusta automaticamente para manter a leitura confortável.
+            </p>
+          </div>
+
+
 
           <div className="space-y-2">
             <Label>Fonte</Label>
