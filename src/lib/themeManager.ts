@@ -222,6 +222,21 @@ function readableForegroundHsl(hex: string): string {
 const ACCENT_FG_VARS = ["--accent-foreground", "--header-badge-foreground"];
 const ORANGE_FG_VARS = ["--primary-foreground"];
 
+const BG_VARS = [
+  "--background",
+  "--card",
+  "--popover",
+  "--home-surface",
+  "--sidebar-background",
+];
+const BG_FG_VARS = [
+  "--foreground",
+  "--card-foreground",
+  "--popover-foreground",
+  "--sidebar-foreground",
+];
+const BG_DERIVED_VARS = ["--muted", "--border", "--input", "--home-border-light"];
+
 export function applyTheme(prefs: ThemePrefs | null) {
   const root = document.documentElement;
   const body = document.body;
