@@ -33,6 +33,66 @@ const PRESET_ORANGES = [
 const DEFAULT_BLUE = "#185FA5";
 const DEFAULT_ORANGE = "#EA580C";
 
+type Preset = {
+  name: string;
+  description: string;
+  accentHex: string;
+  orangeHex: string;
+  fontFamily: string;
+  mode: ThemeMode;
+};
+
+const PRESETS: Preset[] = [
+  {
+    name: "AVP Clássico",
+    description: "Azul e laranja institucional, alta legibilidade",
+    accentHex: DEFAULT_BLUE,
+    orangeHex: DEFAULT_ORANGE,
+    fontFamily: FONT_OPTIONS[0].value,
+    mode: "light",
+  },
+  {
+    name: "Foco Claro",
+    description: "Tons sóbrios e fonte ampla para leitura longa",
+    accentHex: "#0F766E",
+    orangeHex: "#F59E0B",
+    fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
+    name: "Contraste Alto",
+    description: "Máximo contraste para telas com muita informação",
+    accentHex: "#1F2937",
+    orangeHex: "#DC2626",
+    fontFamily: "'Manrope', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
+    name: "Noite Suave",
+    description: "Escuro confortável, ideal para uso prolongado",
+    accentHex: "#0EA5E9",
+    orangeHex: "#F97316",
+    fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "dark",
+  },
+  {
+    name: "Noite Violeta",
+    description: "Escuro com destaque violeta e visual moderno",
+    accentHex: "#7C3AED",
+    orangeHex: "#DB2777",
+    fontFamily: "'Poppins', system-ui, sans-serif",
+    mode: "dark",
+  },
+  {
+    name: "Verde Sereno",
+    description: "Paleta calma e agradável para o dia a dia",
+    accentHex: "#16A34A",
+    orangeHex: "#EA580C",
+    fontFamily: "'Nunito', system-ui, sans-serif",
+    mode: "light",
+  },
+];
+
 export function CustomizeThemeDialog() {
   const { prefs, save, reset } = useUserTheme();
   const [open, setOpen] = useState(false);
