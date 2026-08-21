@@ -268,6 +268,7 @@ export function CustomizeThemeDialog() {
                 const active =
                   color.toLowerCase() === p.accentHex.toLowerCase() &&
                   orange.toLowerCase() === p.orangeHex.toLowerCase() &&
+                  bg.toLowerCase() === p.backgroundHex.toLowerCase() &&
                   font === p.fontFamily &&
                   mode === p.mode;
                 return (
@@ -282,13 +283,16 @@ export function CustomizeThemeDialog() {
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="flex gap-1">
+                      <span
+                        className="flex gap-1 rounded-md border border-border p-1"
+                        style={{ background: p.backgroundHex }}
+                      >
                         <span
-                          className="h-4 w-4 rounded-full border border-border"
+                          className="h-4 w-4 rounded-full"
                           style={{ background: p.accentHex }}
                         />
                         <span
-                          className="h-4 w-4 rounded-full border border-border"
+                          className="h-4 w-4 rounded-full"
                           style={{ background: p.orangeHex }}
                         />
                       </span>
