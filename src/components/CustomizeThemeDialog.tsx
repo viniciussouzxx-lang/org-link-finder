@@ -33,6 +33,66 @@ const PRESET_ORANGES = [
 const DEFAULT_BLUE = "#185FA5";
 const DEFAULT_ORANGE = "#EA580C";
 
+type Preset = {
+  name: string;
+  description: string;
+  accentHex: string;
+  orangeHex: string;
+  fontFamily: string;
+  mode: ThemeMode;
+};
+
+const PRESETS: Preset[] = [
+  {
+    name: "AVP Clássico",
+    description: "Azul e laranja institucional, alta legibilidade",
+    accentHex: DEFAULT_BLUE,
+    orangeHex: DEFAULT_ORANGE,
+    fontFamily: FONT_OPTIONS[0].value,
+    mode: "light",
+  },
+  {
+    name: "Foco Claro",
+    description: "Tons sóbrios e fonte ampla para leitura longa",
+    accentHex: "#0F766E",
+    orangeHex: "#F59E0B",
+    fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
+    name: "Contraste Alto",
+    description: "Máximo contraste para telas com muita informação",
+    accentHex: "#1F2937",
+    orangeHex: "#DC2626",
+    fontFamily: "'Manrope', system-ui, sans-serif",
+    mode: "light",
+  },
+  {
+    name: "Noite Suave",
+    description: "Escuro confortável, ideal para uso prolongado",
+    accentHex: "#0EA5E9",
+    orangeHex: "#F97316",
+    fontFamily: "'Inter', system-ui, sans-serif",
+    mode: "dark",
+  },
+  {
+    name: "Noite Violeta",
+    description: "Escuro com destaque violeta e visual moderno",
+    accentHex: "#7C3AED",
+    orangeHex: "#DB2777",
+    fontFamily: "'Poppins', system-ui, sans-serif",
+    mode: "dark",
+  },
+  {
+    name: "Verde Sereno",
+    description: "Paleta calma e agradável para o dia a dia",
+    accentHex: "#16A34A",
+    orangeHex: "#EA580C",
+    fontFamily: "'Nunito', system-ui, sans-serif",
+    mode: "light",
+  },
+];
+
 export function CustomizeThemeDialog() {
   const { prefs, save, reset } = useUserTheme();
   const [open, setOpen] = useState(false);
@@ -76,6 +136,13 @@ export function CustomizeThemeDialog() {
     setOpen(false);
   };
 
+  const applyPreset = (p: Preset) => {
+    setColor(p.accentHex);
+    setOrange(p.orangeHex);
+    setFont(p.fontFamily);
+    setMode(p.mode);
+  };
+
   const renderSwatches = (
     list: string[],
     current: string,
@@ -111,15 +178,62 @@ export function CustomizeThemeDialog() {
           <span className="hidden sm:inline">Personalizar</span>
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Personalizar acesso</DialogTitle>
           <DialogDescription>
-            Escolha a cor e a fonte preferidas. As preferências ficam salvas no seu acesso.
+            Comece por um tema pronto ou ajuste cores e fonte. As preferências ficam salvas no seu acesso.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
+          <div className="space-y-2">
+            <Label>Temas prontos</Label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {PRESETS.map((p) => {
+                const active =
+                  color.toLowerCase() === p.accentHex.toLowerCase() &&
+                  orange.toLowerCase() === p.orangeHex.toLowerCase() &&
+                  font === p.fontFamily &&
+                  mode === p.mode;
+                return (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => applyPreset(p)}
+                    className={`rounded-lg border p-2.5 text-left transition-colors ${
+                      active
+                        ? "border-foreground bg-muted"
+                        : "border-border hover:bg-muted"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex gap-1">
+                        <span
+                          className="h-4 w-4 rounded-full border border-border"
+                          style={{ background: p.accentHex }}
+                        />
+                        <span
+                          className="h-4 w-4 rounded-full border border-border"
+                          style={{ background: p.orangeHex }}
+                        />
+                      </span>
+                      <span
+                        className="text-[13px] font-semibold text-foreground"
+                        style={{ fontFamily: p.fontFamily }}
+                      >
+                        {p.name}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                      {p.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label>Modo de exibição</Label>
             <div className="grid grid-cols-2 gap-2">
