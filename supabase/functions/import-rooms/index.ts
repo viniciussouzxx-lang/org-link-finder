@@ -9,6 +9,7 @@ const corsHeaders = {
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
+
 // header aliases -> internal field
 const FIELD_ALIASES: Record<string, string[]> = {
   cidade: ["cidade", "municipio"],
