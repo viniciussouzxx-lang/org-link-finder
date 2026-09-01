@@ -24,6 +24,7 @@ import {
   Mail,
   Search,
   ClipboardList,
+  DoorOpen,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
