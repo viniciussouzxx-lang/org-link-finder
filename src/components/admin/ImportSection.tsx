@@ -16,7 +16,7 @@ import { toast } from "@/hooks/use-toast";
 interface Props {
   title: string;
   description: string;
-  functionName: "import-units" | "import-dashboard" | "import-courses";
+  functionName: "import-units" | "import-dashboard" | "import-courses" | "import-rooms";
   expectedColumns: string;
   showAppendOption?: boolean;
   icon?: React.ReactNode;

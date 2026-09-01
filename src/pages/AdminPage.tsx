@@ -24,6 +24,7 @@ import {
   Mail,
   Search,
   ClipboardList,
+  DoorOpen,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
@@ -437,6 +438,14 @@ const AdminPage = () => {
               showAppendOption
               icon={<BarChart3 className="h-5 w-5 text-primary" />}
               expectedColumns="cidade; unidade; turno; ies; curso; semestre; modalidade; enturmado; confirmado; pendente"
+            />
+            <ImportSection
+              title="Importar Salas Utilizadas"
+              description="Atualiza os cards de salas do dashboard (total de salas por cidade e salas usadas por turno)."
+              functionName="import-rooms"
+              showAppendOption
+              icon={<DoorOpen className="h-5 w-5 text-primary" />}
+              expectedColumns="cidade; total_salas; turno; salas_usadas"
             />
           </div>
         )}
