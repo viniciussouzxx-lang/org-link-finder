@@ -53,40 +53,66 @@ interface LoginAttemptRow {
 
 type Tab = "manutencao" | "unidades" | "importacoes" | "acessos" | "auditoria";
 
-const downloadRoomsTemplate = async () => {
-  try {
-    const [{ data: counts, error: e1 }, { data: usage, error: e2 }] = await Promise.all([
-      supabase.from("room_counts").select("cidade, total_salas").order("cidade"),
-      supabase.from("room_usage").select("cidade, turno, salas_usadas"),
-    ]);
-    if (e1 || e2) throw (e1 ?? e2);
+const fetchRoomsRows = async (): Promise<(string | number)[][]> => {
+  const [{ data: counts, error: e1 }, { data: usage, error: e2 }] = await Promise.all([
+    supabase.from("room_counts").select("cidade, total_salas").order("cidade"),
+    supabase.from("room_usage").select("cidade, turno, salas_usadas"),
+  ]);
+  if (e1 || e2) throw (e1 ?? e2);
 
-    const usageByCity = new Map<string, { turno: string; salas_usadas: number }[]>();
-    for (const u of usage ?? []) {
-      const list = usageByCity.get(u.cidade) ?? [];
-      list.push(u);
-      usageByCity.set(u.cidade, list);
-    }
+  const usageByCity = new Map<string, { turno: string; salas_usadas: number }[]>();
+  for (const u of usage ?? []) {
+    const list = usageByCity.get(u.cidade) ?? [];
+    list.push(u);
+    usageByCity.set(u.cidade, list);
+  }
 
-    const lines = ["cidade;total_salas;turno;salas_usadas"];
-    for (const c of counts ?? []) {
-      const rows = usageByCity.get(c.cidade) ?? [];
-      if (rows.length === 0) {
-        lines.push(`${c.cidade};${c.total_salas};;`);
-      } else {
-        for (const r of rows) {
-          lines.push(`${c.cidade};${c.total_salas};${r.turno};${r.salas_usadas}`);
-        }
+  const rows: (string | number)[][] = [["cidade", "total_salas", "turno", "salas_usadas"]];
+  for (const c of counts ?? []) {
+    const cityRows = usageByCity.get(c.cidade) ?? [];
+    if (cityRows.length === 0) {
+      rows.push([c.cidade, c.total_salas, "", ""]);
+    } else {
+      for (const r of cityRows) {
+        rows.push([c.cidade, c.total_salas, r.turno, r.salas_usadas]);
       }
     }
+  }
+  return rows;
+};
 
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "modelo_salas.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+const saveBlob = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+const downloadRoomsTemplate = async (format: "csv" | "xlsx") => {
+  try {
+    const rows = await fetchRoomsRows();
+
+    if (format === "csv") {
+      const lines = rows.map((r) => r.join(";"));
+      saveBlob(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" }), "modelo_salas.csv");
+    } else {
+      const ExcelJS = (await import("exceljs")).default;
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Salas");
+      rows.forEach((r) => ws.addRow(r));
+      ws.getRow(1).font = { bold: true };
+      ws.getColumn(1).width = 25;
+      ws.getColumn(2).width = 14;
+      ws.getColumn(3).width = 15;
+      ws.getColumn(4).width = 15;
+      const buffer = await wb.xlsx.writeBuffer();
+      saveBlob(
+        new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+        "modelo_salas.xlsx"
+      );
+    }
   } catch (err) {
     toast({
       title: "Erro ao gerar modelo",
@@ -492,9 +518,14 @@ const AdminPage = () => {
               icon={<DoorOpen className="h-5 w-5 text-primary" />}
               expectedColumns="cidade; total_salas; turno; salas_usadas"
               extraAction={
-                <Button variant="outline" onClick={downloadRoomsTemplate} className="w-full">
-                  <Download className="mr-2 h-4 w-4" /> Baixar modelo com cidades
-                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" onClick={() => downloadRoomsTemplate("csv")}>
+                    <Download className="mr-2 h-4 w-4" /> Modelo CSV
+                  </Button>
+                  <Button variant="outline" onClick={() => downloadRoomsTemplate("xlsx")}>
+                    <Download className="mr-2 h-4 w-4" /> Modelo XLSX
+                  </Button>
+                </div>
               }
             />
           </div>
