@@ -20,6 +20,7 @@ interface Props {
   expectedColumns: string;
   showAppendOption?: boolean;
   icon?: React.ReactNode;
+  extraAction?: React.ReactNode;
 }
 
 const readFileAsText = (file: File): Promise<string> =>
@@ -80,7 +81,7 @@ const buildPreview = (csvData: string, delimiter: string, fileName: string): Pre
 };
 
 export const ImportSection = ({
-  title, description, functionName, expectedColumns, showAppendOption = false, icon,
+  title, description, functionName, expectedColumns, showAppendOption = false, icon, extraAction,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -196,6 +197,7 @@ export const ImportSection = ({
           <><Upload className="mr-2 h-4 w-4" /> Selecionar planilha</>
         )}
       </Button>
+      {extraAction}
 
       <Dialog open={!!preview} onOpenChange={(o) => { if (!o && !busy) handleCancel(); }}>
         <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
