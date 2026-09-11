@@ -51,6 +51,13 @@ export async function fetchWithAuth(url: string, init: RequestInit = {}): Promis
   });
 
   let token = localStorage.getItem(TOKEN_KEY);
+
+  const age = tokenAgeMs(token);
+  if (age !== null && age > RENEW_AFTER_MS) {
+    const renewed = await refreshToken();
+    if (renewed) token = renewed;
+  }
+
   let res = await fetch(url, { ...init, headers: buildHeaders(token) });
 
   if (res.status === 401 || res.status === 403) {
