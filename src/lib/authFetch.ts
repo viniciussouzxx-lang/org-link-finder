@@ -27,6 +27,21 @@ async function refreshToken(): Promise<string | null> {
   }
 }
 
+// Tokens are valid for 30 days server-side. Renew proactively once they pass
+// 7 days so requests never hit a 401 first.
+const RENEW_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+
+function tokenAgeMs(token: string | null): number | null {
+  if (!token) return null;
+  try {
+    const decoded = JSON.parse(atob(token));
+    if (!decoded?.timestamp) return null;
+    return Date.now() - Number(decoded.timestamp);
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchWithAuth(url: string, init: RequestInit = {}): Promise<Response> {
   const buildHeaders = (token: string | null) => ({
     "Content-Type": "application/json",
