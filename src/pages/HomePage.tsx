@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera, Users } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { CustomizeThemeDialog } from "@/components/CustomizeThemeDialog";
@@ -36,6 +36,13 @@ const navItems = [
     icon: Calendar,
     path: "/calendario",
     iconClass: "bg-home-green-soft text-home-green-strong",
+  },
+  {
+    title: "Gerentes",
+    description: "Contatos dos gerentes e as cidades vinculadas a cada um",
+    icon: Users,
+    path: "/gerentes",
+    iconClass: "bg-home-blue-soft text-avp-blue",
   },
 ];
 

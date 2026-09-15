@@ -17,6 +17,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ClassCountsPage from "./pages/ClassCountsPage";
 import CalendarPage from "./pages/CalendarPage";
 import FeedbackPage from "./pages/FeedbackPage";
+import ManagersPage from "./pages/ManagersPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -132,6 +133,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <FeedbackPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/gerentes"
+              element={
+                <ProtectedRoute>
+                  <ManagersPage />
                 </ProtectedRoute>
               }
             />
