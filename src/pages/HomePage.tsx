@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera, Users } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera, Users, DoorOpen } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { CustomizeThemeDialog } from "@/components/CustomizeThemeDialog";
 import { ExportUnitsDialog } from "@/components/ExportUnitsDialog";
+import { ConferenciaSalasDialog } from "@/components/conferencia/ConferenciaSalasDialog";
+import { isAdminEmail } from "@/lib/admins";
 
 const NAME_STORAGE_PREFIX = "avp_user_name_";
 
@@ -116,6 +118,8 @@ const HomePage = () => {
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [conferenciaOpen, setConferenciaOpen] = useState(false);
+  const isEffectiveAdmin = isAdmin || isAdminEmail(email);
   const [avatar, setAvatar] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -161,6 +165,7 @@ const HomePage = () => {
   return (
     <>
       <ExportUnitsDialog open={exportOpen} onOpenChange={setExportOpen} />
+      <ConferenciaSalasDialog open={conferenciaOpen} onOpenChange={setConferenciaOpen} />
       <div className="min-h-screen bg-home-surface text-foreground">
       {/* Modal de boas-vindas */}
       {showModal && (
@@ -200,6 +205,17 @@ const HomePage = () => {
 
           <div className="flex items-center gap-3">
             <CustomizeThemeDialog />
+            {isEffectiveAdmin && (
+              <button
+                type="button"
+                onClick={() => setConferenciaOpen(true)}
+                className="hidden sm:flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-muted hover:border-avp-blue"
+                title="Conferência de Salas (Apenas Administradores)"
+              >
+                <DoorOpen className="h-4 w-4 text-avp-blue" />
+                <span>Conferência de Salas</span>
+              </button>
+            )}
             <div className="flex items-center gap-2">
               <input
                 ref={fileInputRef}
@@ -289,7 +305,24 @@ const HomePage = () => {
             <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
           </button>
 
-          {isAdmin && (
+          {isEffectiveAdmin && (
+            <button
+              type="button"
+              onClick={() => setConferenciaOpen(true)}
+              className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+            >
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-blue-soft text-avp-blue">
+                <DoorOpen className="h-5 w-5" />
+              </div>
+              <h2 className="text-[15px] font-medium">Conferência de Salas</h2>
+              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+                Importe planilha de salas, analise por turno e visualize alertas de subutilização
+              </p>
+              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+            </button>
+          )}
+
+          {isEffectiveAdmin && (
             <button
               type="button"
               onClick={() => navigate("/admin")}

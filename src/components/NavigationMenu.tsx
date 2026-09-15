@@ -1,15 +1,21 @@
-import { Menu, Search, Map, Download, Shield, BarChart3 } from "lucide-react";
+import { Menu, Search, Map, Download, Shield, BarChart3, DoorOpen } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useAdmin } from "@/hooks/useAdmin";
 import { ExportUnitsDialog } from "@/components/ExportUnitsDialog";
+import { ConferenciaSalasDialog } from "@/components/conferencia/ConferenciaSalasDialog";
+import { isAdminEmail } from "@/lib/admins";
+import { useAuth } from "@/hooks/useAuth";
 
 export const NavigationMenu = () => {
   const [open, setOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const { isAdmin } = useAdmin();
+  const { email } = useAuth();
+  const [conferenciaOpen, setConferenciaOpen] = useState(false);
+  const isEffectiveAdmin = isAdmin || isAdminEmail(email);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -32,6 +38,7 @@ export const NavigationMenu = () => {
   return (
     <>
     <ExportUnitsDialog open={exportOpen} onOpenChange={setExportOpen} />
+    <ConferenciaSalasDialog open={conferenciaOpen} onOpenChange={setConferenciaOpen} />
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="text-foreground">
@@ -65,7 +72,20 @@ export const NavigationMenu = () => {
           </button>
 
 
-          {isAdmin && (
+          {isEffectiveAdmin && (
+            <button
+              onClick={() => {
+                setOpen(false);
+                setConferenciaOpen(true);
+              }}
+              className="flex items-center gap-3 px-4 py-3 rounded-lg text-left text-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <DoorOpen className="h-5 w-5 text-primary" />
+              <span className="font-medium">Conferência de Salas</span>
+            </button>
+          )}
+
+          {isEffectiveAdmin && (
             <button
               onClick={() => handleNavigate("/admin")}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
