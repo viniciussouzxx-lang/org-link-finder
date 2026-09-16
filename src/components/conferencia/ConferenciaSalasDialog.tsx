@@ -78,7 +78,7 @@ export function ConferenciaSalasDialog({
       );
       if (res.totalSalasAlerta > 0) {
         toast.warning(
-          `Atenção: ${res.totalSalasAlerta} sala(s) estão sendo usadas em apenas 1 turno e 1 dia da semana!`,
+          `Atenção: ${res.totalSalasAlerta} sala(s) estão sendo usadas em apenas 1 turno e até 2 dias da semana!`,
           { duration: 6000 }
         );
       }
@@ -283,7 +283,7 @@ export function ConferenciaSalasDialog({
                     {resultado.totalSalasAlerta}
                   </p>
                   <p className="text-[11px] opacity-90 mt-0.5">
-                    Usadas em apenas 1 turno e 1 dia
+                    Usadas em apenas 1 turno e até 2 dias
                   </p>
                 </div>
 
@@ -328,7 +328,7 @@ export function ConferenciaSalasDialog({
                       {resultado.totalSalasAlerta === 1 ? "sala" : "salas"})
                     </p>
                     <p className="mt-1 opacity-90 leading-relaxed">
-                      Foram detectadas salas alocadas em <strong>apenas 1 turno e 1 dia da semana</strong>.
+                      Foram detectadas salas alocadas em <strong>apenas 1 turno e até 2 dias da semana</strong>.
                       Isso pode indicar salas ociosas no restante da semana ou potencial para otimização de turmas.
                     </p>
                     <div className="mt-2.5 flex items-center gap-2">

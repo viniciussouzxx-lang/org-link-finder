@@ -61,7 +61,7 @@ export interface SalaResumo {
   turnosUsados: string[];
   diasUsados: string[];
   totalOcorrencias: number;
-  isAlerta: boolean; // true se usada somente em 1 turno E 1 dia da semana
+  isAlerta: boolean; // true se usada somente em 1 turno E até 2 dias da semana
   detalhesOcorrencias: SalaOcorrencia[];
 }
 
@@ -270,9 +270,9 @@ export function processarConferenciaSalas(rows: RawImportRow[]): ConferenciaResu
       return a.localeCompare(b);
     });
 
-    // Regra de negócio explícita do usuário:
-    // "e caso alguma sala esteja usada somente em um turno e um dia da semana você crie um alerta"
-    sala.isAlerta = sala.turnosUsados.length === 1 && sala.diasUsados.length === 1;
+    // Regra de negócio: alerta quando a sala é usada em apenas 1 turno
+    // e em até 2 dias da semana
+    sala.isAlerta = sala.turnosUsados.length === 1 && sala.diasUsados.length <= 2;
     if (sala.isAlerta) {
       totalAlerta++;
     }
@@ -438,7 +438,7 @@ export function exportarResultadoConferenciaXLSX(resultado: ConferenciaResultado
   ];
 
   const rowsSalas = resultado.salas.map((s) => [
-    s.isAlerta ? "ALERTA (1 TURNO E 1 DIA)" : "REGULAR",
+    s.isAlerta ? "ALERTA (1 TURNO E ATÉ 2 DIAS)" : "REGULAR",
     s.cidade,
     s.unidade,
     s.salaBase,
