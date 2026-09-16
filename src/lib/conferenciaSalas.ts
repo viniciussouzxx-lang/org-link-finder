@@ -467,3 +467,56 @@ export function exportarResultadoConferenciaXLSX(resultado: ConferenciaResultado
   const dataAtual = new Date().toISOString().slice(0, 10);
   XLSX.writeFile(wb, `relatorio_conferencia_salas_${dataAtual}.xlsx`);
 }
+
+/**
+ * Exporta a contagem de salas por unidade, separada por turno, com total por unidade
+ */
+export function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultado): void {
+  const turnos = [...resultado.turnosDisponiveis].sort();
+
+  // chave: cidade__unidade -> turno -> Set(salaBase)
+  const mapa = new Map<string, { cidade: string; unidade: string; porTurno: Map<string, Set<string>>; todas: Set<string> }>();
+
+  for (const sala of resultado.salas) {
+    const key = `${sala.cidade}__${sala.unidade}`;
+    if (!mapa.has(key)) {
+      mapa.set(key, { cidade: sala.cidade, unidade: sala.unidade, porTurno: new Map(), todas: new Set() });
+    }
+    const item = mapa.get(key)!;
+    item.todas.add(sala.salaBase);
+    for (const oc of sala.detalhesOcorrencias) {
+      if (!item.porTurno.has(oc.turnoEfetivo)) item.porTurno.set(oc.turnoEfetivo, new Set());
+      item.porTurno.get(oc.turnoEfetivo)!.add(sala.salaBase);
+    }
+  }
+
+  const headers = ["Cidade", "Unidade", ...turnos, "Total de Salas (únicas)"];
+
+  const linhas = Array.from(mapa.values())
+    .sort((a, b) => a.cidade.localeCompare(b.cidade) || a.unidade.localeCompare(b.unidade))
+    .map((item) => [
+      item.cidade,
+      item.unidade,
+      ...turnos.map((t) => item.porTurno.get(t)?.size ?? 0),
+      item.todas.size,
+    ]);
+
+  // Linha de totais gerais
+  const totalGeral = [
+    "TOTAL GERAL",
+    "",
+    ...turnos.map((t) =>
+      linhas.reduce((acc, l) => acc + (l[headers.indexOf(t)] as number), 0)
+    ),
+    linhas.reduce((acc, l) => acc + (l[headers.length - 1] as number), 0),
+  ];
+
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...linhas, [], totalGeral]);
+  ws["!cols"] = headers.map((h, i) => ({ wch: i < 2 ? 26 : Math.max(12, h.length + 2) }));
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Salas_Por_Unidade");
+
+  const dataAtual = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `salas_por_unidade_turno_${dataAtual}.xlsx`);
+}

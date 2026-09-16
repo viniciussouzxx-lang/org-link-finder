@@ -38,6 +38,7 @@ import {
   parsePlanilhaConferencia,
   baixarPlanilhaModeloConferencia,
   exportarResultadoConferenciaXLSX,
+  exportarSalasPorUnidadeXLSX,
   type ConferenciaResultado,
   type SalaResumo,
 } from "@/lib/conferenciaSalas";
@@ -227,6 +228,15 @@ export function ConferenciaSalasDialog({
                   >
                     <Download className="w-3.5 h-3.5" />
                     Exportar Relatório (.xlsx)
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => exportarSalasPorUnidadeXLSX(resultado)}
+                    className="text-xs flex items-center gap-1.5 h-8 bg-card"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Salas por Unidade/Turno (.xlsx)
                   </Button>
                   <Button
                     variant="ghost"
