@@ -232,7 +232,7 @@ export function ConferenciaSalasDialog({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => exportarSalasPorUnidadeXLSX(resultado)}
+                    onClick={() => { void exportarSalasPorUnidadeXLSX(resultado); }}
                     className="text-xs flex items-center gap-1.5 h-8 bg-card"
                   >
                     <Download className="w-3.5 h-3.5" />
