@@ -470,39 +470,114 @@ export function exportarResultadoConferenciaXLSX(resultado: ConferenciaResultado
 }
 
 /**
- * Exporta a contagem de salas por unidade, separada por turno, com total por unidade.
- * Layout formatado (ExcelJS): título, cabeçalho fixo, cores alternadas, totais destacados.
+ * Turnos considerados no cálculo da coluna Total (únicas):
+ * "Noite", "Noite AB", "Noite CD", "Noite EF", "Noite N1", "Noite N2", "Noite N3"
+ */
+export const TURNOS_NOITE_TOTAL_SET = new Set([
+  "NOITE",
+  "NOITE AB",
+  "NOITE CD",
+  "NOITE EF",
+  "NOITE N1",
+  "NOITE N2",
+  "NOITE N3",
+  "NAB",
+  "NCD",
+  "NEF",
+  "N1",
+  "N2",
+  "N3",
+]);
+
+export function isTurnoNoiteTotal(turno: string | undefined | null): boolean {
+  if (!turno) return false;
+  return TURNOS_NOITE_TOTAL_SET.has(turno.trim().toUpperCase());
+}
+
+/**
+ * Exporta a contagem de salas por unidade, separada por turno, com:
+ * - Coluna Total considerando exclusivamente turnos da Noite (Noite, Noite AB, Noite CD, Noite EF, Noite N1, Noite N2, Noite N3).
+ * - Indicativo visual e detalhado das salas em alerta.
+ * - Guia complementar "Salas em Alerta" com lista completa de salas com alerta.
  */
 export async function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultado): Promise<void> {
   const turnos = [...resultado.turnosDisponiveis].sort();
 
-  // chave: cidade__unidade -> turno -> Set(salaBase)
-  const mapa = new Map<string, { cidade: string; unidade: string; porTurno: Map<string, Set<string>>; todas: Set<string> }>();
+  // chave: cidade__unidade -> dados consolidados
+  const mapa = new Map<
+    string,
+    {
+      cidade: string;
+      unidade: string;
+      porTurno: Map<string, Set<string>>;
+      salasNoite: Set<string>; // salas únicas nos turnos da noite válidos
+      salasAlerta: SalaResumo[]; // salas desta unidade que estão em alerta
+    }
+  >();
 
   for (const sala of resultado.salas) {
     const key = `${sala.cidade}__${sala.unidade}`;
     if (!mapa.has(key)) {
-      mapa.set(key, { cidade: sala.cidade, unidade: sala.unidade, porTurno: new Map(), todas: new Set() });
+      mapa.set(key, {
+        cidade: sala.cidade,
+        unidade: sala.unidade,
+        porTurno: new Map(),
+        salasNoite: new Set(),
+        salasAlerta: [],
+      });
     }
     const item = mapa.get(key)!;
-    item.todas.add(sala.salaBase);
+
+    // Se a sala estiver em alerta, salva para exibição na unidade
+    if (sala.isAlerta) {
+      item.salasAlerta.push(sala);
+    }
+
+    // Identificar ocorrências por turno
     for (const oc of sala.detalhesOcorrencias) {
-      if (!item.porTurno.has(oc.turnoEfetivo)) item.porTurno.set(oc.turnoEfetivo, new Set());
+      if (!item.porTurno.has(oc.turnoEfetivo)) {
+        item.porTurno.set(oc.turnoEfetivo, new Set());
+      }
       item.porTurno.get(oc.turnoEfetivo)!.add(sala.salaBase);
+
+      // Se a ocorrência foi em um turno da noite especificado, computa nas salas de noite
+      if (isTurnoNoiteTotal(oc.turnoEfetivo)) {
+        item.salasNoite.add(sala.salaBase);
+      }
+    }
+
+    // Caso a sala tenha turnoUsado da noite mesmo sem match direto na ocorrência
+    if (sala.turnosUsados.some((t) => isTurnoNoiteTotal(t))) {
+      item.salasNoite.add(sala.salaBase);
     }
   }
 
-  const itens = Array.from(mapa.values())
-    .sort((a, b) => a.cidade.localeCompare(b.cidade) || a.unidade.localeCompare(b.unidade));
+  const itens = Array.from(mapa.values()).sort(
+    (a, b) => a.cidade.localeCompare(b.cidade) || a.unidade.localeCompare(b.unidade)
+  );
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Salas por Unidade", {
     views: [{ state: "frozen", xSplit: 2, ySplit: 3 }],
   });
 
-  const totalCols = 3 + turnos.length; // Cidade + Unidade + turnos + Total
+  const headers = [
+    "Cidade",
+    "Unidade",
+    ...turnos,
+    "Total Noite (únicas)",
+    "Salas em Alerta (Qtd)",
+    "Salas em Alerta (Identificação)",
+  ];
+
+  const totalCols = headers.length;
+  const colTotalNoiteIdx = 2 + turnos.length + 1; // 1-based index da coluna Total Noite
+  const colQtdAlertaIdx = colTotalNoiteIdx + 1;
+  const colDetalhesAlertaIdx = colQtdAlertaIdx + 1;
+
   const AZUL = "1D4ED8";
   const LARANJA = "EA580C";
+  const AMBAR = "D97706";
   const bordaFina: Partial<ExcelJS.Borders> = {
     top: { style: "thin", color: { argb: "FFD4D4D4" } },
     bottom: { style: "thin", color: { argb: "FFD4D4D4" } },
@@ -510,7 +585,7 @@ export async function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultad
     right: { style: "thin", color: { argb: "FFD4D4D4" } },
   };
 
-  // Linha 1: Título
+  // Linha 1: Título Principal
   ws.mergeCells(1, 1, 1, totalCols);
   const titulo = ws.getCell(1, 1);
   titulo.value = "SALAS UTILIZADAS POR UNIDADE E TURNO";
@@ -519,80 +594,246 @@ export async function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultad
   titulo.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${AZUL}` } };
   ws.getRow(1).height = 26;
 
-  // Linha 2: Data de geração
+  // Linha 2: Subtítulo / Legenda
   ws.mergeCells(2, 1, 2, totalCols);
   const sub = ws.getCell(2, 1);
-  sub.value = `Gerado em ${new Date().toLocaleDateString("pt-BR")} · ${itens.length} unidades · Valores = quantidade de salas únicas`;
-  sub.font = { italic: true, size: 10, color: { argb: "FF555555" } };
+  sub.value = `Gerado em ${new Date().toLocaleDateString("pt-BR")} · ${itens.length} unidades · Total = apenas turnos Noite (Noite, Noite AB, CD, EF, N1, N2, N3) · ⚠️ Indicativo de salas em alerta`;
+  sub.font = { italic: true, size: 9.5, color: { argb: "FF475569" } };
   sub.alignment = { horizontal: "center", vertical: "middle" };
-  ws.getRow(2).height = 18;
+  ws.getRow(2).height = 20;
 
-  // Linha 3: Cabeçalho
-  const headers = ["Cidade", "Unidade", ...turnos, "Total (únicas)"];
+  // Linha 3: Cabeçalho da Tabela
   const headerRow = ws.getRow(3);
   headers.forEach((h, i) => {
     const c = headerRow.getCell(i + 1);
     c.value = h;
     c.font = { bold: true, color: { argb: "FFFFFFFF" } };
     c.alignment = { horizontal: i < 2 ? "left" : "center", vertical: "middle", wrapText: true };
-    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${LARANJA}` } };
     c.border = bordaFina;
-  });
-  headerRow.height = 22;
 
-  // Linhas de dados com cores alternadas; zero vira "-" para facilitar leitura
+    if (i + 1 === colTotalNoiteIdx) {
+      // Destaque para coluna de Total Noite
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E40AF" } };
+    } else if (i + 1 >= colQtdAlertaIdx) {
+      // Destaque em âmbar para alertas
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${AMBAR}` } };
+    } else {
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${LARANJA}` } };
+    }
+  });
+  headerRow.height = 24;
+
+  // Linhas de dados com cores alternadas
   itens.forEach((item, idx) => {
     const row = ws.getRow(4 + idx);
+    const qtdAlerta = item.salasAlerta.length;
+    const textoAlerta = qtdAlerta > 0
+      ? item.salasAlerta.map((s) => `${s.salaBase} [${s.turnosUsados.join(", ")} · ${s.diasUsados.length} dia(s): ${s.diasUsados.join("/")}]`).join(" | ")
+      : "-";
+
     const valores: (string | number | null)[] = [
       item.cidade,
       item.unidade,
       ...turnos.map((t) => item.porTurno.get(t)?.size ?? 0),
-      item.todas.size,
+      item.salasNoite.size,
+      qtdAlerta === 0 ? "-" : qtdAlerta,
+      textoAlerta,
     ];
+
     valores.forEach((v, i) => {
       const c = row.getCell(i + 1);
-      c.value = typeof v === "number" && v === 0 && i >= 2 && i < totalCols - 1 ? "-" : v;
-      c.alignment = { horizontal: i < 2 ? "left" : "center", vertical: "middle" };
+      const colNum = i + 1;
+      const isTotalNoite = colNum === colTotalNoiteIdx;
+      const isQtdAlerta = colNum === colQtdAlertaIdx;
+      const isDetalhesAlerta = colNum === colDetalhesAlertaIdx;
+
+      c.value = typeof v === "number" && v === 0 && colNum >= 3 && !isTotalNoite ? "-" : v;
+      c.alignment = {
+        horizontal: i < 2 || isDetalhesAlerta ? "left" : "center",
+        vertical: "middle",
+        wrapText: isDetalhesAlerta,
+      };
       c.border = bordaFina;
+
+      // Cor padrão zebrada
       if (idx % 2 === 1) {
         c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F6FB" } };
       }
-      if (i === totalCols - 1) {
-        c.font = { bold: true };
-        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDF7" } };
+
+      // Estilo da coluna Total Noite
+      if (isTotalNoite) {
+        c.font = { bold: true, color: { argb: "FF1E3A8A" } };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0E7FF" } };
+      }
+
+      // Estilo da coluna Salas em Alerta (Qtd)
+      if (isQtdAlerta && qtdAlerta > 0) {
+        c.font = { bold: true, color: { argb: "FFB91C1C" } };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+      }
+
+      // Estilo da coluna Detalhes de Alerta
+      if (isDetalhesAlerta && qtdAlerta > 0) {
+        c.font = { color: { argb: "FF9A3412" }, size: 9.5 };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFBEB" } };
       }
     });
   });
 
   // Linha de total geral
   const totalRow = ws.getRow(4 + itens.length);
+  const totalSalasNoiteGeral = itens.reduce((acc, it) => acc + it.salasNoite.size, 0);
+  const totalSalasAlertaGeral = itens.reduce((acc, it) => acc + it.salasAlerta.length, 0);
+
   const totais: (string | number)[] = [
     "TOTAL GERAL",
     "",
     ...turnos.map((t) => itens.reduce((acc, it) => acc + (it.porTurno.get(t)?.size ?? 0), 0)),
-    itens.reduce((acc, it) => acc + it.todas.size, 0),
+    totalSalasNoiteGeral,
+    totalSalasAlertaGeral === 0 ? "-" : totalSalasAlertaGeral,
+    totalSalasAlertaGeral > 0
+      ? `${totalSalasAlertaGeral} sala(s) em alerta no total (veja detalhes na guia 'Salas em Alerta')`
+      : "Nenhuma sala em alerta",
   ];
+
   totais.forEach((v, i) => {
     const c = totalRow.getCell(i + 1);
+    const colNum = i + 1;
+    const isQtdAlerta = colNum === colQtdAlertaIdx;
+
     c.value = v;
     c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    c.alignment = { horizontal: i < 2 ? "left" : "center", vertical: "middle" };
-    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${AZUL}` } };
+    c.alignment = { horizontal: i < 2 || colNum === colDetalhesAlertaIdx ? "left" : "center", vertical: "middle" };
     c.border = bordaFina;
-  });
-  totalRow.height = 20;
 
-  // Larguras e filtro
-  ws.getColumn(1).width = 24;
-  ws.getColumn(2).width = 30;
-  for (let i = 3; i <= totalCols; i++) {
+    if (isQtdAlerta && totalSalasAlertaGeral > 0) {
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFB91C1C" } };
+    } else {
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${AZUL}` } };
+    }
+  });
+  totalRow.height = 22;
+
+  // Larguras e filtro da primeira aba
+  ws.getColumn(1).width = 24; // Cidade
+  ws.getColumn(2).width = 30; // Unidade
+  for (let i = 3; i <= 2 + turnos.length; i++) {
     ws.getColumn(i).width = Math.max(11, headers[i - 1].length + 3);
   }
+  ws.getColumn(colTotalNoiteIdx).width = 22;
+  ws.getColumn(colQtdAlertaIdx).width = 22;
+  ws.getColumn(colDetalhesAlertaIdx).width = 50;
+
   ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: totalCols } };
 
+  // ==========================================
+  // ABA 2: Detalhamento de Todas as Salas em Alerta
+  // ==========================================
+  const wsAlertas = wb.addWorksheet("Salas em Alerta", {
+    views: [{ state: "frozen", ySplit: 2 }],
+  });
+
+  const headersAlertaSheet = [
+    "Status",
+    "Cidade",
+    "Unidade",
+    "Sala Base",
+    "Nomes Originais Identificados",
+    "Qtd Dias Usados",
+    "Dias da Semana",
+    "Qtd Turnos Usados",
+    "Turnos Alocados",
+    "Total Ocorrências",
+    "Motivo do Alerta",
+  ];
+
+  // Linha 1 da aba Alertas: Título em destaque
+  wsAlertas.mergeCells(1, 1, 1, headersAlertaSheet.length);
+  const tituloAlertas = wsAlertas.getCell(1, 1);
+  tituloAlertas.value = `RELATÓRIO DE SALAS EM ALERTA (${resultado.totalSalasAlerta} salas) — Critério: Usadas em apenas 1 turno e até 2 dias da semana`;
+  tituloAlertas.font = { bold: true, size: 12, color: { argb: "FFFFFFFF" } };
+  tituloAlertas.alignment = { horizontal: "center", vertical: "middle" };
+  tituloAlertas.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDC2626" } };
+  wsAlertas.getRow(1).height = 24;
+
+  // Linha 2 da aba Alertas: Cabeçalho
+  const headerRowAlertas = wsAlertas.getRow(2);
+  headersAlertaSheet.forEach((h, i) => {
+    const c = headerRowAlertas.getCell(i + 1);
+    c.value = h;
+    c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    c.alignment = { horizontal: i < 4 ? "left" : "center", vertical: "middle" };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFB91C1C" } };
+    c.border = bordaFina;
+  });
+  headerRowAlertas.height = 22;
+
+  const salasEmAlerta = resultado.salas.filter((s) => s.isAlerta);
+
+  if (salasEmAlerta.length === 0) {
+    const rowVazia = wsAlertas.getRow(3);
+    wsAlertas.mergeCells(3, 1, 3, headersAlertaSheet.length);
+    const cellVazia = rowVazia.getCell(1);
+    cellVazia.value = "Nenhuma sala em estado de alerta identificada na planilha.";
+    cellVazia.alignment = { horizontal: "center", vertical: "middle" };
+    cellVazia.font = { italic: true, color: { argb: "FF16A34A" } };
+    rowVazia.height = 20;
+  } else {
+    salasEmAlerta.forEach((sala, idx) => {
+      const row = wsAlertas.getRow(3 + idx);
+      const rowVals = [
+        "ALERTA ⚠️",
+        sala.cidade,
+        sala.unidade,
+        sala.salaBase,
+        sala.nomesOriginais.join(" | "),
+        sala.diasUsados.length,
+        sala.diasUsados.join(", "),
+        sala.turnosUsados.length,
+        sala.turnosUsados.join(", "),
+        sala.totalOcorrencias,
+        "Usada em apenas 1 turno e até 2 dias da semana",
+      ];
+
+      rowVals.forEach((v, i) => {
+        const c = row.getCell(i + 1);
+        c.value = v;
+        c.alignment = { horizontal: i < 4 || i === 10 ? "left" : "center", vertical: "middle" };
+        c.border = bordaFina;
+
+        if (idx % 2 === 1) {
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF2F2" } };
+        }
+
+        if (i === 0) {
+          c.font = { bold: true, color: { argb: "FFB91C1C" } };
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+        }
+      });
+      row.height = 20;
+    });
+  }
+
+  // Larguras da aba de alertas
+  wsAlertas.getColumn(1).width = 16;
+  wsAlertas.getColumn(2).width = 22;
+  wsAlertas.getColumn(3).width = 28;
+  wsAlertas.getColumn(4).width = 24;
+  wsAlertas.getColumn(5).width = 32;
+  wsAlertas.getColumn(6).width = 16;
+  wsAlertas.getColumn(7).width = 24;
+  wsAlertas.getColumn(8).width = 18;
+  wsAlertas.getColumn(9).width = 24;
+  wsAlertas.getColumn(10).width = 18;
+  wsAlertas.getColumn(11).width = 46;
+  wsAlertas.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: headersAlertaSheet.length } };
+
+  // Salvar e fazer download
   const dataAtual = new Date().toISOString().slice(0, 10);
   const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
