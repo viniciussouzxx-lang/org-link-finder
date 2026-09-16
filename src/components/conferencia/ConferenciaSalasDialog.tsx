@@ -38,6 +38,7 @@ import {
   parsePlanilhaConferencia,
   baixarPlanilhaModeloConferencia,
   exportarResultadoConferenciaXLSX,
+  exportarSalasPorUnidadeXLSX,
   type ConferenciaResultado,
   type SalaResumo,
 } from "@/lib/conferenciaSalas";
