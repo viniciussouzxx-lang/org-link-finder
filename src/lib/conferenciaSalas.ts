@@ -469,9 +469,10 @@ export function exportarResultadoConferenciaXLSX(resultado: ConferenciaResultado
 }
 
 /**
- * Exporta a contagem de salas por unidade, separada por turno, com total por unidade
+ * Exporta a contagem de salas por unidade, separada por turno, com total por unidade.
+ * Layout formatado (ExcelJS): título, cabeçalho fixo, cores alternadas, totais destacados.
  */
-export function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultado): void {
+export async function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultado): Promise<void> {
   const turnos = [...resultado.turnosDisponiveis].sort();
 
   // chave: cidade__unidade -> turno -> Set(salaBase)
@@ -490,33 +491,111 @@ export function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultado): vo
     }
   }
 
-  const headers = ["Cidade", "Unidade", ...turnos, "Total de Salas (únicas)"];
+  const itens = Array.from(mapa.values())
+    .sort((a, b) => a.cidade.localeCompare(b.cidade) || a.unidade.localeCompare(b.unidade));
 
-  const linhas = Array.from(mapa.values())
-    .sort((a, b) => a.cidade.localeCompare(b.cidade) || a.unidade.localeCompare(b.unidade))
-    .map((item) => [
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Salas por Unidade", {
+    views: [{ state: "frozen", xSplit: 2, ySplit: 3 }],
+  });
+
+  const totalCols = 3 + turnos.length; // Cidade + Unidade + turnos + Total
+  const AZUL = "1D4ED8";
+  const LARANJA = "EA580C";
+  const bordaFina: Partial<ExcelJS.Borders> = {
+    top: { style: "thin", color: { argb: "FFD4D4D4" } },
+    bottom: { style: "thin", color: { argb: "FFD4D4D4" } },
+    left: { style: "thin", color: { argb: "FFD4D4D4" } },
+    right: { style: "thin", color: { argb: "FFD4D4D4" } },
+  };
+
+  // Linha 1: Título
+  ws.mergeCells(1, 1, 1, totalCols);
+  const titulo = ws.getCell(1, 1);
+  titulo.value = "SALAS UTILIZADAS POR UNIDADE E TURNO";
+  titulo.font = { bold: true, size: 14, color: { argb: "FFFFFFFF" } };
+  titulo.alignment = { horizontal: "center", vertical: "middle" };
+  titulo.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${AZUL}` } };
+  ws.getRow(1).height = 26;
+
+  // Linha 2: Data de geração
+  ws.mergeCells(2, 1, 2, totalCols);
+  const sub = ws.getCell(2, 1);
+  sub.value = `Gerado em ${new Date().toLocaleDateString("pt-BR")} · ${itens.length} unidades · Valores = quantidade de salas únicas`;
+  sub.font = { italic: true, size: 10, color: { argb: "FF555555" } };
+  sub.alignment = { horizontal: "center", vertical: "middle" };
+  ws.getRow(2).height = 18;
+
+  // Linha 3: Cabeçalho
+  const headers = ["Cidade", "Unidade", ...turnos, "Total (únicas)"];
+  const headerRow = ws.getRow(3);
+  headers.forEach((h, i) => {
+    const c = headerRow.getCell(i + 1);
+    c.value = h;
+    c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    c.alignment = { horizontal: i < 2 ? "left" : "center", vertical: "middle", wrapText: true };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${LARANJA}` } };
+    c.border = bordaFina;
+  });
+  headerRow.height = 22;
+
+  // Linhas de dados com cores alternadas; zero vira "-" para facilitar leitura
+  itens.forEach((item, idx) => {
+    const row = ws.getRow(4 + idx);
+    const valores: (string | number | null)[] = [
       item.cidade,
       item.unidade,
       ...turnos.map((t) => item.porTurno.get(t)?.size ?? 0),
       item.todas.size,
-    ]);
+    ];
+    valores.forEach((v, i) => {
+      const c = row.getCell(i + 1);
+      c.value = typeof v === "number" && v === 0 && i >= 2 && i < totalCols - 1 ? "-" : v;
+      c.alignment = { horizontal: i < 2 ? "left" : "center", vertical: "middle" };
+      c.border = bordaFina;
+      if (idx % 2 === 1) {
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F6FB" } };
+      }
+      if (i === totalCols - 1) {
+        c.font = { bold: true };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDF7" } };
+      }
+    });
+  });
 
-  // Linha de totais gerais
-  const totalGeral = [
+  // Linha de total geral
+  const totalRow = ws.getRow(4 + itens.length);
+  const totais: (string | number)[] = [
     "TOTAL GERAL",
     "",
-    ...turnos.map((t) =>
-      linhas.reduce((acc, l) => acc + (l[headers.indexOf(t)] as number), 0)
-    ),
-    linhas.reduce((acc, l) => acc + (l[headers.length - 1] as number), 0),
+    ...turnos.map((t) => itens.reduce((acc, it) => acc + (it.porTurno.get(t)?.size ?? 0), 0)),
+    itens.reduce((acc, it) => acc + it.todas.size, 0),
   ];
+  totais.forEach((v, i) => {
+    const c = totalRow.getCell(i + 1);
+    c.value = v;
+    c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    c.alignment = { horizontal: i < 2 ? "left" : "center", vertical: "middle" };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${AZUL}` } };
+    c.border = bordaFina;
+  });
+  totalRow.height = 20;
 
-  const ws = XLSX.utils.aoa_to_sheet([headers, ...linhas, [], totalGeral]);
-  ws["!cols"] = headers.map((h, i) => ({ wch: i < 2 ? 26 : Math.max(12, h.length + 2) }));
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Salas_Por_Unidade");
+  // Larguras e filtro
+  ws.getColumn(1).width = 24;
+  ws.getColumn(2).width = 30;
+  for (let i = 3; i <= totalCols; i++) {
+    ws.getColumn(i).width = Math.max(11, headers[i - 1].length + 3);
+  }
+  ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: totalCols } };
 
   const dataAtual = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `salas_por_unidade_turno_${dataAtual}.xlsx`);
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `salas_por_unidade_turno_${dataAtual}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
