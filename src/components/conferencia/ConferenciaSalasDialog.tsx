@@ -276,6 +276,17 @@ export function ConferenciaSalasDialog({
                     Salas por Unidade/Turno (.xlsx)
                   </Button>
                   <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={sincronizando}
+                    onClick={() => { void sincronizarCards(resultado); }}
+                    className="text-xs flex items-center gap-1.5 h-8 bg-card"
+                    title="Enviar os totais desta planilha para os cards de salas do dashboard"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${sincronizando ? "animate-spin" : ""}`} />
+                    {sincronizando ? "Atualizando cards..." : "Atualizar cards do dashboard"}
+                  </Button>
+                  <Button
                     variant="ghost"
                     size="sm"
                     onClick={limparDados}
