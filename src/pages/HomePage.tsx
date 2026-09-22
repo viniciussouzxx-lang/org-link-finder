@@ -273,88 +273,119 @@ const HomePage = () => {
           </p>
         </section>
 
-        <section className="mx-auto mb-6 grid max-w-5xl gap-4 lg:grid-cols-3">
+        <section className="mx-auto mb-6 grid max-w-5xl gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
           {navItems.map(({ title, description, icon: Icon, path, iconClass }) => (
             <button
               key={path}
               type="button"
               onClick={() => navigate(path)}
-              className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+              className="group relative flex min-h-[175px] flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/40 hover:shadow-primary/5 cursor-pointer overflow-hidden"
             >
-              <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${iconClass}`}>
-                <Icon className="h-5 w-5" />
+              <div>
+                <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl shadow-2xs transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-1 ${iconClass}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h2 className="text-[15px] font-semibold text-foreground tracking-tight">{title}</h2>
+                <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">{description}</p>
               </div>
-              <h2 className="text-[15px] font-medium">{title}</h2>
-              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">{description}</p>
-              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+
+              <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+                <span>Acessar</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+              </div>
             </button>
           ))}
 
+          {/* Download Excel */}
           <button
             type="button"
             onClick={() => setExportOpen(true)}
-            className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+            className="group relative flex min-h-[175px] flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/40 hover:shadow-primary/5 cursor-pointer overflow-hidden"
           >
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong">
-              <Download className="h-5 w-5" />
+            <div>
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong shadow-2xs transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-1">
+                <Download className="h-5 w-5" />
+              </div>
+              <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Download Excel</h2>
+              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+                Exporte as unidades selecionadas para planilha Excel
+              </p>
             </div>
-            <h2 className="text-[15px] font-medium">Download Excel</h2>
-            <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
-              Exporte as unidades selecionadas para planilha Excel
-            </p>
-            <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+
+            <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+              <span>Acessar</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+            </div>
           </button>
 
+          {/* Conferência de Salas (Admin) */}
           {isEffectiveAdmin && (
             <button
               type="button"
               onClick={() => setConferenciaOpen(true)}
-              className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+              className="group relative flex min-h-[175px] flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/40 hover:shadow-primary/5 cursor-pointer overflow-hidden"
             >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-blue-soft text-avp-blue">
-                <DoorOpen className="h-5 w-5" />
+              <div>
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-home-blue-soft text-avp-blue shadow-2xs transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-1">
+                  <DoorOpen className="h-5 w-5" />
+                </div>
+                <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Conferência de Salas</h2>
+                <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+                  Importe planilha de salas, analise por turno e visualize alertas de subutilização
+                </p>
               </div>
-              <h2 className="text-[15px] font-medium">Conferência de Salas</h2>
-              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
-                Importe planilha de salas, analise por turno e visualize alertas de subutilização
-              </p>
-              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+
+              <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+                <span>Acessar</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+              </div>
             </button>
           )}
 
+          {/* Painel Administrativo (Admin) */}
           {isEffectiveAdmin && (
             <button
               type="button"
               onClick={() => navigate("/admin")}
-              className="group flex min-h-[168px] flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-avp-blue hover:bg-home-blue-soft/35"
+              className="group relative flex min-h-[175px] flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/40 hover:shadow-primary/5 cursor-pointer overflow-hidden"
             >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong">
-                <Shield className="h-5 w-5" />
+              <div>
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-home-orange-soft text-home-orange-strong shadow-2xs transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-1">
+                  <Shield className="h-5 w-5" />
+                </div>
+                <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Painel Administrativo</h2>
+                <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+                  Gerencie domínios, administradores, manutenção e importações
+                </p>
               </div>
-              <h2 className="text-[15px] font-medium">Painel Administrativo</h2>
-              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
-                Gerencie domínios, administradores, manutenção e importações
-              </p>
-              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-avp-blue" />
+
+              <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+                <span>Acessar</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+              </div>
             </button>
           )}
         </section>
 
+        {/* Feedbacks e melhorias card */}
         <button
           type="button"
           onClick={() => navigate("/feedbacks")}
-          className="group flex w-full items-center justify-between rounded-[10px] border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-secondary"
+          className="group flex w-full items-center justify-between rounded-2xl border border-border/80 bg-card px-5 py-4 text-left transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-primary/40 cursor-pointer"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-home-green-soft text-home-green-strong">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-home-green-soft text-home-green-strong shadow-2xs transition-transform duration-300 ease-out group-hover:scale-110">
               <MessageSquare className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-[14px] font-medium">Feedbacks e melhorias</h2>
+              <h2 className="text-[14.5px] font-semibold text-foreground">Feedbacks e melhorias</h2>
               <p className="text-[12.5px] text-muted-foreground">Envie sugestões, ideias de novas funções ou elogios</p>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+            <span className="hidden sm:inline">Enviar sugestão</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+          </div>
         </button>
       </main>
     </div>
