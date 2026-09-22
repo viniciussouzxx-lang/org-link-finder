@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useCoursesByCidade } from "@/hooks/useCourses";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useDeferredValue } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ const CoursesPage = () => {
   const decodedCidade = cidade ? decodeURIComponent(cidade) : "";
   const { data: courses = [], isLoading, error } = useCoursesByCidade(decodedCidade);
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [turnoFilter, setTurnoFilter] = useState("all");
 
   const toSentenceCase = (value: string) =>
@@ -46,7 +47,7 @@ const CoursesPage = () => {
   const grouped = useMemo(() => {
     const map = new Map<string, Set<string>>();
     const seen = new Set<string>();
-    const query = search.toLowerCase();
+    const query = deferredSearch.toLowerCase();
     for (const c of courses) {
       if (seen.has(c.curso_serie)) continue;
       if (query && !c.curso_serie.toLowerCase().includes(query)) continue;

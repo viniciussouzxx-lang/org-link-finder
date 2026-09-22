@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useDeferredValue, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUnits } from "@/hooks/useUnits";
 import { CityButton } from "@/components/CityButton";
@@ -12,11 +12,13 @@ const Index = () => {
   const { data: units = [], isLoading, error } = useUnits();
   const changesNotification = useChangesNotification();
 
-  // Filter units based on search term only
+  const deferredSearchTerm = useDeferredValue(searchTerm);
+
+  // Filter units based on deferred search term (60fps responsive input)
   const filteredUnits = useMemo(() => {
-    if (searchTerm === "") return units;
+    if (deferredSearchTerm === "") return units;
     
-    const searchLower = searchTerm.toLowerCase();
+    const searchLower = deferredSearchTerm.toLowerCase();
     return units.filter((unit) => {
       return (
         unit.cidade.toLowerCase().includes(searchLower) ||
@@ -28,16 +30,16 @@ const Index = () => {
         unit.endereco.toLowerCase().includes(searchLower)
       );
     });
-  }, [searchTerm, units]);
+  }, [deferredSearchTerm, units]);
 
   // Sort units alphabetically by city name
   const sortedUnits = useMemo(() => {
     return [...filteredUnits].sort((a, b) => a.cidade.localeCompare(b.cidade));
   }, [filteredUnits]);
 
-  const handleUnitClick = (unitId: string) => {
+  const handleUnitClick = useCallback((unitId: string) => {
     navigate(`/unidade/${unitId}`);
-  };
+  }, [navigate]);
 
   if (error) {
     return (
@@ -67,7 +69,7 @@ const Index = () => {
 
       <main className="container mx-auto px-4 py-8">
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2 content-auto">
             {Array.from({ length: 32 }).map((_, i) => (
               <Skeleton key={i} className="h-8 w-full rounded" />
             ))}
@@ -103,7 +105,7 @@ const Index = () => {
               <CityButton
                 key={unit.id}
                 unit={unit}
-                onClick={() => handleUnitClick(unit.id)}
+                onClick={handleUnitClick}
               />
             ))}
           </div>

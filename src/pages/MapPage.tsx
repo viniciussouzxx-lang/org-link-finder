@@ -760,6 +760,7 @@ const MapPage = () => {
               </div>
             ) : (
               <ComposableMap
+                shapeRendering="geometricPrecision"
                 projection="geoMercator"
                 projectionConfig={{
                   scale: 850,
@@ -822,7 +823,7 @@ const MapPage = () => {
                                   fill: fillColor,
                                   outline: "none",
                                   opacity,
-                                  transition: "all 0.35s ease",
+                                  transition: "opacity 0.2s ease, fill 0.2s ease",
                                 },
                                 hover: {
                                   fill: fillColor,
@@ -908,7 +909,7 @@ const MapPage = () => {
                             filter: isSelected
                               ? "drop-shadow(0 2px 5px rgba(0,0,0,0.4))"
                               : "drop-shadow(0 1px 2px rgba(0,0,0,0.2))",
-                            transition: "all 0.2s ease",
+                            transition: "transform 0.15s ease, opacity 0.15s ease",
                           }}
                           onMouseEnter={(e) => {
                             const rect = (
