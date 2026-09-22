@@ -1,17 +1,17 @@
 // Region colors (matching reference image)
 export const regionColors: Record<string, string> = {
-  // Norte - Verde
-  AC: "#4a7c59", AM: "#4a7c59", AP: "#4a7c59", PA: "#4a7c59",
-  RO: "#4a7c59", RR: "#4a7c59", TO: "#4a7c59",
-  // Nordeste - Azul
-  AL: "#2563eb", BA: "#2563eb", CE: "#2563eb", MA: "#2563eb",
-  PB: "#2563eb", PE: "#2563eb", PI: "#2563eb", RN: "#2563eb", SE: "#2563eb",
-  // Centro-Oeste - Laranja
-  DF: "#e8913a", GO: "#e8913a", MS: "#e8913a", MT: "#e8913a",
-  // Sudeste - Amarelo
-  ES: "#d4c84a", MG: "#d4c84a", RJ: "#d4c84a", SP: "#d4c84a",
-  // Sul - Roxo/Azul
-  PR: "#7b6b9e", RS: "#7b6b9e", SC: "#7b6b9e",
+  // Norte - Verde Floresta Tecnológico
+  AC: "#2E7D5B", AM: "#2E7D5B", AP: "#2E7D5B", PA: "#2E7D5B",
+  RO: "#2E7D5B", RR: "#2E7D5B", TO: "#2E7D5B",
+  // Nordeste - Azul Oceano Vibrante
+  AL: "#2563EB", BA: "#2563EB", CE: "#2563EB", MA: "#2563EB",
+  PB: "#2563EB", PE: "#2563EB", PI: "#2563EB", RN: "#2563EB", SE: "#2563EB",
+  // Centro-Oeste - Âmbar Quente
+  DF: "#D97706", GO: "#D97706", MS: "#D97706", MT: "#D97706",
+  // Sudeste - Índigo / Ardósia Nobre
+  ES: "#4F46E5", MG: "#4F46E5", RJ: "#4F46E5", SP: "#4F46E5",
+  // Sul - Púrpura / Violeta Moderno
+  PR: "#7C3AED", RS: "#7C3AED", SC: "#7C3AED",
 };
 
 // State center coordinates for labels
@@ -316,12 +316,20 @@ export const stateToRegion: Record<string, string> = {
 
 // Region order for ranking display with colors
 export const regionInfo: Record<string, { order: number; color: string }> = {
-  "Norte": { order: 1, color: "#4a7c59" },
-  "Nordeste": { order: 2, color: "#2563eb" },
-  "Centro-Oeste": { order: 3, color: "#e8913a" },
-  "Sudeste": { order: 4, color: "#d4c84a" },
-  "Sul": { order: 5, color: "#7b6b9e" },
+  "Norte": { order: 1, color: "#2E7D5B" },
+  "Nordeste": { order: 2, color: "#2563EB" },
+  "Centro-Oeste": { order: 3, color: "#D97706" },
+  "Sudeste": { order: 4, color: "#4F46E5" },
+  "Sul": { order: 5, color: "#7C3AED" },
 };
+
+export function getDensityColor(unitCount: number, isDark: boolean = false): string {
+  if (unitCount === 0) return isDark ? "#1e293b" : "#cbd5e1";
+  if (unitCount <= 2) return isDark ? "#1e3a8a" : "#93c5fd";
+  if (unitCount <= 5) return isDark ? "#2563eb" : "#60a5fa";
+  if (unitCount <= 10) return isDark ? "#3b82f6" : "#2563eb";
+  return isDark ? "#60a5fa" : "#1d4ed8";
+}
 
 // Get state coordinates for cities without specific coords
 export const getStateCoordinates: Record<string, [number, number]> = {
