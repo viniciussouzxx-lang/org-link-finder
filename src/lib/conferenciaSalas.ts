@@ -841,3 +841,77 @@ export async function exportarSalasPorUnidadeXLSX(resultado: ConferenciaResultad
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/**
+ * Nome canônico dos turnos usados nos cards do dashboard (tabela room_usage)
+ */
+const TURNO_CARD_CANONICO: Record<string, string> = {
+  "MANHÃ": "Manhã",
+  "MANHA": "Manhã",
+  "MANHÃ M1": "Manhã M1",
+  "MANHÃ M2": "Manhã M2",
+  "MANHÃ M3": "Manhã M3",
+  "TARDE": "Tarde",
+  "TARDE T1": "Tarde T1",
+  "TARDE T2": "Tarde T2",
+  "NOITE": "Noite",
+  "NOITE N1": "Noite N1",
+  "NOITE N2": "Noite N2",
+  "NOITE N3": "Noite N3",
+  "NOITE AB": "Noite AB",
+  "NOITE CD": "Noite CD",
+  "NOITE EF": "Noite EF",
+};
+
+export function turnoCanonicoCard(turno: string): string | null {
+  const t = (turno || "").trim().toUpperCase();
+  const mapeado = TURNO_PAREN_MAP[t] || t;
+  return TURNO_CARD_CANONICO[mapeado] ?? null;
+}
+
+export interface CidadeSalasTotais {
+  cidade: string;
+  total_salas: number;
+  usage: { turno: string; salas_usadas: number }[];
+}
+
+/**
+ * Calcula, a partir do resultado da conferência, o total de salas únicas por
+ * cidade e a quantidade de salas utilizadas por turno (base dos cards do dashboard).
+ */
+export function calcularTotaisSalasPorCidade(
+  resultado: ConferenciaResultado
+): CidadeSalasTotais[] {
+  const porCidade = new Map<string, { todas: Set<string>; turnos: Map<string, Set<string>> }>();
+
+  for (const sala of resultado.salas) {
+    if (!sala.cidade) continue;
+    if (!porCidade.has(sala.cidade)) {
+      porCidade.set(sala.cidade, { todas: new Set(), turnos: new Map() });
+    }
+    const item = porCidade.get(sala.cidade)!;
+    const idSala = `${sala.unidade}::${sala.salaBase}`;
+    item.todas.add(idSala);
+
+    const turnosSala = new Set<string>();
+    for (const oc of sala.detalhesOcorrencias) turnosSala.add(oc.turnoEfetivo);
+    for (const t of sala.turnosUsados) turnosSala.add(t);
+
+    for (const t of turnosSala) {
+      const canon = turnoCanonicoCard(t);
+      if (!canon) continue;
+      if (!item.turnos.has(canon)) item.turnos.set(canon, new Set());
+      item.turnos.get(canon)!.add(idSala);
+    }
+  }
+
+  return Array.from(porCidade.entries())
+    .map(([cidade, v]) => ({
+      cidade,
+      total_salas: v.todas.size,
+      usage: Array.from(v.turnos.entries())
+        .map(([turno, salas]) => ({ turno, salas_usadas: salas.size }))
+        .sort((a, b) => a.turno.localeCompare(b.turno)),
+    }))
+    .sort((a, b) => a.cidade.localeCompare(b.cidade));
+}
