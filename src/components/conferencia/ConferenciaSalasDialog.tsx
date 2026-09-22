@@ -34,11 +34,14 @@ import {
   Info,
 } from "lucide-react";
 import { toast } from "sonner";
+import { fetchWithAuth } from "@/lib/authFetch";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   parsePlanilhaConferencia,
   baixarPlanilhaModeloConferencia,
   exportarResultadoConferenciaXLSX,
   exportarSalasPorUnidadeXLSX,
+  calcularTotaisSalasPorCidade,
   type ConferenciaResultado,
   type SalaResumo,
 } from "@/lib/conferenciaSalas";
