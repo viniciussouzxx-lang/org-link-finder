@@ -18,6 +18,7 @@ import ClassCountsPage from "./pages/ClassCountsPage";
 import CalendarPage from "./pages/CalendarPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import ManagersPage from "./pages/ManagersPage";
+import DocumentosPage from "./pages/DocumentosPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -141,6 +142,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <ManagersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/documentos"
+              element={
+                <ProtectedRoute>
+                  <DocumentosPage />
                 </ProtectedRoute>
               }
             />

@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useAdmin } from "@/hooks/useAdmin";
 import { ExportUnitsDialog } from "@/components/ExportUnitsDialog";
 import { ConferenciaSalasDialog } from "@/components/conferencia/ConferenciaSalasDialog";
-import { DocumentosUnidadesDialog } from "@/components/DocumentosUnidadesDialog";
 import { isAdminEmail } from "@/lib/admins";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -16,7 +15,6 @@ export const NavigationMenu = () => {
   const { isAdmin } = useAdmin();
   const { email } = useAuth();
   const [conferenciaOpen, setConferenciaOpen] = useState(false);
-  const [documentosOpen, setDocumentosOpen] = useState(false);
   const isEffectiveAdmin = isAdmin || isAdminEmail(email);
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,7 +39,6 @@ export const NavigationMenu = () => {
     <>
     <ExportUnitsDialog open={exportOpen} onOpenChange={setExportOpen} />
     <ConferenciaSalasDialog open={conferenciaOpen} onOpenChange={setConferenciaOpen} />
-    <DocumentosUnidadesDialog open={documentosOpen} onOpenChange={setDocumentosOpen} />
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="text-foreground">
@@ -75,11 +72,10 @@ export const NavigationMenu = () => {
           </button>
 
           <button
-            onClick={() => {
-              setOpen(false);
-              setDocumentosOpen(true);
-            }}
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-left text-foreground transition-colors hover:bg-muted hover:text-foreground"
+            onClick={() => handleNavigate("/documentos")}
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
+              location.pathname === "/documentos" ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted hover:text-foreground"
+            }`}
           >
             <FolderDown className="h-5 w-5" />
             <span className="font-medium">Documentos</span>
