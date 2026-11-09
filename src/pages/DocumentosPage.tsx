@@ -135,11 +135,11 @@ const DocumentosPage = () => {
             {filteredCities.map((unit) => (
               <a
                 key={unit.id}
-                href={getSharepointCityUrl(unit.cidade)}
+                href={`/documentos/${encodeURIComponent(unit.cidade)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted/40 hover:border-primary/50 hover:shadow-xs transition-all duration-200 text-left cursor-pointer"
-                title={`Abrir documentos de ${unit.cidade} em nova aba`}
+                title={`Ver documentos de ${unit.cidade}`}
               >
                 <div className="min-w-0 pr-2">
                   <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">

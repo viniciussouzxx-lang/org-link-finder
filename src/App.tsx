@@ -19,6 +19,7 @@ import CalendarPage from "./pages/CalendarPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import ManagersPage from "./pages/ManagersPage";
 import DocumentosPage from "./pages/DocumentosPage";
+import DocumentosCidadePage from "./pages/DocumentosCidadePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -150,6 +151,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <DocumentosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/documentos/:cidade"
+              element={
+                <ProtectedRoute>
+                  <DocumentosCidadePage />
                 </ProtectedRoute>
               }
             />
