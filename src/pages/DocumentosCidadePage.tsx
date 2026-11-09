@@ -12,6 +12,7 @@ import {
   MapPin,
   Building2,
 } from "lucide-react";
+// ExternalLink kept for header button; FolderDown kept for header icon
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -278,44 +279,6 @@ const DocumentosCidadePage = () => {
               </div>
             </div>
 
-            {/* Ação principal: Baixar pasta completa do SharePoint */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl border-2 border-primary/20 bg-primary/5">
-              <div>
-                <p className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <FolderDown className="h-4 w-4 text-primary" />
-                  Pasta Completa de {unit.cidade} — SharePoint
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Baixe todos os arquivos da cidade em um único arquivo .zip
-                </p>
-              </div>
-              <div className="flex gap-2 w-full sm:w-auto shrink-0">
-                <Button
-                  size="sm"
-                  onClick={handleDownloadPastaSharepoint}
-                  className="flex-1 sm:flex-none gap-1.5 bg-avp-blue hover:bg-avp-blue/90 text-white text-xs font-medium"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Baixar Pasta (.zip)
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  asChild
-                  className="flex-1 sm:flex-none gap-1.5 text-xs"
-                >
-                  <a
-                    href={getSharepointCityViewUrl(unit.cidade)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    Abrir no SharePoint
-                  </a>
-                </Button>
-              </div>
-            </div>
-
             {/* Downloads gerados pelo sistema */}
             <div>
               <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wider mb-3">
@@ -430,3 +393,4 @@ const DocumentosCidadePage = () => {
 };
 
 export default DocumentosCidadePage;
+
