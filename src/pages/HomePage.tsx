@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera, Users, DoorOpen } from "lucide-react";
+import { BarChart3, LayoutGrid, Map, MessageSquare, Search, ArrowRight, Shield, Calendar, LogOut, Download, Camera, Users, DoorOpen, FolderDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { CustomizeThemeDialog } from "@/components/CustomizeThemeDialog";
 import { ExportUnitsDialog } from "@/components/ExportUnitsDialog";
 import { ConferenciaSalasDialog } from "@/components/conferencia/ConferenciaSalasDialog";
+import { DocumentosUnidadesDialog } from "@/components/DocumentosUnidadesDialog";
 import { isAdminEmail } from "@/lib/admins";
 
 const NAME_STORAGE_PREFIX = "avp_user_name_";
@@ -119,6 +120,7 @@ const HomePage = () => {
   const [nameInput, setNameInput] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
   const [conferenciaOpen, setConferenciaOpen] = useState(false);
+  const [documentosOpen, setDocumentosOpen] = useState(false);
   const isEffectiveAdmin = isAdmin || isAdminEmail(email);
   const [avatar, setAvatar] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -166,6 +168,7 @@ const HomePage = () => {
     <>
       <ExportUnitsDialog open={exportOpen} onOpenChange={setExportOpen} />
       <ConferenciaSalasDialog open={conferenciaOpen} onOpenChange={setConferenciaOpen} />
+      <DocumentosUnidadesDialog open={documentosOpen} onOpenChange={setDocumentosOpen} />
       <div className="min-h-screen bg-home-surface text-foreground">
       {/* Modal de boas-vindas */}
       {showModal && (
@@ -295,6 +298,28 @@ const HomePage = () => {
               </div>
             </button>
           ))}
+
+          {/* Documentos */}
+          <button
+            type="button"
+            onClick={() => setDocumentosOpen(true)}
+            className="group relative flex min-h-[175px] flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/40 hover:shadow-primary/5 cursor-pointer overflow-hidden"
+          >
+            <div>
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-home-blue-soft text-avp-blue shadow-2xs transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-1">
+                <FolderDown className="h-5 w-5" />
+              </div>
+              <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Documentos</h2>
+              <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+                Acesse e baixe documentos oficiais das unidades separados por cidade
+              </p>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+              <span>Acessar</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+            </div>
+          </button>
 
           {/* Download Excel */}
           <button
