@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUnits } from "@/hooks/useUnits";
 import { toast } from "sonner";
+import { CityDocuments } from "@/components/documentos/CityDocuments";
 
 export const SHAREPOINT_ROOT_URL =
   "https://aquivocepode-my.sharepoint.com/:f:/r/personal/adm_acad2_grupoavp_com_br/Documents/Documeentos%20Unidades?d=w3e80475e007c4e5c92d3bcf2290d3011&csf=1&web=1&e=yE5VZ1";
@@ -164,59 +165,11 @@ const DocumentosCidadePage = () => {
               </div>
             </div>
 
-            {/* Downloads do SharePoint por tipo */}
             <div>
               <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wider mb-3">
-                Documentos do SharePoint — por categoria
+                Documentos da unidade — por categoria
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  {
-                    label: "Contrato de Locação & Aditivos",
-                    desc: "Contrato vigente e histórico de aditivos",
-                    icon: FileText,
-                    iconClass: "bg-home-orange-soft text-home-orange-strong",
-                  },
-                  {
-                    label: "Alvará & Licenças Municipais",
-                    desc: "Alvará de funcionamento e demais licenças",
-                    icon: FileCheck,
-                    iconClass: "bg-home-green-soft text-home-green-strong",
-                  },
-                  {
-                    label: "AVCB / Auto de Vistoria de Bombeiros",
-                    desc: "Vistoria e laudo de incêndio vigente",
-                    icon: FileCheck,
-                    iconClass: "bg-home-orange-soft text-home-orange-strong",
-                  },
-                  {
-                    label: "Planta Baixa & Mapa de Salas",
-                    desc: "Layout e estrutura física da unidade",
-                    icon: Layers,
-                    iconClass: "bg-home-purple-soft text-home-purple-strong",
-                  },
-                ].map(({ label, desc, icon: Icon, iconClass }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={handleDownloadPastaSharepoint}
-                    className="group flex items-center justify-between p-4 rounded-xl border border-border bg-card hover:bg-muted/40 hover:border-primary/50 hover:shadow-xs transition-all text-left cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${iconClass}`}>
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                          {label}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{desc}</p>
-                      </div>
-                    </div>
-                    <Download className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0 ml-3" />
-                  </button>
-                ))}
-              </div>
+              <CityDocuments cidade={unit.cidade} />
             </div>
           </>
         )}
