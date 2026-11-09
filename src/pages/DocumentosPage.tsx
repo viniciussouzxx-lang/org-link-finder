@@ -133,11 +133,10 @@ const DocumentosPage = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             {filteredCities.map((unit) => (
-              <a
+              <button
                 key={unit.id}
-                href={`/documentos/${encodeURIComponent(unit.cidade)}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                type="button"
+                onClick={() => navigate(`/documentos/${encodeURIComponent(unit.cidade)}`)}
                 className="group flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted/40 hover:border-primary/50 hover:shadow-xs transition-all duration-200 text-left cursor-pointer"
                 title={`Ver documentos de ${unit.cidade}`}
               >
@@ -156,7 +155,7 @@ const DocumentosPage = () => {
                 >
                   {unit.estado}
                 </Badge>
-              </a>
+              </button>
             ))}
           </div>
         )}
