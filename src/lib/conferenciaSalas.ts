@@ -135,11 +135,12 @@ export function normalizarDias(diasTexto: string | undefined | null): string[] {
   const raw = String(diasTexto).trim();
   if (!raw) return [];
 
-  // Quebra por delimitadores usuais: vírgula, barra, hífen, ponto e vírgula, 'e', '+'
+  // Preserva nomes completos como quarta-feira e separa também dias por espaços.
   const tokens = raw
-    .split(/[,;/+&]|\be\b/i)
+    .replace(/[-\s]+feira\b/gi, "")
+    .split(/[,;/+&\s]+/)
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter((s) => Boolean(s) && s.toLowerCase() !== "e");
 
   const res: string[] = [];
 
@@ -310,7 +311,7 @@ export function processarConferenciaSalas(rows: RawImportRow[]): ConferenciaResu
 
 /**
  * Lê o arquivo Excel/CSV e mapeia as colunas:
- * Cidade / Unidade / Turno / Dias / Turno / Sala
+ * Cidade / Unidade / Turno / Dias / Sala (aceita também o modelo antigo com dois turnos)
  */
 export async function parsePlanilhaConferencia(file: File): Promise<ConferenciaResultado> {
   const buffer = await file.arrayBuffer();
@@ -343,25 +344,25 @@ export async function parsePlanilhaConferencia(file: File): Promise<ConferenciaR
       colUnidade = idx;
     } else if (colDias === -1 && (h.includes("DIA") || h.includes("SEMANA"))) {
       colDias = idx;
-    } else if (colSala === -1 && (h.includes("SALA") || h.includes("ESPACO") || h.includes("LAB"))) {
-      colSala = idx;
     } else if (h.includes("TURNO")) {
       if (colTurno1 === -1) {
         colTurno1 = idx;
       } else if (colTurno2 === -1) {
         colTurno2 = idx;
       }
+    } else if (colSala === -1 && (h.includes("SALA") || h.includes("ESPACO") || h.includes("LAB"))) {
+      colSala = idx;
     }
   });
 
-  // Se não encontrou por nome, adota a ordem padrão especificada:
-  // Col 0: Cidade, Col 1: Unidade, Col 2: Turno, Col 3: Dias, Col 4: Turno, Col 5: Sala
+  // Uma coluna de turno é suficiente; só usa a segunda quando ela realmente existe.
+  const modeloAntigoSemTurnoNomeado = colTurno1 === -1 && headers.length >= 6;
   if (colCidade === -1) colCidade = 0;
   if (colUnidade === -1) colUnidade = 1;
   if (colTurno1 === -1) colTurno1 = 2;
   if (colDias === -1) colDias = 3;
-  if (colTurno2 === -1) colTurno2 = 4;
-  if (colSala === -1) colSala = 5;
+  if (modeloAntigoSemTurnoNomeado) colTurno2 = 4;
+  if (colSala === -1) colSala = colTurno2 === -1 ? 4 : 5;
 
   const rows: RawImportRow[] = [];
 
@@ -375,7 +376,7 @@ export async function parsePlanilhaConferencia(file: File): Promise<ConferenciaR
     const unidade = String(line[colUnidade] || "").trim();
     const turnoCurso = String(line[colTurno1] || "").trim();
     const dias = String(line[colDias] || "").trim();
-    const turnoSala = String(line[colTurno2] || "").trim();
+    const turnoSala = colTurno2 === -1 ? "" : String(line[colTurno2] || "").trim();
     const sala = String(line[colSala] || "").trim();
 
     if (!sala && !cidade && !dias) continue;
@@ -402,15 +403,15 @@ export async function parsePlanilhaConferencia(file: File): Promise<ConferenciaR
  * Gera e baixa uma planilha modelo .xlsx pré-preenchida para o usuário testar
  */
 export function baixarPlanilhaModeloConferencia(): void {
-  const headers = ["Cidade", "Unidade", "Turno", "Dias", "Turno", "Sala"];
+  const headers = ["Cidade", "Unidade", "Turno", "Dias", "Sala"];
   const exemplo = [
-    ["Fortaleza", "Campus Central", "NOITE", "Segunda, Quarta", "NOITE AB", "Sala 01 (Em NAB)"],
-    ["Fortaleza", "Campus Central", "NOITE", "Terça, Quinta", "NOITE CD", "Sala 01 (Em NCD)"],
-    ["Fortaleza", "Campus Central", "MANHÃ", "Sexta", "MANHÃ M1", "Sala 02 (Em MN1)"], // Sala 02: 1 dia e 1 turno -> ALERTA
-    ["Belém", "Unidade 01", "NOITE", "Segunda a Sexta", "NOITE", "Sala 101"],
-    ["Belém", "Unidade 01", "TARDE", "Quarta", "TARDE T1", "Lab Informática 01 (Em TT1)"], // 1 dia e 1 turno -> ALERTA
-    ["Manaus", "Sede", "MANHÃ", "Segunda, Terça, Quarta", "MANHÃ M1", "Auditório Principal"],
-    ["Manaus", "Sede", "NOITE", "Quinta", "NOITE N1", "Sala 05 (Em N1)"], // 1 dia e 1 turno -> ALERTA
+    ["Fortaleza", "Campus Central", "NOITE AB", "QUA QUI", "Sala 01 (Em NAB)"],
+    ["Fortaleza", "Campus Central", "NOITE CD", "Terça, Quinta", "Sala 01 (Em NCD)"],
+    ["Fortaleza", "Campus Central", "MANHÃ M1", "Sexta", "Sala 02 (Em MN1)"],
+    ["Belém", "Unidade 01", "NOITE", "SEG TER QUA QUI SEX", "Sala 101"],
+    ["Belém", "Unidade 01", "TARDE T1", "Quarta", "Lab Informática 01 (Em TT1)"],
+    ["Manaus", "Sede", "MANHÃ M1", "Segunda, Terça, Quarta", "Auditório Principal"],
+    ["Manaus", "Sede", "NOITE N1", "Quinta", "Sala 05 (Em N1)"],
   ];
 
   const ws = XLSX.utils.aoa_to_sheet([headers, ...exemplo]);

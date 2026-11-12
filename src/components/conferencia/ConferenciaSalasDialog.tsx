@@ -187,7 +187,7 @@ export function ConferenciaSalasDialog({
               </Badge>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground mt-1">
-              Importe a planilha (Cidade / Unidade / Turno / Dias / Turno / Sala) para
+              Importe a planilha (Cidade / Unidade / Turno / Dias / Sala) para
               auditar o uso das salas, quantificar por turno e detectar salas subutilizadas.
             </DialogDescription>
           </div>
@@ -232,7 +232,7 @@ export function ConferenciaSalasDialog({
               <p className="text-xs text-muted-foreground mt-1.5 max-w-md">
                 Formatos aceitos: <strong>.xlsx, .xls ou .csv</strong>
                 <br />
-                Colunas esperadas: <em>Cidade / Unidade / Turno / Dias / Turno / Sala</em>
+                Colunas esperadas: <em>Cidade / Unidade / Turno / Dias / Sala</em>
               </p>
               <div className="mt-4 flex items-center gap-2 text-[11px] text-muted-foreground/80 bg-background/80 px-3 py-1.5 rounded-lg border border-border">
                 <Info className="w-3.5 h-3.5 text-primary" />
