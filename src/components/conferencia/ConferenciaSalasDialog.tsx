@@ -215,9 +215,10 @@ export function ConferenciaSalasDialog({
                 ref={fileInputRef}
                 type="file"
                 accept=".xlsx,.xls,.csv"
+                aria-label="Selecionar planilha de conferência de salas"
                 onChange={handleFileUpload}
                 disabled={loading}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                className="absolute inset-0 z-10 opacity-0 cursor-pointer w-full h-full"
               />
               <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 {loading ? (
