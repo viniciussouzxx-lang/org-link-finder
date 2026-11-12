@@ -4,4 +4,4 @@
 - [x] Parse multiple weekdays separated by spaces in the same cell.
 - [x] Verify spreadsheet import and template download.
 - [x] Fix the room-conference upload area's click target.
-- [ ] Verify the file picker opens when clicking the text.
+- [x] Verify the file picker opens when clicking the text.
