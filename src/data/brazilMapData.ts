@@ -47,6 +47,21 @@ export const stateLabels: Record<string, { coords: [number, number]; offset?: [n
 
 // City coordinates mapping
 export const cityCoordinates: Record<string, [number, number]> = {
+  // Added: cities previously missing from the map
+  "Lavras": [-44.9997, -21.2453], "Limoeiro Do Norte": [-38.0985, -5.1456], "Manhuaçu": [-42.0286, -20.2577],
+  "Mariana": [-43.4161, -20.3778], "Palmares": [-35.5917, -8.6833], "Paranavaí": [-52.4653, -23.0816],
+  "Patos De Minas": [-46.5181, -18.5789], "Patrocínio": [-46.9927, -18.9439], "Penedo": [-36.5861, -10.2903],
+  "Santa Cruz Do Sul": [-52.4258, -29.7175], "Santa Rita": [-34.9781, -7.1139], "Ituiutuba": [-49.4639, -18.9689],
+  "São Francisco": [-44.8642, -15.9486], "São João Del Rei": [-44.2617, -21.1356], "Timon": [-42.8364, -5.0942],
+  "Toledo": [-53.7431, -24.7246], "Tubarão": [-49.0069, -28.4667], "Acaraú": [-40.1197, -2.8856],
+  "Açu": [-36.9086, -5.5772], "Alfenas": [-45.9472, -21.4292], "Apucarana": [-51.4608, -23.5508],
+  "Araruama": [-42.3433, -22.8728], "Araxá": [-46.9408, -19.5933], "Barra Do Piraí": [-43.8269, -22.4703],
+  "Belo Jardim": [-36.4247, -8.3356], "Bento Gonçalves": [-51.5194, -29.1714], "Bragança Paulista": [-46.5419, -22.9519],
+  "Cachoeira Do Sul": [-52.8936, -30.0392], "Casa Nova": [-40.9739, -9.1622], "Conselheiro Lafaiete": [-43.7861, -20.6603],
+  "Delmiro Gouveia": [-37.9989, -9.3853], "Eusébio": [-38.4508, -3.8903], "Formiga": [-45.4261, -20.4644],
+  "Francisco Beltrão": [-53.0553, -26.0817], "Guanambi": [-42.7811, -14.2233], "Guarapari": [-40.4975, -20.6711],
+  "Humaitá": [-63.0208, -7.5061], "Itaguaí": [-43.7753, -22.8522], "Itapecuru Mirim": [-44.3592, -3.3925],
+  "Juiz De Fora": [-43.3503, -21.7642],
   "Cruzeiro do Sul": [-72.6756, -7.6306],
   "Rio Branco": [-67.8103, -9.9753],
   "Arapiraca": [-36.6611, -9.7525],
