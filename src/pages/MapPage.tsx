@@ -46,6 +46,7 @@ import {
   getDensityColor,
 } from "@/data/brazilMapData";
 import { RouteCalculatorPanel } from "@/components/map/RouteCalculatorPanel";
+import { computeSpreadPositions } from "@/utils/spreadMarkers";
 import { useThemePrimary } from "@/hooks/useThemePrimary";
 import { useUserTheme } from "@/hooks/useUserTheme";
 
@@ -191,6 +192,21 @@ const MapPage = () => {
     if (activeRegion === "all") return allMarkers;
     return allMarkers.filter((m) => m.region === activeRegion);
   }, [allMarkers, activeRegion]);
+
+  // Units in the same city (or in cities that sit close together, like
+  // Eusébio / Aquiraz / Fortaleza) land on the same spot and become one blob.
+  // Spread those groups out so every unit stays visible and clickable.
+  const spreadPositions = useMemo(
+    () =>
+      computeSpreadPositions(
+        visibleMarkers.map((m) => ({
+          id: m.unit.id,
+          coordinates: m.coordinates,
+        })),
+        zoom,
+      ),
+    [visibleMarkers, zoom],
+  );
 
   // Unit count per state for density mode
   const stateCounts = useMemo(() => {
@@ -881,11 +897,13 @@ const MapPage = () => {
                     const r = 3.6 / zoom;
                     const isSelected =
                       selectedMarker?.unit.id === marker.unit.id;
+                    const drawnAt =
+                      spreadPositions.get(marker.unit.id) ?? marker.coordinates;
 
                     return (
                       <Marker
                         key={`${marker.unit.id}-${idx}`}
-                        coordinates={marker.coordinates}
+                        coordinates={drawnAt}
                       >
                         {/* Outer pulse aura */}
                         <circle
