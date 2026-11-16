@@ -897,11 +897,13 @@ const MapPage = () => {
                     const r = 3.6 / zoom;
                     const isSelected =
                       selectedMarker?.unit.id === marker.unit.id;
+                    const drawnAt =
+                      spreadPositions.get(marker.unit.id) ?? marker.coordinates;
 
                     return (
                       <Marker
                         key={`${marker.unit.id}-${idx}`}
-                        coordinates={marker.coordinates}
+                        coordinates={drawnAt}
                       >
                         {/* Outer pulse aura */}
                         <circle
