@@ -38,3 +38,9 @@ describe("conferência de salas", () => {
     expect(resultado.salas[0].salaBase).toBe("Sala 02");
   });
 });
+import { normalizarDias as nd2 } from "./conferenciaSalas";
+describe("dias com horários", () => {
+  it("SEG AB conta só segunda", () => expect(nd2("SEG AB")).toEqual(["Segunda"]));
+  it("SEG AB CD conta só segunda", () => expect(nd2("SEG AB CD")).toEqual(["Segunda"]));
+  it("QUA QUI continua dois dias", () => expect(nd2("QUA QUI")).toEqual(["Quarta", "Quinta"]));
+});

@@ -130,6 +130,20 @@ export function calcularTurnoEfetivo(
 /**
  * Normaliza strings de dias (ex: 'SEG', '2ª', 'Segunda', 'Segunda/Quarta') em dias padronizados
  */
+const DIAS_MAP: Array<[RegExp, string]> = [
+  [/^(SEG|SEGUNDA|2|2A)$/, "Segunda"],
+  [/^(TER|TERCA|3|3A)$/, "Terça"],
+  [/^(QUA|QUARTA|4|4A)$/, "Quarta"],
+  [/^(QUI|QUINTA|5|5A)$/, "Quinta"],
+  [/^(SEX|SEXTA|6|6A)$/, "Sexta"],
+  [/^(SAB|SABADO|7)$/, "Sábado"],
+  [/^(DOM|DOMINGO|1)$/, "Domingo"],
+];
+function mapearDia(t: string): string | null {
+  for (const [re, nome] of DIAS_MAP) if (re.test(t)) return nome;
+  return null;
+}
+
 export function normalizarDias(diasTexto: string | undefined | null): string[] {
   if (!diasTexto) return [];
   const raw = String(diasTexto).trim();
@@ -151,24 +165,9 @@ export function normalizarDias(diasTexto: string | undefined | null): string[] {
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^A-Z0-9]/g, "");
 
-    if (t.includes("SEG") || t.startsWith("2")) {
-      res.push("Segunda");
-    } else if (t.includes("TER") || t.startsWith("3")) {
-      res.push("Terça");
-    } else if (t.includes("QUA") || t.startsWith("4")) {
-      res.push("Quarta");
-    } else if (t.includes("QUI") || t.startsWith("5")) {
-      res.push("Quinta");
-    } else if (t.includes("SEX") || t.startsWith("6")) {
-      res.push("Sexta");
-    } else if (t.includes("SAB") || t.startsWith("7")) {
-      res.push("Sábado");
-    } else if (t.includes("DOM") || t.startsWith("1")) {
-      res.push("Domingo");
-    } else if (tok.trim()) {
-      // Se não mapeou para um dia padrão, preserva o valor limpo capitalizado
-      res.push(tok.trim());
-    }
+    const dia = mapearDia(t);
+    // Tokens que não são dias (ex.: horários "AB", "CD") são ignorados.
+    if (dia) res.push(dia);
   }
 
   // Remove duplicatas mantendo a ordem da semana
