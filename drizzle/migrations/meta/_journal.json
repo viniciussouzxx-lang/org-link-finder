@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795630704592,
+      "tag": "0000_batch_sync_room_cards",
+      "breakpoints": true
+    }
+  ]
+}

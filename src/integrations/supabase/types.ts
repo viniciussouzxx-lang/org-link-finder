@@ -472,6 +472,7 @@ export type Database = {
           cidade: string
         }[]
       }
+      sync_room_cards_batch: { Args: { p_cidades: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

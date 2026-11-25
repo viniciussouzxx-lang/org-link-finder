@@ -1,10 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { verifyAdminToken } from "../_shared/auth.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -32,10 +28,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) throw new Error("Configuração do servidor indisponível.");
+    const supabase = createClient(url, key);
 
     const { csvData, append } = await req.json();
 
@@ -99,8 +95,10 @@ Deno.serve(async (req) => {
     }
 
     if (!append) {
-      await supabase.from("room_usage").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-      await supabase.from("room_counts").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      const { error: usageError } = await supabase.from("room_usage").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      if (usageError) throw usageError;
+      const { error: countsError } = await supabase.from("room_counts").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      if (countsError) throw countsError;
     }
 
     let inserted = 0;
@@ -112,16 +110,14 @@ Deno.serve(async (req) => {
       inserted += batch.length;
     }
 
-    let cities = 0;
-    for (const [cidade, total_salas] of counts) {
-      const { data: existing } = await supabase
-        .from("room_counts").select("id").eq("cidade", cidade).maybeSingle();
-      if (existing) {
-        await supabase.from("room_counts").update({ total_salas, updated_at: new Date().toISOString() }).eq("id", existing.id);
-      } else {
-        await supabase.from("room_counts").insert({ cidade, total_salas });
-      }
-      cities++;
+    const cities = counts.size;
+    const countRows = Array.from(counts, ([cidade, total_salas]) => ({
+      cidade, total_salas, updated_at: new Date().toISOString(),
+    }));
+    for (let i = 0; i < countRows.length; i += batchSize) {
+      const { error } = await supabase.from("room_counts")
+        .upsert(countRows.slice(i, i + batchSize), { onConflict: "cidade" });
+      if (error) throw error;
     }
 
     console.log(`Import rooms by ${adminEmail}: ${inserted} usage rows, ${cities} cities`);
