@@ -255,6 +255,20 @@
   .shadow-card-hover {
     box-shadow: var(--shadow-card-hover);
   }
+
+  /* Cabeçalho de tabela que fica fixo enquanto a lista é rolada.
+     Fundo opaco (card + tom secondary) para as linhas não aparecerem por baixo. */
+  .sticky-table-head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: hsl(var(--card));
+    background-image: linear-gradient(
+      hsl(var(--secondary) / 0.4),
+      hsl(var(--secondary) / 0.4)
+    );
+    box-shadow: 0 1px 0 hsl(var(--border));
+  }
 }
 
 @media screen {

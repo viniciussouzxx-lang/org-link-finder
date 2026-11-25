@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -421,15 +420,16 @@ export function ConferenciaSalasDialog({
 
                   {/* Tabela de Salas */}
                   <div className="border border-border rounded-xl overflow-hidden bg-card shadow-sm">
-                    <Table>
-                      <TableHeader className="bg-secondary/40">
+                    <div className="max-h-[60vh] overflow-auto">
+                      <table className="w-full caption-bottom text-sm">
+                      <TableHeader>
                         <TableRow className="border-border hover:bg-transparent">
-                          <TableHead className="w-[120px] text-xs font-semibold">Status</TableHead>
-                          <TableHead className="text-xs font-semibold">Cidade / Unidade</TableHead>
-                          <TableHead className="text-xs font-semibold">Sala Base</TableHead>
-                          <TableHead className="text-xs font-semibold">Turnos Usados</TableHead>
-                          <TableHead className="text-xs font-semibold">Dias Usados</TableHead>
-                          <TableHead className="w-[80px] text-center text-xs font-semibold">Ocorrências</TableHead>
+                          <TableHead className="sticky-table-head w-[120px] text-xs font-semibold">Status</TableHead>
+                          <TableHead className="sticky-table-head text-xs font-semibold">Cidade / Unidade</TableHead>
+                          <TableHead className="sticky-table-head text-xs font-semibold">Sala Base</TableHead>
+                          <TableHead className="sticky-table-head text-xs font-semibold">Turnos Usados</TableHead>
+                          <TableHead className="sticky-table-head text-xs font-semibold">Dias Usados</TableHead>
+                          <TableHead className="sticky-table-head w-[80px] text-center text-xs font-semibold">Ocorrências</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -551,7 +551,8 @@ export function ConferenciaSalasDialog({
                           ))
                         )}
                       </TableBody>
-                    </Table>
+                      </table>
+                    </div>
                   </div>
                 </TabsContent>
 
