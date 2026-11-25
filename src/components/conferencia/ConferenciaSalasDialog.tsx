@@ -34,14 +34,11 @@ import {
   Info,
 } from "lucide-react";
 import { toast } from "sonner";
-import { fetchWithAuth } from "@/lib/authFetch";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   parsePlanilhaConferencia,
   baixarPlanilhaModeloConferencia,
   exportarResultadoConferenciaXLSX,
   exportarSalasPorUnidadeXLSX,
-  calcularTotaisSalasPorCidade,
   type ConferenciaResultado,
   type SalaResumo,
 } from "@/lib/conferenciaSalas";
@@ -65,39 +62,7 @@ export function ConferenciaSalasDialog({
   const [filtroTurno, setFiltroTurno] = useState<string>("todos");
   const [apenasAlerta, setApenasAlerta] = useState<boolean>(false);
 
-  const [sincronizando, setSincronizando] = useState(false);
-  const queryClient = useQueryClient();
-
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const sincronizarCards = async (res: ConferenciaResultado, silencioso = false) => {
-    const cidades = calcularTotaisSalasPorCidade(res);
-    if (cidades.length === 0) {
-      if (!silencioso) toast.error("Nenhuma cidade encontrada para atualizar os cards.");
-      return;
-    }
-    try {
-      setSincronizando(true);
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sync-room-cards`;
-      const resp = await fetchWithAuth(url, {
-        method: "POST",
-        body: JSON.stringify({ cidades }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data?.error || "Falha ao atualizar os cards.");
-
-      queryClient.invalidateQueries({ queryKey: ["room-cities"] });
-      queryClient.invalidateQueries({ queryKey: ["room-data"] });
-      toast.success(
-        `Cards do dashboard atualizados: ${data.cidades} cidade(s) e ${data.turnos} turno(s).`
-      );
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err.message || "Não foi possível atualizar os cards do dashboard.");
-    } finally {
-      setSincronizando(false);
-    }
-  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -117,8 +82,6 @@ export function ConferenciaSalasDialog({
           { duration: 6000 }
         );
       }
-      // Atualiza automaticamente os cards de salas do dashboard
-      await sincronizarCards(res, true);
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "Erro ao processar planilha.");
@@ -275,17 +238,6 @@ export function ConferenciaSalasDialog({
                   >
                     <Download className="w-3.5 h-3.5" />
                     Salas por Unidade/Turno (.xlsx)
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={sincronizando}
-                    onClick={() => { void sincronizarCards(resultado); }}
-                    className="text-xs flex items-center gap-1.5 h-8 bg-card"
-                    title="Enviar os totais desta planilha para os cards de salas do dashboard"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${sincronizando ? "animate-spin" : ""}`} />
-                    {sincronizando ? "Atualizando cards..." : "Atualizar cards do dashboard"}
                   </Button>
                   <Button
                     variant="ghost"
