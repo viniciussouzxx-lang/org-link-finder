@@ -3,41 +3,15 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   FolderDown,
-  FileText,
-  FileCheck,
-  Layers,
-  Download,
-  ExternalLink,
   MapPin,
   Building2,
+  LockKeyhole,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUnits } from "@/hooks/useUnits";
-import { toast } from "sonner";
 import { CityDocuments } from "@/components/documentos/CityDocuments";
-
-export const SHAREPOINT_ROOT_URL =
-  "https://aquivocepode-my.sharepoint.com/:f:/r/personal/adm_acad2_grupoavp_com_br/Documents/Documeentos%20Unidades?d=w3e80475e007c4e5c92d3bcf2290d3011&csf=1&web=1&e=yE5VZ1";
-
-/** Monta o link direto para a pasta da cidade no SharePoint (download=1 força o .zip) */
-export const getSharepointCityDownloadUrl = (cidade: string) => {
-  const cleanCity = cidade.trim();
-  const encodedPath = encodeURIComponent(
-    `/personal/adm_acad2_grupoavp_com_br/Documents/Documeentos Unidades/${cleanCity}`
-  );
-  return `https://aquivocepode-my.sharepoint.com/personal/adm_acad2_grupoavp_com_br/Documents/Documeentos%20Unidades?id=${encodedPath}&csf=1&web=1&e=yE5VZ1&download=1`;
-};
-
-/** Link para navegar/visualizar a pasta no SharePoint */
-export const getSharepointCityViewUrl = (cidade: string) => {
-  const cleanCity = cidade.trim();
-  const encodedPath = encodeURIComponent(
-    `/personal/adm_acad2_grupoavp_com_br/Documents/Documeentos Unidades/${cleanCity}`
-  );
-  return `https://aquivocepode-my.sharepoint.com/personal/adm_acad2_grupoavp_com_br/Documents/Documeentos%20Unidades?id=${encodedPath}&csf=1&web=1&e=yE5VZ1`;
-};
 
 const DocumentosCidadePage = () => {
   const { cidade: cidadeParam } = useParams<{ cidade: string }>();
@@ -50,17 +24,6 @@ const DocumentosCidadePage = () => {
     () => units.find((u) => u.cidade.trim().toLowerCase() === cidade.toLowerCase()),
     [units, cidade]
   );
-
-  /** Baixa a pasta da cidade direto do SharePoint como .zip (nova aba, pois o link é de outro domínio) */
-  const handleDownloadPastaSharepoint = () => {
-    const url = getSharepointCityDownloadUrl(cidade);
-    const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (!win) {
-      toast.error("O navegador bloqueou a aba de download. Permita pop-ups para este site.");
-      return;
-    }
-    toast.success(`Download iniciado — Documentos de ${cidade}`);
-  };
 
   return (
     <div className="min-h-screen bg-home-surface text-foreground">
@@ -87,21 +50,10 @@ const DocumentosCidadePage = () => {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="text-xs gap-1.5 hover:border-primary/50"
-          >
-            <a
-              href={SHAREPOINT_ROOT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink className="h-3.5 w-3.5 text-primary" />
-              <span className="hidden sm:inline">Repositório Geral</span>
-            </a>
-          </Button>
+          <Badge variant="outline" className="text-xs gap-1.5 px-2.5 py-1.5">
+            <LockKeyhole className="h-3.5 w-3.5 text-primary" />
+            <span className="hidden sm:inline">Documentos privados</span>
+          </Badge>
         </div>
       </header>
 
@@ -169,7 +121,7 @@ const DocumentosCidadePage = () => {
               <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wider mb-3">
                 Documentos da unidade — por categoria
               </p>
-              <CityDocuments cidade={unit.cidade} />
+              <CityDocuments cidade={unit.cidade} unitId={unit.id} />
             </div>
           </>
         )}

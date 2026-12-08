@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const BUCKET = "documentos";
-const CATEGORIAS = ["contrato", "alvara", "avcb", "planta", "outros"];
+const CATEGORIAS = ["contrato", "alvara", "avcb", "clcb", "planta", "iptu", "cnpj", "mapa_risco", "outros"];
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {

@@ -32,6 +32,7 @@ import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
 import { DocumentsBulkImport } from "@/components/admin/DocumentsBulkImport";
 import { UnitEditor } from "@/components/admin/UnitEditor";
+import { GoogleDriveAdmin } from "@/components/admin/GoogleDriveAdmin";
 
 interface DomainRow {
   id: string;
@@ -530,6 +531,7 @@ const AdminPage = () => {
                 </div>
               }
             />
+            <GoogleDriveAdmin />
           </div>
         )}
 
