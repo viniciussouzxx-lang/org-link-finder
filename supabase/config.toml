@@ -18,8 +18,5 @@ verify_jwt = false
 [functions.sync-room-cards]
 verify_jwt = false
 
-[functions.documents]
-verify_jwt = false
-
 [functions.google-drive-documents]
 verify_jwt = false
