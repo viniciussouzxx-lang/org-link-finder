@@ -30,7 +30,6 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImportSection } from "@/components/admin/ImportSection";
-import { DocumentsBulkImport } from "@/components/admin/DocumentsBulkImport";
 import { UnitEditor } from "@/components/admin/UnitEditor";
 import { GoogleDriveAdmin } from "@/components/admin/GoogleDriveAdmin";
 
@@ -497,7 +496,6 @@ const AdminPage = () => {
         {/* ABA: Importações */}
         {activeTab === "importacoes" && (
           <div className="space-y-6">
-            <DocumentsBulkImport />
             <ImportSection
               title="Importar Pesquisa de Unidades"
               description="Substitui a base de unidades com os dados da planilha. Alterações detectadas geram notificações automaticamente."
