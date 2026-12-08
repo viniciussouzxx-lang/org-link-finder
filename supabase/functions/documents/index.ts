@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const BUCKET = "documentos";
-const CATEGORIAS = ["contrato", "alvara", "avcb", "planta"];
+const CATEGORIAS = ["contrato", "alvara", "avcb", "planta", "outros"];
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -84,6 +84,40 @@ Deno.serve(async (req) => {
         .createSignedUploadUrl(path, { upsert: true });
       if (error) return json({ error: error.message }, 500);
       return json({ path, token: data.token });
+    }
+
+    if (action === "import-upload-url") {
+      // Importação em massa: nunca sobrescreve. Mesmo nome + mesmo tamanho = duplicado.
+      const cat = String(body?.categoria ?? "");
+      const size = Number(body?.size ?? -1);
+      if (!citySlug || !CATEGORIAS.includes(cat)) return json({ error: "Dados inválidos" }, 400);
+      const folder = `${citySlug}/${cat}`;
+      const { data: existing } = await supabase.storage.from(BUCKET).list(folder, { limit: 1000 });
+      const files = (existing ?? []).filter((f) => f.id);
+      const name = safeName(String(body?.filename ?? "arquivo"));
+      if (files.some((f) => f.name === name && Number(f.metadata?.size ?? -2) === size)) {
+        return json({ status: "duplicado", path: `${folder}/${name}` });
+      }
+      const dot = name.lastIndexOf(".");
+      const base = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot) : "";
+      let final = name;
+      for (let i = 2; files.some((f) => f.name === final); i++) final = `${base}-${i}${ext}`;
+      const path = `${folder}/${final}`;
+      const { data, error } = await supabase.storage.from(BUCKET).createSignedUploadUrl(path, { upsert: false });
+      if (error) return json({ error: error.message }, 500);
+      return json({ status: final === name ? "novo" : "renomeado", path, token: data.token });
+    }
+
+    if (action === "verify") {
+      // Confere se o arquivo foi realmente armazenado e retorna o tamanho gravado.
+      const path = String(body?.path ?? "");
+      if (!path || path.includes("..")) return json({ error: "Arquivo inválido" }, 400);
+      const dir = path.slice(0, path.lastIndexOf("/"));
+      const nm = path.slice(path.lastIndexOf("/") + 1);
+      const { data } = await supabase.storage.from(BUCKET).list(dir, { search: nm, limit: 50 });
+      const f = (data ?? []).find((x) => x.name === nm);
+      return json({ exists: !!f, size: Number(f?.metadata?.size ?? 0) });
     }
 
     if (action === "delete") {
