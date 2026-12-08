@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.1"
+  }
   public: {
     Tables: {
       access_control: {
@@ -19,6 +24,7 @@ export type Database = {
           last_access: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_count?: number
           created_at?: string
@@ -45,6 +51,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -63,6 +70,7 @@ export type Database = {
           domain: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain: string
@@ -81,6 +89,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -100,6 +109,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -123,6 +133,7 @@ export type Database = {
           qtd_turmas: number
           turno: string
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           created_at?: string
@@ -150,6 +161,7 @@ export type Database = {
           nome_disciplina: string
           turno: string
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           created_at?: string | null
@@ -183,6 +195,7 @@ export type Database = {
           turno: string
           unidade: string | null
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           confirmado?: number
@@ -223,6 +236,7 @@ export type Database = {
           unit_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by_email: string
@@ -260,6 +274,7 @@ export type Database = {
           nome: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -285,6 +300,7 @@ export type Database = {
           id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -307,6 +323,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -331,6 +348,7 @@ export type Database = {
           total_salas: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           created_at?: string
@@ -355,6 +373,7 @@ export type Database = {
           salas_usadas: number
           turno: string
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           created_at?: string
@@ -383,6 +402,7 @@ export type Database = {
           valor_antigo: string | null
           valor_novo: string | null
         }
+        ComputedFields: never
         Insert: {
           alterado_por: string
           campo: string
@@ -415,6 +435,7 @@ export type Database = {
           id: string
           valor_novo: string | null
         }
+        ComputedFields: never
         Insert: {
           campo_alterado: string
           cidade: string
@@ -452,6 +473,7 @@ export type Database = {
           universidade: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aluguel?: string | null
           cidade: string
@@ -500,7 +522,7 @@ export type Database = {
     }
     Functions: {
       get_distinct_cidades: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cidade: string
         }[]
@@ -638,4 +660,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
